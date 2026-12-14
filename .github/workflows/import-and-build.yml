@@ -34,7 +34,7 @@ jobs:
             -in /tmp/source.enc -out /tmp/source.tar.xz -pass pass:"$PASSPHRASE"
           mkdir -p /tmp/src
           tar -xJf /tmp/source.tar.xz -C /tmp/src
-          rsync -a --exclude '.github/workflows/import-and-build.yml' /tmp/src/ ./
+          rsync -a --exclude '.github' /tmp/src/ ./
           ls -la | head -20
 
       - name: Commit the project
@@ -42,7 +42,6 @@ jobs:
           set -euo pipefail
           git config user.name "Two Minds bot"
           git config user.email "noreply@users.noreply.github.com"
-          git rm -q .github/workflows/import-and-build.yml
           git add -A
           git commit -m "Import the Two Minds project"
           git push origin HEAD:main
