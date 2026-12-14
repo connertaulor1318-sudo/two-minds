@@ -1,0 +1,66 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create
+        required: false
+        default: v1.0.0
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # The lock file is not in git: it is rebuilt from package.json here, so the
+      # install is still exact for this run.
+      - name: Make the lock file
+        run: npm install --package-lock-only --no-audit --no-fund
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --clean --no-install
+
+      - name: Build the release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk Two.Minds.1.0.0.apk
+
+      - name: Show the APK
+        run: ls -lh Two.Minds.1.0.0.apk
+
+      - name: Keep the APK as a run file
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-minds-apk
+          if-no-files-found: error
+          path: Two.Minds.1.0.0.apk
+
+      - name: Publish the release
+        if: inputs.tag != ''
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: Two Minds ${{ inputs.tag }}
+          draft: false
+          files: Two.Minds.1.0.0.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
