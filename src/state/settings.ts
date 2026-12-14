@@ -1,0 +1,51 @@
+import type { ThemeMode } from '../theme';
+import { saveSettings } from './storage';
+
+/** Small app settings, saved with the rest of the data. */
+export interface AppSettings {
+  /** Black takes the same provider, model and temperature as White. */
+  useSameAsWhite: boolean;
+  /** How long a bot waits between moves, in ms. */
+  speedMs: number;
+  /** Pause the game after this many model calls. 0 means no cap. */
+  costCap: number;
+  theme: ThemeMode;
+}
+
+export const DEFAULT_SETTINGS: AppSettings = {
+  useSameAsWhite: false,
+  speedMs: 900,
+  costCap: 0,
+  theme: 'dark',
+};
+
+let settings: AppSettings = { ...DEFAULT_SETTINGS };
+const listeners = new Set<() => void>();
+
+export function getSettings(): AppSettings {
+  return settings;
+}
+
+/** Replace every setting. Used once, when saved data loads at start. */
+export function setSettings(next: AppSettings): void {
+  settings = { ...next };
+  listeners.forEach((listener) => listener());
+}
+
+export function updateSettings(patch: Partial<AppSettings>): void {
+  settings = { ...settings, ...patch };
+  listeners.forEach((listener) => listener());
+  void saveSettings(settings);
+}
+
+export function resetSettings(): void {
+  setSettings(DEFAULT_SETTINGS);
+}
+
+/** Screens that must follow a setting (the theme) subscribe here. */
+export function subscribeSettings(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}

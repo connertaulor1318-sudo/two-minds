@@ -1,0 +1,393 @@
+import { Chess } from 'chess.js';
+import type { Bot, Mood, Side } from '../types/bot';
+import { otherSide } from '../types/bot';
+import type {
+  ChatMessage,
+  GameSnapshot,
+  GameStatus,
+  LegalMove,
+  ModelReply,
+  MoveClient,
+  MoveRecord,
+  MoveRequest,
+  MoveSource,
+  TurnResult,
+} from '../types/game';
+import { buildMessages } from '../prompts/move';
+import { PIECE_VALUES, isPawnPush, kingSquare, materialFromFen, splitUci } from './chessView';
+import { effectiveBlunderChance, effectiveTemperature } from './difficulty';
+import { advanceMood, createMoodState, looksLikeTaunt, type MoodEvent, type MoodState } from './mood';
+import { parseMoveReply } from './reply';
+import { ProviderError } from '../providers/errors';
+import { blunderLine, fallbackLine, pickBlunderMove, pickFallbackMove } from './fallback';
+import { createRng } from './random';
+
+export interface EngineOptions {
+  rng?: () => number;
+  speedMs?: number;
+}
+
+export interface BotsBySide {
+  white: Bot;
+  black: Bot;
+}
+
+export const BOARD_START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+export function describeGame(chess: Chess): string {
+  if (chess.isCheckmate()) {
+    return `${chess.turn() === 'w' ? 'Black' : 'White'} wins by checkmate.`;
+  }
+  if (chess.isStalemate()) return 'Draw by stalemate.';
+  if (chess.isInsufficientMaterial()) return 'Draw: not enough pieces to mate.';
+  if (chess.isThreefoldRepetition()) return 'Draw by repetition.';
+  if (chess.isDraw()) return 'Draw.';
+  return 'Game over.';
+}
+
+export interface TableLine {
+  ply: number;
+  side: Side;
+  name: string;
+  say: string;
+  mood: Mood;
+  san: string;
+}
+
+/**
+ * The whole game, without React. One `playTurn` call makes one model call
+ * (plus at most one retry) and applies exactly one legal move.
+ */
+export class GameEngine {
+  private chess = new Chess();
+  private bots: BotsBySide;
+  private moods: Record<Side, MoodState> = { w: createMoodState(), b: createMoodState() };
+  private records: MoveRecord[] = [];
+  private status: GameStatus = 'playing';
+  private result: string | null = null;
+  private resigned: Side | null = null;
+  private winner: Side | null = null;
+  private callCount = 0;
+  private speedMs: number;
+  private rng: () => number;
+
+  constructor(bots: BotsBySide, options: EngineOptions = {}) {
+    this.bots = { white: { ...bots.white }, black: { ...bots.black } };
+    this.rng = options.rng ?? createRng(Date.now());
+    this.speedMs = options.speedMs ?? 900;
+  }
+
+  botFor(side: Side): Bot {
+    return side === 'w' ? this.bots.white : this.bots.black;
+  }
+
+  get isOver(): boolean {
+    return this.status === 'over';
+  }
+
+  get callTotal(): number {
+    return this.callCount;
+  }
+
+  setSpeed(speedMs: number): void {
+    this.speedMs = Math.max(120, Math.round(speedMs));
+  }
+
+  pause(): void {
+    if (this.status === 'playing') this.status = 'paused';
+  }
+
+  resume(): void {
+    if (this.status === 'paused') this.status = 'playing';
+  }
+
+  resign(side: Side): void {
+    if (this.status === 'over') return;
+    this.status = 'over';
+    this.resigned = side;
+    const winnerName = this.botFor(otherSide(side)).persona.name;
+    this.result = `${this.botFor(side).persona.name} resigns. ${winnerName} wins.`;
+    this.winner = otherSide(side);
+  }
+
+  /** Table talk, oldest first. */
+  talk(): TableLine[] {
+    return this.records.map((record) => ({
+      ply: record.ply,
+      side: record.side,
+      name: this.botFor(record.side).persona.name,
+      say: record.say,
+      mood: record.moodAfter,
+      san: record.san,
+    }));
+  }
+
+  snapshot(): GameSnapshot {
+    const last = this.records[this.records.length - 1] ?? null;
+    const inCheck = this.chess.isCheck();
+    const turn = this.chess.turn() as Side;
+    return {
+      fen: this.chess.fen(),
+      turn,
+      status: this.status,
+      result: this.result,
+      isCheck: inCheck,
+      checkSquare: inCheck ? kingSquare(this.chess.fen(), turn) : null,
+      lastMove: last ? { from: last.uci.slice(0, 2), to: last.uci.slice(2, 4) } : null,
+      moves: [...this.records],
+      material: materialFromFen(this.chess.fen()),
+      moods: { w: this.moods.w.mood, b: this.moods.b.mood },
+      callCount: this.callCount,
+      speedMs: this.speedMs,
+      resigned: this.resigned,
+      winner: this.winner,
+    };
+  }
+
+  /** All legal moves for the side to move, with the flags the prompt needs. */
+  private legalMoves(): LegalMove[] {
+    const moves = this.chess.moves({ verbose: true }) as unknown as {
+      from: string;
+      to: string;
+      promotion?: string;
+      san: string;
+      captured?: string;
+    }[];
+    return moves.map((move) => ({
+      uci: `${move.from}${move.to}${move.promotion ?? ''}`,
+      san: move.san,
+      capture: Boolean(move.captured),
+      check: move.san.includes('+') || move.san.includes('#'),
+      promotion: Boolean(move.promotion),
+      capturedValue: move.captured ? PIECE_VALUES[move.captured] ?? 0 : 0,
+    }));
+  }
+
+  private memoryFor(limit: number): string[] {
+    const history = this.chess.history();
+    const window = Math.max(0, Math.floor(limit));
+    if (window >= history.length) return [...history];
+    return history.slice(history.length - window);
+  }
+
+  private buildRequest(side: Side, legal: LegalMove[], retryNote?: string): MoveRequest {
+    const bot = this.botFor(side);
+    const fen = this.chess.fen();
+    const material = materialFromFen(fen);
+    const mood = this.moods[side].mood;
+    return {
+      side,
+      ply: this.chess.history().length + 1,
+      fen,
+      mood,
+      legal,
+      material: { own: material[side], theirs: material[otherSide(side)] },
+      memory: this.memoryFor(bot.difficulty.memoryPlies),
+      hintLevel: bot.difficulty.hintLevel,
+      persona: bot.persona,
+      temperature: effectiveTemperature(bot.difficulty, mood, bot.temperature),
+      tableTalk: this.records
+        .slice(-6)
+        .map((record) => ({ name: this.botFor(record.side).persona.name, say: record.say })),
+      retryNote,
+    };
+  }
+
+  /** The messages one turn sends. Built here, so every provider sees the same prompt. */
+  messagesFor(request: MoveRequest): ChatMessage[] {
+    return buildMessages(request, this.botFor(request.side).difficulty);
+  }
+
+  /**
+   * One call to the provider, parsed.
+   * A provider error with a real cause (key, model, browser) is fatal: the game
+   * stops with the message. Anything else is a soft error and gets a retry.
+   */
+  private async ask(
+    client: MoveClient,
+    request: MoveRequest,
+  ): Promise<{ ok: true; reply: ModelReply } | { ok: false; error: string; fatal?: string }> {
+    try {
+      const raw = await client.complete(this.messagesFor(request), request);
+      return parseMoveReply(raw, request.legal.map((move) => move.uci), request.mood);
+    } catch (error) {
+      if (error instanceof ProviderError) {
+        return {
+          ok: false,
+          error: error.message,
+          fatal: error.fatal ? error.message : undefined,
+        };
+      }
+      const message = error instanceof Error ? error.message : 'The provider call failed.';
+      return { ok: false, error: message };
+    }
+  }
+
+  private applyUci(uci: string): { san: string; captured?: string } {
+    const { from, to, promotion } = splitUci(uci);
+    const result = this.chess.move({
+      from,
+      to,
+      promotion,
+    } as unknown as Parameters<Chess['move']>[0]);
+    return result as unknown as { san: string; captured?: string };
+  }
+
+  /**
+   * Play one ply. Order of business:
+   * model call -> one retry with the error -> legal fallback -> blunder roll -> apply.
+   */
+  async playTurn(client: MoveClient): Promise<TurnResult> {
+    if (this.status === 'over') {
+      return { done: true, record: null, snapshot: this.snapshot() };
+    }
+
+    const side = this.chess.turn() as Side;
+    const bot = this.botFor(side);
+    const opponent = this.botFor(otherSide(side));
+    const legal = this.legalMoves();
+    if (legal.length === 0) {
+      this.status = 'over';
+      this.result = describeGame(this.chess);
+      return { done: true, record: null, snapshot: this.snapshot() };
+    }
+
+    const fenBefore = this.chess.fen();
+    const last = this.records[this.records.length - 1] ?? null;
+    const moodBefore = this.moods[side].mood;
+    const request = this.buildRequest(side, legal);
+
+    let calls = 0;
+    let reply: ModelReply | null = null;
+    let source: MoveSource = 'model';
+    let errorText: string | undefined;
+
+    const first = await this.ask(client, request);
+    calls += 1;
+    this.callCount += 1;
+    if (first.ok) {
+      reply = first.reply;
+    } else if (first.fatal) {
+      // A key, model or browser problem: stop here and say why.
+      return {
+        done: false,
+        record: null,
+        snapshot: this.snapshot(),
+        error: first.error,
+        fatal: first.fatal,
+      };
+    } else {
+      errorText = first.error;
+      const retry = await this.ask(client, { ...request, retryNote: first.error });
+      calls += 1;
+      this.callCount += 1;
+      if (retry.ok) {
+        reply = retry.reply;
+        source = 'retry';
+      } else if (retry.fatal) {
+        return {
+          done: false,
+          record: null,
+          snapshot: this.snapshot(),
+          error: retry.error,
+          fatal: retry.fatal,
+        };
+      } else {
+        errorText = `${first.error} / ${retry.error}`;
+      }
+    }
+
+    let chosen: LegalMove | null = reply ? legal.find((move) => move.uci === reply?.move) ?? null : null;
+    let say = reply?.say ?? '';
+    let reason = reply?.reason ?? '';
+
+    if (!chosen) {
+      chosen = pickFallbackMove(legal, this.rng);
+      source = 'fallback';
+      say = fallbackLine(bot, this.rng);
+      reason = 'fell back to a simple rule';
+    }
+
+    // Low discipline and a bad mood: the app overrides with a random legal move.
+    if (source !== 'fallback' && chosen) {
+      const chance = effectiveBlunderChance(bot.difficulty, moodBefore);
+      if (this.rng() < chance) {
+        const blundered = pickBlunderMove(legal, chosen.uci, this.rng);
+        if (blundered) {
+          chosen = blundered;
+          source = 'blunder';
+          say = blunderLine(bot, this.rng);
+          reason = 'lost the thread';
+        }
+      }
+    }
+
+    if (!chosen) {
+      // Cannot happen with at least one legal move, but the game must never stall.
+      this.status = 'over';
+      this.result = 'Game stopped: no legal move could be found.';
+      return { done: true, record: null, snapshot: this.snapshot(), error: errorText };
+    }
+
+    const applied = this.applyUci(chosen.uci);
+    const capturedValue = applied.captured ? PIECE_VALUES[applied.captured] ?? 0 : 0;
+    const gaveCheck = this.chess.isCheck();
+    const materialAfter = materialFromFen(this.chess.fen());
+    const ply = this.chess.history().length;
+    const ownDiff = materialAfter[side] - materialAfter[otherSide(side)];
+    const missedCapture = capturedValue === 0 && legal.some((move) => move.capture);
+
+    const moverEvent: MoodEvent = {
+      ply,
+      capturedValue,
+      gaveCheck,
+      isInCheck: false,
+      lostValue: 0,
+      missedCapture,
+      materialDiff: ownDiff,
+      taunted: last ? looksLikeTaunt(last.say, bot.persona.name) : false,
+      quiet: capturedValue === 0 && !isPawnPush(chosen.uci, fenBefore),
+    };
+    this.moods[side] = advanceMood(this.moods[side], moverEvent);
+    const moodAfter = this.moods[side].mood;
+
+    const oppSide = otherSide(side);
+    const oppEvent: MoodEvent = {
+      ply,
+      capturedValue: 0,
+      gaveCheck: false,
+      isInCheck: gaveCheck,
+      lostValue: capturedValue,
+      missedCapture: false,
+      materialDiff: -ownDiff,
+      taunted: looksLikeTaunt(say, opponent.persona.name),
+      quiet: false,
+    };
+    this.moods[oppSide] = advanceMood(this.moods[oppSide], oppEvent);
+
+    const record: MoveRecord = {
+      ply,
+      side,
+      uci: chosen.uci,
+      san: applied.san,
+      moodBefore,
+      moodAfter,
+      say,
+      reason,
+      source,
+      calls,
+      capturedValue,
+      material: materialAfter,
+      fromModel: source === 'model' || source === 'retry',
+    };
+    this.records.push(record);
+
+    if (this.chess.isGameOver()) {
+      this.status = 'over';
+      this.result = describeGame(this.chess);
+      this.winner = this.chess.isCheckmate() ? otherSide(this.chess.turn() as Side) : null;
+    }
+
+    return { done: this.status === 'over', record, snapshot: this.snapshot(), error: errorText };
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Two Minds",
+    "slug": "two-minds",
+    "scheme": "twominds",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0E1013",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.twominds.app"
+    },
+    "android": {
+      "package": "com.twominds.app",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#343336",
+        "foregroundImage": "./assets/icon.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "bundler": "metro",
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#343336",
+          "image": "./assets/icon.png",
+          "imageWidth": 180,
+          "resizeMode": "contain",
+          "dark": {
+            "backgroundColor": "#343336"
+          }
+        }
+      ]
+    ]
+  }
+}
