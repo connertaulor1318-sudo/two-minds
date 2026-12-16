@@ -129,11 +129,13 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
   const [capHit, setCapHit] = useState(false);
   const [capBypass, setCapBypass] = useState(false);
   const [capDismissed, setCapDismissed] = useState(false);
+  const [leftResult, setLeftResult] = useState(false);
 
+  // The problem card sits under the talk bar, so the board gives up some height for it.
   const boardSize = useMemo(() => {
-    const raw = Math.min(width - S.md * 2, height * 0.46, 440);
+    const raw = Math.min(width - S.md * 2, height * (problem ? 0.32 : 0.46), 440);
     return Math.max(200, Math.floor(raw / 8) * 8);
-  }, [width, height]);
+  }, [width, height, problem]);
 
   useFocusEffect(
     useCallback(() => {
@@ -256,6 +258,7 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
     setCapHit(false);
     setCapBypass(false);
     setCapDismissed(false);
+    setLeftResult(false);
     setCap(getSettings().costCap);
     setMode('auto');
     setEngine(next);
@@ -437,7 +440,7 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
           <Text style={styles.problemText}>{problem.message}</Text>
           <View style={styles.problemButtons}>
             <Button
-              label="Integrations"
+              label="Open settings"
               size="sm"
               variant="primary"
               onPress={() => router.push('/settings')}
@@ -490,6 +493,7 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
             onPress={() => setSheet('moves')}
             accessibilityRole="button"
             accessibilityLabel="Open moves"
+            hitSlop={4}
             style={styles.movesButton}
           >
             <Icon name="log" size={16} color={colors.textMuted} />
@@ -499,7 +503,11 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
       </View>
 
       {/* Result dialog */}
-      <Dialog visible={snap.status === 'over'} title={snap.result ?? 'Game over'}>
+      <Dialog
+        visible={snap.status === 'over' && !leftResult}
+        title={snap.result ?? 'Game over'}
+        onRequestClose={() => router.back()}
+      >
         {postGame ? (
           <View style={styles.postRows}>
             <View style={styles.postRow}>
@@ -527,7 +535,9 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
           <Button
             label="Game log"
             onPress={() => {
-              router.push('/log');
+              // Close the dialog before leaving, so it cannot sit over the log screen.
+              setLeftResult(true);
+              router.replace('/log');
             }}
             style={styles.flex}
           />
@@ -711,7 +721,7 @@ const makeStyles = (colors: Palette) =>
     talkName: { ...TYPE.caption, color: colors.textMuted, fontSize: 11, fontWeight: '700' },
     talkText: { ...TYPE.caption, color: colors.text, fontSize: 12, lineHeight: 16 },
     talkEmpty: { ...TYPE.caption, color: colors.textFaint, flex: 1, fontStyle: 'italic' },
-    problem: { gap: S.sm, marginBottom: S.sm, borderColor: colors.danger },
+    problem: { gap: S.sm, marginBottom: S.sm },
     problemTitle: { ...TYPE.label, color: colors.danger, fontWeight: '700' },
     problemText: { ...TYPE.body, color: colors.text, fontSize: 14 },
     problemButtons: { flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' },
@@ -724,7 +734,7 @@ const makeStyles = (colors: Palette) =>
       alignItems: 'center',
       gap: 6,
       paddingHorizontal: S.md,
-      minHeight: 36,
+      minHeight: 40,
       borderRadius: R.pill,
       borderWidth: 1,
       borderColor: colors.line,
