@@ -322,7 +322,7 @@ describe('building a client needs a key', () => {
   it('asks for a key in plain words and nothing more', () => {
     expect(() =>
       buildClient({ provider: 'openrouter', model: 'openai/gpt-4.1-mini', temperature: 0.7 }),
-    ).toThrow('Add a key in Integrations.');
+    ).toThrow('Add a key in Settings → White mind.');
   });
 });
 
@@ -341,14 +341,14 @@ describe('prepareClient', () => {
     const prepared = await prepareClient(bot, () => 0.5, keyFor('sk-test'));
     expect(prepared).toEqual({
       ok: false,
-      message: `Add a model id for ${bot.persona.name} in Settings → Integrations.`,
+      message: `Add a model id for ${bot.persona.name} in Settings → White mind.`,
     });
   });
 
-  it('stops with "Add a key in Settings → Integrations." when the key is missing', async () => {
+  it('stops with "Add a key in Settings → White mind." when the key is missing', async () => {
     const bot: Bot = makeBot({ provider: 'openai', model: 'gpt-4o-mini' });
     const prepared = await prepareClient(bot, () => 0.5, keyFor(null));
-    expect(prepared).toEqual({ ok: false, message: 'Add a key in Settings → Integrations.' });
+    expect(prepared).toEqual({ ok: false, message: 'Add a key in Settings → White mind.' });
   });
 
   it('stops when a custom provider has no base URL', async () => {
