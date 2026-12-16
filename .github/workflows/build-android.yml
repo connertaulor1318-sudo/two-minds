@@ -6,7 +6,7 @@ on:
       tag:
         description: Release tag to create
         required: false
-        default: v1.0.0
+        default: v2.0.0
 
 permissions:
   contents: write
@@ -34,6 +34,12 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npx jest --ci
+
       - name: Generate the Android project
         run: npx expo prebuild --platform android --clean --no-install
 
@@ -42,17 +48,17 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk Two.Minds.1.0.0.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk Two.Minds.2.0.0.apk
 
       - name: Show the APK
-        run: ls -lh Two.Minds.1.0.0.apk
+        run: ls -lh Two.Minds.2.0.0.apk
 
       - name: Keep the APK as a run file
         uses: actions/upload-artifact@v4
         with:
           name: two-minds-apk
           if-no-files-found: error
-          path: Two.Minds.1.0.0.apk
+          path: Two.Minds.2.0.0.apk
 
       - name: Publish the release
         if: inputs.tag != ''
@@ -61,6 +67,6 @@ jobs:
           tag_name: ${{ inputs.tag }}
           name: Two Minds ${{ inputs.tag }}
           draft: false
-          files: Two.Minds.1.0.0.apk
+          files: Two.Minds.2.0.0.apk
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
