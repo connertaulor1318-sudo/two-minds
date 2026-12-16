@@ -47,9 +47,6 @@ const LABELS: Record<string, keyof Persona> = {
   FORBIDDEN: 'never',
 };
 
-/** Labels that belong to the old v1 sheet and are ignored without a warning. */
-const IGNORED_LABELS = new Set(['ARCHETYPE', 'TYPE']);
-
 const FIELD_LABELS: { key: keyof Persona; label: string }[] = [
   { key: 'name', label: 'NAME' },
   { key: 'tagline', label: 'TAGLINE' },
@@ -202,13 +199,11 @@ function fromLabelled(text: string, notes: string[]): Partial<Persona> {
   const values = new Map<keyof Persona, string>();
   const lines = text.split('\n');
   let current: keyof Persona | null = null;
-  let ignoring = false;
 
   for (const line of lines) {
     const trimmed = line.trim();
     if (trimmed.length === 0) {
       current = null;
-      ignoring = false;
       continue;
     }
 
@@ -222,15 +217,9 @@ function fromLabelled(text: string, notes: string[]): Partial<Persona> {
     }
 
     const label = normaliseLabel(match[1]);
-    if (IGNORED_LABELS.has(label)) {
-      current = null;
-      ignoring = true;
-      continue;
-    }
-    ignoring = false;
     const field = LABELS[label];
     if (!field) {
-      // Prose around the sheet, or an unknown label: ignore it.
+      // Prose around the sheet, or a label we do not use: ignore it.
       current = null;
       if (/sheet|mind|character|prompt|here is|sure|of course/i.test(match[1])) {
         notes.push('I found text around the sheet and ignored it.');
@@ -242,7 +231,6 @@ function fromLabelled(text: string, notes: string[]): Partial<Persona> {
     const rest = match[2] ?? '';
     values.set(field, `${values.get(field) ?? ''} ${rest}`.trim());
   }
-  void ignoring;
 
   const fields: Record<string, unknown> = {};
   for (const [field, raw] of values.entries()) {
