@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -65,6 +65,11 @@ export default function EditorScreen() {
     return getMind(id);
   });
   const [tab, setTab] = useState<Tab>('identity');
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const changeTab = (next: Tab) => {
+    setTab(next);
+    scrollRef.current?.scrollTo({ y: 0, animated: false });
+  };
 
   if (!draft) {
     return (
@@ -151,10 +156,10 @@ export default function EditorScreen() {
       </View>
 
       <View style={styles.tabs}>
-        <Segmented options={TABS} value={tab} onChange={setTab} />
+        <Segmented options={TABS} value={tab} onChange={changeTab} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         {tab === 'identity' ? (
           <>
             <View style={styles.preview}>
@@ -195,6 +200,7 @@ export default function EditorScreen() {
                       key={color}
                       accessibilityRole="button"
                       accessibilityLabel={`Monogram colour ${color}`}
+                      hitSlop={4}
                       onPress={() => patch({ avatar: { kind: 'monogram', color } })}
                       style={[
                         styles.swatch,
@@ -238,8 +244,8 @@ export default function EditorScreen() {
                 ))}
               </View>
               <Hint>
-                Hint level {draft.difficulty.hintLevel} of 3 · blunder chance{' '}
-                {Math.round(draft.difficulty.blunderChance * 100)}% · remembers{' '}
+                Hint {draft.difficulty.hintLevel} of 3 · blunder{' '}
+                {Math.round(draft.difficulty.blunderChance * 100)}% · memory{' '}
                 {draft.difficulty.memoryPlies} plies
               </Hint>
             </Card>
@@ -248,7 +254,7 @@ export default function EditorScreen() {
               <Card>
                 <SectionTitle>Fine tune</SectionTitle>
                 <Stepper
-                  label="Hint level (0 short, 3 full list)"
+                  label="Hint level (0–3)"
                   text={`${draft.difficulty.hintLevel}`}
                   canDecrease={draft.difficulty.hintLevel > 0}
                   canIncrease={draft.difficulty.hintLevel < 3}
@@ -366,7 +372,7 @@ export default function EditorScreen() {
                 maxLength={PERSONA_LIMITS.voice}
               />
               <TextField
-                label="Catchphrases (comma between phrases)"
+                label="Catchphrases (comma-separated)"
                 value={draft.persona.catchphrases.join(', ')}
                 onChangeText={(text) =>
                   patchPersona({
@@ -432,7 +438,7 @@ export default function EditorScreen() {
                 placeholder="Optional"
               />
               <TextField
-                label="Never says or does (comma between items)"
+                label="Never says or does (comma-separated)"
                 value={draft.persona.never.join(', ')}
                 onChangeText={(text) =>
                   patchPersona({ never: toList(text, PERSONA_LIMITS.neverItems, PERSONA_LIMITS.neverLength) })
@@ -489,11 +495,11 @@ const makeStyles = (colors: Palette) =>
     previewName: { ...TYPE.headline, color: colors.text },
     previewTagline: { ...TYPE.caption, color: colors.textMuted, textAlign: 'center' },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-    swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: S.md },
+    swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: S.sm },
     swatch: {
-      width: 42,
-      height: 42,
-      borderRadius: 21,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
       alignItems: 'center',
       justifyContent: 'center',
       borderWidth: 3,
