@@ -14,7 +14,7 @@ import {
 } from '../../state/minds';
 import { getArchive } from '../../state/lastGame';
 import { getSettings, updateSettings } from '../../state/settings';
-import { useStyles } from '../../state/theme';
+import { useColors, useStyles } from '../../state/theme';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
@@ -40,6 +40,7 @@ function MindSlot({
   onPress: () => void;
 }) {
   const styles = useStyles(makeStyles);
+  const colors = useColors();
   return (
     <Pressable
       onPress={onPress}
@@ -61,7 +62,7 @@ function MindSlot({
       ) : (
         <>
           <View style={styles.slotEmpty}>
-            <Icon name="plus" size={22} color="#8892A0" />
+            <Icon name="plus" size={22} color={colors.textFaint} />
           </View>
           <Text style={styles.slotName}>Pick a mind</Text>
           <Text style={styles.slotMeta}>Tap to choose</Text>
@@ -73,6 +74,7 @@ function MindSlot({
 
 export default function TableScreen() {
   const styles = useStyles(makeStyles);
+  const colors = useColors();
   const router = useRouter();
   const [minds, setMinds] = useState<Bot[]>(() => getMinds());
   const [slots, setSlots] = useState(() => getTableSlots());
@@ -192,7 +194,7 @@ export default function TableScreen() {
         ) : (
           <Hint>
             Both minds play offline on the Mock provider until you add a key in Settings →
-            Integrations. No key is needed to watch a game.
+            White mind. No key is needed to watch a game.
           </Hint>
         )}
       </ScrollView>
@@ -222,7 +224,7 @@ export default function TableScreen() {
                     {DIFFICULTY_LABELS[mind.difficulty.preset]} · risk {mind.persona.risk}
                   </Text>
                 </View>
-                {active ? <Icon name="check" size={20} color="#5B9DFF" /> : null}
+                {active ? <Icon name="check" size={20} color={colors.accent} /> : null}
               </Pressable>
             );
           })
