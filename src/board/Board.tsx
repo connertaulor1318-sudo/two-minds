@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   Easing,
+  FadeIn,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
@@ -75,17 +77,18 @@ function AnimatedPiece({
   const x = useSharedValue(target.x);
   const y = useSharedValue(target.y);
   const first = useRef(true);
+  const reduce = useReducedMotion();
 
   useEffect(() => {
-    if (first.current) {
+    if (first.current || reduce) {
       first.current = false;
       x.value = target.x;
       y.value = target.y;
       return;
     }
-    x.value = withTiming(target.x, { duration: 190, easing: Easing.out(Easing.cubic) });
-    y.value = withTiming(target.y, { duration: 190, easing: Easing.out(Easing.cubic) });
-  }, [target.x, target.y, x, y]);
+    x.value = withTiming(target.x, { duration: 180, easing: Easing.out(Easing.cubic) });
+    y.value = withTiming(target.y, { duration: 180, easing: Easing.out(Easing.cubic) });
+  }, [target.x, target.y, x, y, reduce]);
 
   const style = useAnimatedStyle(() => ({
     transform: [{ translateX: x.value }, { translateY: y.value }],
@@ -119,7 +122,7 @@ function ExitingPiece({
 }) {
   const progress = useSharedValue(1);
   useEffect(() => {
-    progress.value = withTiming(0, { duration: 170, easing: Easing.out(Easing.quad) });
+    progress.value = withTiming(0, { duration: 160, easing: Easing.out(Easing.quad) });
   }, [progress]);
   const target = squareToXY(piece.square, orientation, squareSize);
   const style = useAnimatedStyle(() => ({
@@ -147,6 +150,7 @@ export function Board({
   orientation = 'w',
 }: BoardProps) {
   const colors = useColors();
+  const reduce = useReducedMotion();
   const sq = size / 8;
   const trackRef = useRef<TrackState>(EMPTY_TRACK);
   const keyRef = useRef('');
@@ -165,9 +169,10 @@ export function Board({
     trackRef.current = result.state;
     setView((prev) => ({
       pieces: result.state.pieces,
-      exiting: result.exited.length > 0 ? [...prev.exiting, ...result.exited] : prev.exiting,
+      exiting:
+        !reduce && result.exited.length > 0 ? [...prev.exiting, ...result.exited] : prev.exiting,
     }));
-  }, [fen, lastMove]);
+  }, [fen, lastMove, reduce]);
 
   useEffect(() => {
     if (view.exiting.length === 0) return;
@@ -393,7 +398,9 @@ export function Board({
 
         {/* Selected square */}
         {selectedXY ? (
-          <View
+          <Animated.View
+            key={`sel-${selected}`}
+            entering={reduce ? undefined : FadeIn.duration(110)}
             pointerEvents="none"
             style={[
               styles.layer,
@@ -413,8 +420,9 @@ export function Board({
           const point = squareToXY(target.to, orientation, sq);
           if (target.capture) {
             return (
-              <View
+              <Animated.View
                 key={`ring-${target.to}`}
+                entering={reduce ? undefined : FadeIn.duration(120)}
                 pointerEvents="none"
                 style={[
                   styles.layer,
@@ -433,8 +441,9 @@ export function Board({
           }
           const dot = sq * 0.3;
           return (
-            <View
+            <Animated.View
               key={`dot-${target.to}`}
+              entering={reduce ? undefined : FadeIn.duration(120)}
               pointerEvents="none"
               style={[
                 styles.layer,
@@ -493,7 +502,7 @@ export function Board({
         )}
 
         {/* Exiting captured pieces */}
-        {view.exiting.map((piece) => (
+        {(reduce ? [] : view.exiting).map((piece) => (
           <ExitingPiece
             key={`exit-${piece.id}-${piece.square}`}
             piece={piece}
