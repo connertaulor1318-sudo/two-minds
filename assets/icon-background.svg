@@ -1,0 +1,32 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#273C5B"/>
+      <stop offset="0.45" stop-color="#162131"/>
+      <stop offset="1" stop-color="#080D14"/>
+    </linearGradient>
+    <radialGradient id="warmGlow" gradientUnits="userSpaceOnUse" cx="340" cy="450" r="460">
+      <stop offset="0" stop-color="#FFD08A" stop-opacity="0.30"/>
+      <stop offset="0.5" stop-color="#FFB25E" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFB25E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="coolGlow" gradientUnits="userSpaceOnUse" cx="690" cy="450" r="480">
+      <stop offset="0" stop-color="#6FB4FF" stop-opacity="0.50"/>
+      <stop offset="0.5" stop-color="#3F83EA" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#3F83EA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="512" cy="512" r="760">
+      <stop offset="0.55" stop-color="#04070C" stop-opacity="0"/>
+      <stop offset="1" stop-color="#04070C" stop-opacity="0.60"/>
+    </radialGradient>
+    <pattern id="checker" width="204.8" height="204.8" patternUnits="userSpaceOnUse">
+      <rect width="102.4" height="102.4" fill="#FFFFFF"/>
+      <rect x="102.4" y="102.4" width="102.4" height="102.4" fill="#FFFFFF"/>
+    </pattern>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
+  <rect width="1024" height="1024" fill="url(#checker)" opacity="0.042"/>
+  <rect width="1024" height="1024" fill="url(#warmGlow)"/>
+  <rect width="1024" height="1024" fill="url(#coolGlow)"/>
+  <rect width="1024" height="1024" fill="url(#vignette)"/>
+</svg>

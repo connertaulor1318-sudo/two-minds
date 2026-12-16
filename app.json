@@ -5,7 +5,7 @@
     "scheme": "twominds",
     "version": "2.0.2",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/icon.jpg",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0F141B",
     "ios": {
@@ -18,7 +18,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#0F141B",
         "foregroundImage": "./assets/icon-foreground.png",
-        "backgroundImage": "./assets/icon-background.png",
+        "backgroundImage": "./assets/icon-background.jpg",
         "monochromeImage": "./assets/icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
