@@ -30,7 +30,7 @@ interface Props {
 
 /**
  * Provider, model, temperature and key fields for one mind.
- * Used by the mind editor and by Settings → Integrations.
+ * Used by the mind editor and by the White mind and Black mind cards in Settings.
  */
 export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Props) {
   const colors = useColors();

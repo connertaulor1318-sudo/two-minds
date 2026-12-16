@@ -35,11 +35,11 @@ describe('parsePersonaSheet with a full sheet', () => {
     expect(result.missing).toEqual([]);
   });
 
-  it('ignores an old ARCHETYPE line without a warning', () => {
-    const result = parsePersonaSheet(`${FULL_SHEET.replace('RISK: 3', 'ARCHETYPE: machine\nRISK: 3')}`);
+  it('ignores a line with a label the app does not use, without a warning', () => {
+    const result = parsePersonaSheet(`${FULL_SHEET.replace('RISK: 3', 'TONE: dry\nRISK: 3')}`);
     expect(result.persona.name).toBe('Ironside Morrow');
     expect(result.persona.risk).toBe(3);
-    expect(result.persona).not.toHaveProperty('archetype');
+    expect(result.persona).not.toHaveProperty('tone');
     expect(result.notes).toEqual([]);
   });
 });
@@ -128,7 +128,7 @@ describe('personaToSheet round trip', () => {
     const sheet = personaToSheet(TEST_PERSONA);
     expect(sheet.split('\n')).toHaveLength(14);
     expect(sheet).toContain('NAME: Test Mind');
-    expect(sheet).not.toContain('ARCHETYPE');
+    expect(sheet.split('\n').every((line) => /^[A-Z_]+: /.test(line))).toBe(true);
 
     const parsed = parsePersonaSheet(sheet);
     expect(parsed.persona).toEqual(TEST_PERSONA);
