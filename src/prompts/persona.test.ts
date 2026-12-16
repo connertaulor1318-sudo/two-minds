@@ -61,7 +61,7 @@ describe('buildPersonaBlock', () => {
     const block = buildPersonaBlock(TEST_PERSONA);
     expect(block).toContain('Name: Test Mind');
     expect(block).toContain('Tagline: A mind for the test bench.');
-    expect(block).not.toContain('Archetype');
+    expect(block).not.toContain('undefined');
     expect(block).toContain('Voice and speech style:');
     expect(block).toContain('Catchphrases you may use: Next.; Noted.');
     expect(block).toContain('Risk appetite: 3 of 5');

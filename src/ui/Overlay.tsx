@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Icon } from './Icons';
@@ -15,8 +16,14 @@ interface SheetProps {
 export function Sheet({ visible, title, onClose, children }: SheetProps) {
   const colors = useColors();
   const styles = useStyles(makeStyles);
+  const reduce = useReducedMotion();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduce ? 'none' : 'slide'}
+      onRequestClose={onClose}
+    >
       <View style={styles.sheetRoot}>
         <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close sheet" />
         <View style={[styles.sheetCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
@@ -46,15 +53,25 @@ interface DialogProps {
   visible: boolean;
   title?: string;
   children: ReactNode;
+  /** Tapping the dimmed area. Leave out for dialogs that must be answered. */
   onClose?: () => void;
+  /** Android hardware back. Falls back to onClose. */
+  onRequestClose?: () => void;
 }
 
 /** A centred dialog that fades in over the screen. */
-export function Dialog({ visible, title, children, onClose }: DialogProps) {
+export function Dialog({ visible, title, children, onClose, onRequestClose }: DialogProps) {
   const colors = useColors();
   const styles = useStyles(makeStyles);
+  const reduce = useReducedMotion();
+  const back = onRequestClose ?? onClose;
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduce ? 'none' : 'fade'}
+      onRequestClose={() => back?.()}
+    >
       <View style={styles.dialogRoot}>
         <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close dialog" />
         <View style={[styles.dialogCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
