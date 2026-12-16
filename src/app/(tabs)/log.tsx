@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Platform, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
@@ -7,7 +7,7 @@ import type { GameArchive } from '../../types/archive';
 import type { MoveRecord } from '../../types/game';
 import { buildLogText, logTitle } from '../../logic/gameLog';
 import { getArchive } from '../../state/lastGame';
-import { useStyles } from '../../state/theme';
+import { useColors, useStyles } from '../../state/theme';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
@@ -26,6 +26,7 @@ const SOURCE_LABEL: Record<MoveRecord['source'], string> = {
 
 export default function LogScreen() {
   const styles = useStyles(makeStyles);
+  const colors = useColors();
   const router = useRouter();
   const [archive, setArchive] = useState<GameArchive | null>(() => getArchive());
   const [selectedPly, setSelectedPly] = useState<number | null>(null);
@@ -72,7 +73,7 @@ export default function LogScreen() {
       <SafeAreaView style={styles.safe} edges={['top']}>
         <View style={styles.emptyWrap}>
           <View style={styles.emptyIcon}>
-            <Icon name="log" size={28} color="#6B7789" />
+            <Icon name="log" size={28} color={colors.textFaint} />
           </View>
           <Text style={styles.emptyTitle}>No game yet</Text>
           <Text style={styles.emptyText}>
@@ -98,6 +99,9 @@ export default function LogScreen() {
   const detail = (record: MoveRecord | undefined) => {
     if (!record || selectedPly !== record.ply) return null;
     const mind = record.side === 'w' ? white : black;
+    const reason = record.reason.trim();
+    const sourceLabel = SOURCE_LABEL[record.source];
+    const showReason = reason.length > 0 && reason.toLowerCase() !== sourceLabel.toLowerCase();
     return (
       <View style={styles.detail}>
         <View style={styles.detailHead}>
@@ -110,11 +114,9 @@ export default function LogScreen() {
         {record.say.trim().length > 0 ? (
           <Text style={styles.detailSay}>“{record.say.trim()}”</Text>
         ) : null}
-        {record.reason.trim().length > 0 ? (
-          <Text style={styles.detailReason}>Reason: {record.reason.trim()}</Text>
-        ) : null}
+        {showReason ? <Text style={styles.detailReason}>Reason: {reason}</Text> : null}
         <Text style={styles.detailSource}>
-          {SOURCE_LABEL[record.source]} · {record.calls} {record.calls === 1 ? 'call' : 'calls'}
+          {sourceLabel} · {record.calls} {record.calls === 1 ? 'call' : 'calls'}
         </Text>
       </View>
     );
@@ -153,14 +155,24 @@ export default function LogScreen() {
                 {([row.white, row.black] as (MoveRecord | undefined)[]).map((record, index) => (
                   <View key={index} style={styles.scoreCellWrap}>
                     {record ? (
-                      <Text
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Move ${row.number} ${
+                          index === 0 ? 'White' : 'Black'
+                        } ${record.san}`}
+                        accessibilityState={{ selected: selectedPly === record.ply }}
                         onPress={() =>
                           setSelectedPly((current) => (current === record.ply ? null : record.ply))
                         }
                         style={[styles.san, selectedPly === record.ply && styles.sanActive]}
                       >
-                        {record.san}
-                      </Text>
+                        <Text
+                          numberOfLines={1}
+                          style={[styles.sanText, selectedPly === record.ply && styles.sanActiveText]}
+                        >
+                          {record.san}
+                        </Text>
+                      </Pressable>
                     ) : (
                       <Text style={styles.sanEmpty}>—</Text>
                     )}
@@ -233,16 +245,16 @@ const makeStyles = (colors: Palette) =>
     moveNumber: { ...TYPE.caption, color: colors.textFaint, width: 30 },
     scoreCellWrap: { flex: 1 },
     san: {
-      ...TYPE.bodyStrong,
-      color: colors.text,
-      paddingVertical: 6,
+      minHeight: 44,
+      justifyContent: 'center',
       paddingHorizontal: S.sm,
       borderRadius: R.sm,
       backgroundColor: colors.surfaceRaised,
-      overflow: 'hidden',
     },
-    sanActive: { backgroundColor: colors.accentSoft, color: colors.accent },
-    sanEmpty: { ...TYPE.body, color: colors.textFaint, paddingVertical: 6, paddingHorizontal: S.sm },
+    sanActive: { backgroundColor: colors.accentSoft },
+    sanText: { ...TYPE.bodyStrong, color: colors.text },
+    sanActiveText: { color: colors.accent },
+    sanEmpty: { ...TYPE.body, color: colors.textFaint, paddingVertical: 11, paddingHorizontal: S.sm },
     detail: {
       gap: 6,
       padding: S.md,
