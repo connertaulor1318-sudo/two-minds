@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
+import Constants from 'expo-constants';
 import type { Bot, Side } from '../../types/bot';
 import { PROVIDER_ORDER } from '../../providers';
 import { removeAllKeys } from '../../providers/keys';
@@ -211,7 +212,7 @@ export default function SettingsScreen() {
 
         <Card>
           <SectionTitle>About</SectionTitle>
-          <Text style={styles.aboutLine}>Two Minds 2.0.0</Text>
+          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '2.0.1'}</Text>
           <Text style={styles.aboutText}>
             Two AI minds play each other on one board. Both sides are written by the player, and
             both can misplay when their mood turns. This app does not scrape or automate any chess
