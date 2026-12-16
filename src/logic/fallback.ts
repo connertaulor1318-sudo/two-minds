@@ -1,6 +1,6 @@
 import type { Bot } from '../types/bot';
 import type { LegalMove } from '../types/game';
-import { MOCK_VOICES, voiceForArchetype } from '../mock/voices';
+import { NEUTRAL_VOICE } from '../mock/voices';
 import { pickOne } from './random';
 
 /**
@@ -37,23 +37,18 @@ export function pickBlunderMove(
   return pickOne(choices, rng);
 }
 
-const GENERIC_BLUNDER = 'I lost my train of thought. That was not the plan.';
-const GENERIC_FALLBACK = 'My mind is blank. Play something legal for me.';
-
-function voiceLines(bot: Bot, key: 'blunder' | 'fallback'): string[] {
-  const voiceId = bot.mockVoiceId ?? voiceForArchetype(bot.persona.archetype);
-  const voice = MOCK_VOICES[voiceId];
-  return voice ? voice[key] : [];
-}
-
-/** The in-character admission after the app overrides the bot's move. */
+/** A line for when the app overrides the move. Uses the mind's own phrase when it has one. */
 export function blunderLine(bot: Bot, rng: () => number): string {
-  const lines = voiceLines(bot, 'blunder');
-  return pickOne(lines, rng) ?? GENERIC_BLUNDER;
+  if (bot.persona.catchphrases.length > 0 && rng() < 0.35) {
+    return pickOne(bot.persona.catchphrases, rng) ?? NEUTRAL_VOICE.blunder[0];
+  }
+  return pickOne(NEUTRAL_VOICE.blunder, rng) ?? 'That was not the move I wanted.';
 }
 
 /** The line for when two model calls failed and a rule picked the move. */
 export function fallbackLine(bot: Bot, rng: () => number): string {
-  const lines = voiceLines(bot, 'fallback');
-  return pickOne(lines, rng) ?? GENERIC_FALLBACK;
+  if (bot.persona.voice.trim().length > 0 && rng() < 0.2) {
+    return pickOne(NEUTRAL_VOICE.fallback, rng) ?? 'I lost track of the position.';
+  }
+  return pickOne(NEUTRAL_VOICE.fallback, rng) ?? 'I lost track of the position.';
 }

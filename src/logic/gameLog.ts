@@ -7,6 +7,7 @@ const SOURCE_TEXT: Record<MoveSource, string> = {
   blunder: 'blunder',
   fallback: 'fallback',
   resign: 'resign',
+  manual: 'played by hand',
 };
 
 const sourceText = (source: MoveSource): string => SOURCE_TEXT[source] ?? source;
@@ -16,12 +17,8 @@ export function buildLogText(archive: GameArchive): string {
   const { white, black } = archive.bots;
   const lines: string[] = [];
   lines.push('Two Minds — game log');
-  lines.push(
-    `White: ${white.persona.name} (${white.persona.archetype}, risk ${white.persona.risk})`,
-  );
-  lines.push(
-    `Black: ${black.persona.name} (${black.persona.archetype}, risk ${black.persona.risk})`,
-  );
+  lines.push(`White: ${white.persona.name} (risk ${white.persona.risk})`);
+  lines.push(`Black: ${black.persona.name} (risk ${black.persona.risk})`);
   lines.push(`Result: ${archive.result ?? 'not finished yet'}`);
   lines.push(`This game made ${archive.callCount} model ${archive.callCount === 1 ? 'call' : 'calls'}.`);
   lines.push('');

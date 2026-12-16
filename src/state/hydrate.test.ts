@@ -1,41 +1,46 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { makeBot, VERA_PERSONA } from '../presets/bots';
-import { getBotsState, resetBots } from './bots';
+import { makeBot, TEST_PERSONA } from '../testing/fixtures';
+import { getMinds, getTableBots, getTableSlots, resetMinds } from './minds';
 import { hydrateAppState, resetHydrationForTests } from './hydrate';
 import { getArchive, setArchive } from './lastGame';
-import { getPresets, setPresets } from './presets';
 import { getSettings, resetSettings } from './settings';
-import { STORAGE_KEYS } from './storage';
+import { LEGACY_KEYS, STORAGE_KEYS } from './storage';
 
-const savedWhite = makeBot('w', { ...VERA_PERSONA, name: 'Saved White' });
-const savedBlack = makeBot('b', { ...VERA_PERSONA, name: 'Saved Black' });
+const savedWhite = makeBot({ id: 'saved-white', persona: { ...TEST_PERSONA, name: 'Saved White' } });
+const savedBlack = makeBot({ id: 'saved-black', persona: { ...TEST_PERSONA, name: 'Saved Black' } });
 
 describe('hydrateAppState', () => {
   beforeEach(async () => {
-    resetBots();
+    resetMinds();
     resetSettings();
-    setPresets([]);
     setArchive(null);
     await AsyncStorage.clear();
     resetHydrationForTests();
   });
 
-  it('keeps the demo pair on a first launch', async () => {
+  it('starts with an empty library and no default minds', async () => {
     await hydrateAppState();
-    expect(getBotsState().white.persona.name).toBe('Vera Vandal');
-    expect(getBotsState().black.persona.name).toBe('Brother Aldous');
+    expect(getMinds()).toEqual([]);
+    expect(getTableSlots()).toEqual({ white: null, black: null });
+    expect(getTableBots()).toBeNull();
     expect(getSettings().theme).toBe('dark');
   });
 
-  it('loads the saved bots, presets, settings and last game', async () => {
+  it('loads the saved minds, table, settings and last game', async () => {
     await AsyncStorage.setItem(
-      STORAGE_KEYS.bots,
-      JSON.stringify({ white: savedWhite, black: savedBlack }),
+      STORAGE_KEYS.minds,
+      JSON.stringify([
+        { ...savedWhite, side: 'w' },
+        { ...savedBlack, side: 'w' },
+      ]),
     );
-    await AsyncStorage.setItem(STORAGE_KEYS.settings, JSON.stringify({ theme: 'light', speedMs: 400 }));
     await AsyncStorage.setItem(
-      STORAGE_KEYS.presets,
-      JSON.stringify([{ id: 'p1', name: 'Kept', bot: savedWhite, savedAt: 5 }]),
+      STORAGE_KEYS.table,
+      JSON.stringify({ white: 'saved-white', black: 'saved-black' }),
+    );
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.settings,
+      JSON.stringify({ theme: 'light', speedMs: 400 }),
     );
     await AsyncStorage.setItem(
       STORAGE_KEYS.lastGame,
@@ -52,19 +57,60 @@ describe('hydrateAppState', () => {
 
     await hydrateAppState();
 
-    expect(getBotsState().white.persona.name).toBe('Saved White');
-    expect(getBotsState().black.persona.name).toBe('Saved Black');
+    expect(getMinds()).toHaveLength(2);
+    expect(getTableSlots()).toEqual({ white: 'saved-white', black: 'saved-black' });
+    expect(getTableBots()?.white.side).toBe('w');
+    expect(getTableBots()?.black.side).toBe('b');
     expect(getSettings().theme).toBe('light');
     expect(getSettings().speedMs).toBe(400);
-    expect(getPresets()).toHaveLength(1);
     expect(getArchive()?.result).toBe('Draw.');
   });
 
-  it('survives broken saved data', async () => {
-    await AsyncStorage.setItem(STORAGE_KEYS.bots, '{not json');
-    await AsyncStorage.setItem(STORAGE_KEYS.presets, '"nope"');
+  it('drops a table slot that points at a missing mind', async () => {
+    await AsyncStorage.setItem(STORAGE_KEYS.minds, JSON.stringify([savedWhite]));
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.table,
+      JSON.stringify({ white: 'saved-white', black: 'gone' }),
+    );
     await hydrateAppState();
-    expect(getBotsState().white.persona.name).toBe('Vera Vandal');
-    expect(getPresets()).toEqual([]);
+    expect(getTableSlots()).toEqual({ white: 'saved-white', black: null });
+  });
+
+  it('keeps v1 settings and removes every v1 bot, preset and game', async () => {
+    await AsyncStorage.setItem(
+      LEGACY_KEYS.settings,
+      JSON.stringify({ theme: 'light', speedMs: 1700, costCap: 40 }),
+    );
+    await AsyncStorage.setItem(LEGACY_KEYS.bots, JSON.stringify({ white: savedWhite, black: savedBlack }));
+    await AsyncStorage.setItem(LEGACY_KEYS.presets, JSON.stringify([{ id: 'p1' }]));
+    await AsyncStorage.setItem(LEGACY_KEYS.lastGame, JSON.stringify({ moves: [] }));
+
+    await hydrateAppState();
+
+    expect(getSettings().theme).toBe('light');
+    expect(getSettings().speedMs).toBe(1800);
+    expect(getSettings().costCap).toBe(40);
+    expect(getMinds()).toEqual([]);
+    expect(getArchive()).toBeNull();
+    expect(await AsyncStorage.getItem(LEGACY_KEYS.bots)).toBeNull();
+    expect(await AsyncStorage.getItem(LEGACY_KEYS.presets)).toBeNull();
+    expect(await AsyncStorage.getItem(LEGACY_KEYS.lastGame)).toBeNull();
+    expect(await AsyncStorage.getItem(LEGACY_KEYS.settings)).toBeNull();
+  });
+
+  it('prefers saved v2 settings over legacy ones', async () => {
+    await AsyncStorage.setItem(LEGACY_KEYS.settings, JSON.stringify({ theme: 'light' }));
+    await AsyncStorage.setItem(STORAGE_KEYS.settings, JSON.stringify({ theme: 'system', speedMs: 400 }));
+    await hydrateAppState();
+    expect(getSettings().theme).toBe('system');
+    expect(getSettings().speedMs).toBe(400);
+  });
+
+  it('survives broken saved data', async () => {
+    await AsyncStorage.setItem(STORAGE_KEYS.minds, '{not json');
+    await AsyncStorage.setItem(STORAGE_KEYS.table, '"nope"');
+    await hydrateAppState();
+    expect(getMinds()).toEqual([]);
+    expect(getTableSlots()).toEqual({ white: null, black: null });
   });
 });

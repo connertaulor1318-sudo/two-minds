@@ -3,8 +3,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 /**
  * Everything that survives a restart, except keys.
  * Keys stay in the system secure storage (see src/providers/keys.ts).
+ * v2 uses its own namespace. The v1 namespace is read once for settings, then removed.
  */
 export const STORAGE_KEYS = {
+  minds: 'twominds.v2.minds',
+  table: 'twominds.v2.table',
+  settings: 'twominds.v2.settings',
+  lastGame: 'twominds.v2.lastgame',
+} as const;
+
+/** The v1 keys. They held the removed pre-made characters and old screens. */
+export const LEGACY_KEYS = {
   bots: 'twominds.bots.v1',
   settings: 'twominds.settings.v1',
   presets: 'twominds.presets.v1',
@@ -37,29 +46,35 @@ export async function removeStored(key: string): Promise<void> {
   }
 }
 
-/** Clear the saved bots, presets and last game. Keys are not touched. */
+/** Clear the saved minds, the table and the last game. Settings and keys are not touched. */
 export async function clearSavedData(): Promise<void> {
   await Promise.all([
-    removeStored(STORAGE_KEYS.bots),
-    removeStored(STORAGE_KEYS.presets),
+    removeStored(STORAGE_KEYS.minds),
+    removeStored(STORAGE_KEYS.table),
     removeStored(STORAGE_KEYS.lastGame),
   ]);
 }
 
+/** Delete every v1 key once. The old bots, presets and game are not carried over. */
+export async function clearLegacyData(): Promise<void> {
+  await Promise.all(Object.values(LEGACY_KEYS).map((key) => removeStored(key)));
+}
+
 /* Typed helpers. The shapes are checked in src/state/serialize.ts on load. */
 
-export const saveBots = (value: unknown): Promise<void> => writeStored(STORAGE_KEYS.bots, value);
-export const loadBots = (): Promise<unknown | null> => readStored(STORAGE_KEYS.bots);
+export const saveMinds = (value: unknown): Promise<void> => writeStored(STORAGE_KEYS.minds, value);
+export const loadMinds = (): Promise<unknown | null> => readStored(STORAGE_KEYS.minds);
+
+export const saveTable = (value: unknown): Promise<void> => writeStored(STORAGE_KEYS.table, value);
+export const loadTable = (): Promise<unknown | null> => readStored(STORAGE_KEYS.table);
 
 export const saveSettings = (value: unknown): Promise<void> =>
   writeStored(STORAGE_KEYS.settings, value);
 export const loadSettings = (): Promise<unknown | null> => readStored(STORAGE_KEYS.settings);
 
-export const savePresets = (value: unknown): Promise<void> =>
-  writeStored(STORAGE_KEYS.presets, value);
-export const loadPresets = (): Promise<unknown | null> => readStored(STORAGE_KEYS.presets);
-
 export const saveLastGame = (value: unknown): Promise<void> =>
   writeStored(STORAGE_KEYS.lastGame, value);
 export const loadLastGame = (): Promise<unknown | null> => readStored(STORAGE_KEYS.lastGame);
 
+export const loadLegacySettings = (): Promise<unknown | null> =>
+  readStored(LEGACY_KEYS.settings);

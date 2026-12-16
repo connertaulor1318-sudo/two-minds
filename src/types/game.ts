@@ -56,7 +56,7 @@ export interface MoveClient {
   complete(messages: ChatMessage[], request: MoveRequest): Promise<string>;
 }
 
-export type MoveSource = 'model' | 'retry' | 'blunder' | 'fallback' | 'resign';
+export type MoveSource = 'model' | 'retry' | 'blunder' | 'fallback' | 'resign' | 'manual';
 
 export interface MoveRecord {
   ply: number;
@@ -73,7 +73,7 @@ export interface MoveRecord {
   capturedValue: number;
   /** Material points, White then Black, after the move. */
   material: { w: number; b: number };
-  /** True when the move was played from the model list, false for blunder/fallback. */
+  /** True when the move was played from the model list, false for blunder/fallback/manual. */
   fromModel: boolean;
 }
 
@@ -89,6 +89,8 @@ export interface GameSnapshot {
   checkSquare: string | null;
   lastMove: { from: string; to: string } | null;
   moves: MoveRecord[];
+  /** Every legal move for the side to move. Feeds the board dots and Step mode. */
+  legal: LegalMove[];
   material: { w: number; b: number };
   moods: { w: Mood; b: Mood };
   callCount: number;

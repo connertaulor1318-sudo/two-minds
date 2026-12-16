@@ -1,15 +1,15 @@
-import type { ThemeMode } from '../theme';
+import type { ThemePreference } from '../design/tokens';
 import { saveSettings } from './storage';
 
 /** Small app settings, saved with the rest of the data. */
 export interface AppSettings {
   /** Black takes the same provider, model and temperature as White. */
   useSameAsWhite: boolean;
-  /** How long a bot waits between moves, in ms. */
+  /** How long a mind waits between moves, in ms. */
   speedMs: number;
   /** Pause the game after this many model calls. 0 means no cap. */
   costCap: number;
-  theme: ThemeMode;
+  theme: ThemePreference;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {

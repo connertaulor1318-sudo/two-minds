@@ -1,4 +1,4 @@
-import { ARCHETYPES, PERSONA_LIMITS, type Persona } from '../types/persona';
+import { PERSONA_LIMITS, type Persona } from '../types/persona';
 
 /**
  * The universal persona prompt.
@@ -49,11 +49,6 @@ export function buildPersonaBlock(persona: Persona): string {
   const lines: string[] = ['YOUR CHARACTER SHEET', `Name: ${clean(persona.name) || 'Unnamed bot'}`];
 
   if (clean(persona.tagline)) lines.push(`Tagline: ${clean(persona.tagline)}`);
-  lines.push(
-    `Archetype: ${
-      (ARCHETYPES as readonly string[]).includes(persona.archetype) ? persona.archetype : 'other'
-    }`,
-  );
   if (clean(persona.voice)) lines.push(`Voice and speech style: ${clean(persona.voice)}`);
   if (persona.catchphrases.length > 0) {
     lines.push(`Catchphrases you may use: ${list(persona.catchphrases)}`);

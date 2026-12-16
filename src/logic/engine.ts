@@ -57,6 +57,7 @@ export interface TableLine {
 /**
  * The whole game, without React. One `playTurn` call makes one model call
  * (plus at most one retry) and applies exactly one legal move.
+ * `playManualMove` applies a move a person made by hand in Step mode.
  */
 export class GameEngine {
   private chess = new Chess();
@@ -135,6 +136,7 @@ export class GameEngine {
       checkSquare: inCheck ? kingSquare(this.chess.fen(), turn) : null,
       lastMove: last ? { from: last.uci.slice(0, 2), to: last.uci.slice(2, 4) } : null,
       moves: [...this.records],
+      legal: this.legalMoves(),
       material: materialFromFen(this.chess.fen()),
       moods: { w: this.moods.w.mood, b: this.moods.b.mood },
       callCount: this.callCount,
@@ -234,6 +236,84 @@ export class GameEngine {
   }
 
   /**
+   * Apply one chosen legal move and record it, with the mood changes and the
+   * end-of-game check. Shared by the model path and the hand-move path.
+   */
+  private commitMove(
+    side: Side,
+    chosen: LegalMove,
+    legal: LegalMove[],
+    fenBefore: string,
+    meta: { say: string; reason: string; source: MoveSource; calls: number },
+  ): TurnResult {
+    const bot = this.botFor(side);
+    const opponent = this.botFor(otherSide(side));
+    const last = this.records[this.records.length - 1] ?? null;
+    const moodBefore = this.moods[side].mood;
+
+    const applied = this.applyUci(chosen.uci);
+    const capturedValue = applied.captured ? PIECE_VALUES[applied.captured] ?? 0 : 0;
+    const gaveCheck = this.chess.isCheck();
+    const materialAfter = materialFromFen(this.chess.fen());
+    const ply = this.chess.history().length;
+    const ownDiff = materialAfter[side] - materialAfter[otherSide(side)];
+    const missedCapture = capturedValue === 0 && legal.some((move) => move.capture);
+
+    const moverEvent: MoodEvent = {
+      ply,
+      capturedValue,
+      gaveCheck,
+      isInCheck: false,
+      lostValue: 0,
+      missedCapture,
+      materialDiff: ownDiff,
+      taunted: last ? looksLikeTaunt(last.say, bot.persona.name) : false,
+      quiet: capturedValue === 0 && !isPawnPush(chosen.uci, fenBefore),
+    };
+    this.moods[side] = advanceMood(this.moods[side], moverEvent);
+    const moodAfter = this.moods[side].mood;
+
+    const oppSide = otherSide(side);
+    const oppEvent: MoodEvent = {
+      ply,
+      capturedValue: 0,
+      gaveCheck: false,
+      isInCheck: gaveCheck,
+      lostValue: capturedValue,
+      missedCapture: false,
+      materialDiff: -ownDiff,
+      taunted: looksLikeTaunt(meta.say, opponent.persona.name),
+      quiet: false,
+    };
+    this.moods[oppSide] = advanceMood(this.moods[oppSide], oppEvent);
+
+    const record: MoveRecord = {
+      ply,
+      side,
+      uci: chosen.uci,
+      san: applied.san,
+      moodBefore,
+      moodAfter,
+      say: meta.say,
+      reason: meta.reason,
+      source: meta.source,
+      calls: meta.calls,
+      capturedValue,
+      material: materialAfter,
+      fromModel: meta.source === 'model' || meta.source === 'retry',
+    };
+    this.records.push(record);
+
+    if (this.chess.isGameOver()) {
+      this.status = 'over';
+      this.result = describeGame(this.chess);
+      this.winner = this.chess.isCheckmate() ? otherSide(this.chess.turn() as Side) : null;
+    }
+
+    return { done: this.status === 'over', record, snapshot: this.snapshot() };
+  }
+
+  /**
    * Play one ply. Order of business:
    * model call -> one retry with the error -> legal fallback -> blunder roll -> apply.
    */
@@ -244,7 +324,6 @@ export class GameEngine {
 
     const side = this.chess.turn() as Side;
     const bot = this.botFor(side);
-    const opponent = this.botFor(otherSide(side));
     const legal = this.legalMoves();
     if (legal.length === 0) {
       this.status = 'over';
@@ -253,7 +332,6 @@ export class GameEngine {
     }
 
     const fenBefore = this.chess.fen();
-    const last = this.records[this.records.length - 1] ?? null;
     const moodBefore = this.moods[side].mood;
     const request = this.buildRequest(side, legal);
 
@@ -329,65 +407,30 @@ export class GameEngine {
       return { done: true, record: null, snapshot: this.snapshot(), error: errorText };
     }
 
-    const applied = this.applyUci(chosen.uci);
-    const capturedValue = applied.captured ? PIECE_VALUES[applied.captured] ?? 0 : 0;
-    const gaveCheck = this.chess.isCheck();
-    const materialAfter = materialFromFen(this.chess.fen());
-    const ply = this.chess.history().length;
-    const ownDiff = materialAfter[side] - materialAfter[otherSide(side)];
-    const missedCapture = capturedValue === 0 && legal.some((move) => move.capture);
+    const result = this.commitMove(side, chosen, legal, fenBefore, { say, reason, source, calls });
+    return errorText ? { ...result, error: errorText } : result;
+  }
 
-    const moverEvent: MoodEvent = {
-      ply,
-      capturedValue,
-      gaveCheck,
-      isInCheck: false,
-      lostValue: 0,
-      missedCapture,
-      materialDiff: ownDiff,
-      taunted: last ? looksLikeTaunt(last.say, bot.persona.name) : false,
-      quiet: capturedValue === 0 && !isPawnPush(chosen.uci, fenBefore),
-    };
-    this.moods[side] = advanceMood(this.moods[side], moverEvent);
-    const moodAfter = this.moods[side].mood;
-
-    const oppSide = otherSide(side);
-    const oppEvent: MoodEvent = {
-      ply,
-      capturedValue: 0,
-      gaveCheck: false,
-      isInCheck: gaveCheck,
-      lostValue: capturedValue,
-      missedCapture: false,
-      materialDiff: -ownDiff,
-      taunted: looksLikeTaunt(say, opponent.persona.name),
-      quiet: false,
-    };
-    this.moods[oppSide] = advanceMood(this.moods[oppSide], oppEvent);
-
-    const record: MoveRecord = {
-      ply,
-      side,
-      uci: chosen.uci,
-      san: applied.san,
-      moodBefore,
-      moodAfter,
-      say,
-      reason,
-      source,
-      calls,
-      capturedValue,
-      material: materialAfter,
-      fromModel: source === 'model' || source === 'retry',
-    };
-    this.records.push(record);
-
-    if (this.chess.isGameOver()) {
-      this.status = 'over';
-      this.result = describeGame(this.chess);
-      this.winner = this.chess.isCheckmate() ? otherSide(this.chess.turn() as Side) : null;
+  /**
+   * Play one move by hand, for Step mode. The move must be legal for the side
+   * to move. It makes no model call and is logged as played by hand.
+   */
+  playManualMove(uci: string): TurnResult {
+    if (this.status === 'over') {
+      return { done: true, record: null, snapshot: this.snapshot() };
     }
-
-    return { done: this.status === 'over', record, snapshot: this.snapshot(), error: errorText };
+    const side = this.chess.turn() as Side;
+    const legal = this.legalMoves();
+    const chosen = legal.find((move) => move.uci === uci);
+    if (!chosen) {
+      return { done: false, record: null, snapshot: this.snapshot(), error: 'That move is not legal.' };
+    }
+    const fenBefore = this.chess.fen();
+    return this.commitMove(side, chosen, legal, fenBefore, {
+      say: '',
+      reason: 'played by hand',
+      source: 'manual',
+      calls: 0,
+    });
   }
 }

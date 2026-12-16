@@ -1,9 +1,28 @@
 import type { Bot } from '../types/bot';
 import type { LegalMove, MoveRequest } from '../types/game';
+import type { Persona } from '../types/persona';
 import { difficultyFor } from '../logic/difficulty';
-import { createDefaultBots, VERA_PERSONA } from '../presets/bots';
+import { createMind } from '../state/minds';
 
 export const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
+/** A plain test mind. It is not a built-in persona and is used only by tests. */
+export const TEST_PERSONA: Persona = {
+  name: 'Test Mind',
+  tagline: 'A mind for the test bench.',
+  voice: 'Short, plain sentences.',
+  catchphrases: ['Next.', 'Noted.'],
+  risk: 3,
+  angryTriggers: 'A wasted tempo.',
+  angerStyle: 'Gets quiet.',
+  proudOf: 'Clean play.',
+  vsWeaker: 'Calm.',
+  whenLosing: 'Keeps trying.',
+  whenWinning: 'Stays calm.',
+  onCapture: 'Taken.',
+  onLoss: 'Noted.',
+  never: ['Giving up'],
+};
 
 export const SAMPLE_LEGAL: LegalMove[] = [
   { uci: 'e2e4', san: 'e4', capture: false, check: false, promotion: false, capturedValue: 0 },
@@ -23,7 +42,7 @@ export function makeRequest(overrides: Partial<MoveRequest> = {}): MoveRequest {
     material: { own: 31, theirs: 34 },
     memory: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'],
     hintLevel: 3,
-    persona: VERA_PERSONA,
+    persona: TEST_PERSONA,
     temperature: 0.7,
     tableTalk: [],
     ...overrides,
@@ -31,6 +50,15 @@ export function makeRequest(overrides: Partial<MoveRequest> = {}): MoveRequest {
 }
 
 export function makeBot(overrides: Partial<Bot> = {}): Bot {
-  const base = createDefaultBots();
-  return { ...base.white, difficulty: difficultyFor('club'), ...overrides };
+  const mind = createMind({
+    id: 'test-mind',
+    persona: { ...TEST_PERSONA },
+    difficulty: difficultyFor('club'),
+  });
+  return {
+    ...mind,
+    ...overrides,
+    persona: overrides.persona ?? mind.persona,
+    difficulty: overrides.difficulty ?? mind.difficulty,
+  };
 }

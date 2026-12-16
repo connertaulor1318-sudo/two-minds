@@ -2,7 +2,7 @@ import { Chess } from 'chess.js';
 import { GameEngine } from './engine';
 import { createRng } from './random';
 import { MockClient } from '../mock/mockClient';
-import { createDefaultBots } from '../presets/bots';
+import { makeBot } from '../testing/fixtures';
 import { difficultyFor } from './difficulty';
 import { ProviderError } from '../providers/errors';
 import type { Bot } from '../types/bot';
@@ -13,11 +13,11 @@ function engineWith(options: {
   white?: Partial<Bot>;
   black?: Partial<Bot>;
 } = {}): GameEngine {
-  const bots = createDefaultBots();
-  return new GameEngine(
-    { white: { ...bots.white, ...options.white }, black: { ...bots.black, ...options.black } },
-    { rng: options.rng },
-  );
+  const bots = {
+    white: makeBot({ id: 'white-mind', side: 'w', ...options.white }),
+    black: makeBot({ id: 'black-mind', side: 'b', ...options.black }),
+  };
+  return new GameEngine(bots, { rng: options.rng });
 }
 
 const alwaysBad: MoveClient = {
@@ -34,13 +34,13 @@ const alwaysThrows: MoveClient = {
 describe('GameEngine with the Mock provider', () => {
   it('plays a whole game of legal moves and ends it', async () => {
     const engine = engineWith({ rng: createRng(5) });
-    const vera = new MockClient('showman', createRng(101));
-    const aldous = new MockClient('scholar', createRng(202));
+    const white = new MockClient(createRng(101));
+    const black = new MockClient(createRng(202));
 
     let guard = 0;
     while (!engine.isOver && guard < 700) {
       const turn = engine.snapshot().turn;
-      await engine.playTurn(turn === 'w' ? vera : aldous);
+      await engine.playTurn(turn === 'w' ? white : black);
       guard += 1;
     }
     const snapshot = engine.snapshot();
@@ -62,11 +62,11 @@ describe('GameEngine with the Mock provider', () => {
     }
   });
 
-  it('gives both bots real lines and changes their mood during the game', async () => {
+  it('gives both minds real lines and changes their mood during the game', async () => {
     const engine = engineWith({ rng: createRng(11) });
     const clients = {
-      w: new MockClient('showman', createRng(303)),
-      b: new MockClient('scholar', createRng(404)),
+      w: new MockClient(createRng(303)),
+      b: new MockClient(createRng(404)),
     };
 
     let guard = 0;
@@ -106,7 +106,7 @@ describe('GameEngine with the Mock provider', () => {
     expect(messages).toHaveLength(2);
     expect(messages[0].role).toBe('system');
     expect(messages[0].content).toContain('THE RULES OF THE GAME');
-    expect(messages[0].content).toContain('Vera Vandal');
+    expect(messages[0].content).toContain('Test Mind');
     expect(messages[1].role).toBe('user');
     expect(messages[1].content).toContain('YOUR LEGAL MOVES');
     expect(messages[1].content).toContain('FEN:');
@@ -116,9 +116,64 @@ describe('GameEngine with the Mock provider', () => {
 
   it('counts one model call per move and none for a retry that is not needed', async () => {
     const engine = engineWith({ rng: createRng(2) });
-    await engine.playTurn(new MockClient('showman', createRng(7)));
+    await engine.playTurn(new MockClient(createRng(7)));
     expect(engine.snapshot().callCount).toBe(1);
     expect(engine.snapshot().moves).toHaveLength(1);
+  });
+
+  it('exposes the legal moves for the board in every snapshot', async () => {
+    const engine = engineWith();
+    expect(engine.snapshot().legal).toHaveLength(20);
+    await engine.playTurn(new MockClient(createRng(7)));
+    const ucis = engine.snapshot().legal.map((move) => move.uci);
+    expect(ucis).toContain('e7e5');
+    expect(ucis).not.toContain('e2e4');
+  });
+});
+
+describe('hand moves in Step mode', () => {
+  it('plays a legal hand move with no model call', () => {
+    const engine = engineWith();
+    const result = engine.playManualMove('e2e4');
+    expect(result.record?.source).toBe('manual');
+    expect(result.record?.san).toBe('e4');
+    expect(result.record?.calls).toBe(0);
+    expect(result.record?.reason).toBe('played by hand');
+    expect(engine.snapshot().callCount).toBe(0);
+    expect(engine.snapshot().moves).toHaveLength(1);
+    expect(engine.snapshot().turn).toBe('b');
+    expect(engine.snapshot().lastMove).toEqual({ from: 'e2', to: 'e4' });
+  });
+
+  it('refuses an illegal hand move and leaves the board alone', () => {
+    const engine = engineWith();
+    const result = engine.playManualMove('e2e5');
+    expect(result.record).toBeNull();
+    expect(result.error).toContain('not legal');
+    expect(engine.snapshot().moves).toHaveLength(0);
+    expect(engine.snapshot().turn).toBe('w');
+  });
+
+  it('promotes a pawn with the promotion letter', () => {
+    const engine = engineWith();
+    for (const uci of ['a2a4', 'h7h5', 'a4a5', 'h5h4', 'a5a6', 'h4h3', 'a6b7', 'h3g2']) {
+      const result = engine.playManualMove(uci);
+      expect(result.error).toBeUndefined();
+    }
+    const promotion = engine.playManualMove('b7a8q');
+    expect(promotion.error).toBeUndefined();
+    expect(promotion.record?.san).toContain('bxa8=Q');
+    expect(promotion.record?.source).toBe('manual');
+    expect(promotion.record?.capturedValue).toBe(5);
+  });
+
+  it('does not move after the game is over', () => {
+    const engine = engineWith();
+    engine.resign('w');
+    const result = engine.playManualMove('e2e4');
+    expect(result.done).toBe(true);
+    expect(result.record).toBeNull();
+    expect(engine.snapshot().moves).toHaveLength(0);
   });
 });
 

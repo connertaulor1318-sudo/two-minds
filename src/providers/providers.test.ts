@@ -341,14 +341,14 @@ describe('prepareClient', () => {
     const prepared = await prepareClient(bot, () => 0.5, keyFor('sk-test'));
     expect(prepared).toEqual({
       ok: false,
-      message: `Add a model id for ${bot.persona.name} in Integrations.`,
+      message: `Add a model id for ${bot.persona.name} in Settings → Integrations.`,
     });
   });
 
-  it('stops with "Add a key in Integrations." when the key is missing', async () => {
+  it('stops with "Add a key in Settings → Integrations." when the key is missing', async () => {
     const bot: Bot = makeBot({ provider: 'openai', model: 'gpt-4o-mini' });
     const prepared = await prepareClient(bot, () => 0.5, keyFor(null));
-    expect(prepared).toEqual({ ok: false, message: 'Add a key in Integrations.' });
+    expect(prepared).toEqual({ ok: false, message: 'Add a key in Settings → Integrations.' });
   });
 
   it('stops when a custom provider has no base URL', async () => {

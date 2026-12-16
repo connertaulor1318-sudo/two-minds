@@ -1,5 +1,5 @@
-import { VERA_PERSONA, ALDOUS_PERSONA } from '../presets/bots';
-import { DEFAULT_PERSONA, type Persona } from '../types/persona';
+import { TEST_PERSONA } from '../testing/fixtures';
+import { blankPersona, type Persona } from '../types/persona';
 import {
   UNIVERSAL_PERSONA_PROMPT,
   buildPersonaBlock,
@@ -21,7 +21,7 @@ describe('the universal persona prompt', () => {
     expect(lower).toContain('uci');
   });
 
-  it('tells the bot to stay in character, whatever the sheet is like', () => {
+  it('tells the mind to stay in character, whatever the sheet is like', () => {
     expect(lower).toContain('stay in character');
     expect(lower).toContain('long, short, silly or serious');
   });
@@ -31,7 +31,7 @@ describe('the universal persona prompt', () => {
     expect(lower).toContain('never lets you ignore the rules of chess');
   });
 
-  it('says the bot does not know the opponent move in advance', () => {
+  it('says the mind does not know the opponent move in advance', () => {
     expect(lower).toContain("you do not know the opponent's next move before it happens");
   });
 
@@ -57,28 +57,23 @@ describe('the universal persona prompt', () => {
 });
 
 describe('buildPersonaBlock', () => {
-  it('includes the filled fields of a real character', () => {
-    const block = buildPersonaBlock(VERA_PERSONA);
-    expect(block).toContain('Name: Vera Vandal');
-    expect(block).toContain('Tagline: A showman with a queen complex.');
-    expect(block).toContain('Archetype: showman');
+  it('includes the filled fields of a real sheet', () => {
+    const block = buildPersonaBlock(TEST_PERSONA);
+    expect(block).toContain('Name: Test Mind');
+    expect(block).toContain('Tagline: A mind for the test bench.');
+    expect(block).not.toContain('Archetype');
     expect(block).toContain('Voice and speech style:');
-    expect(block).toContain('Catchphrases you may use: Curtain.; The audience loves a chase.; Mine now.');
-    expect(block).toContain('Risk appetite: 5 of 5');
+    expect(block).toContain('Catchphrases you may use: Next.; Noted.');
+    expect(block).toContain('Risk appetite: 3 of 5');
     expect(block).toContain('What makes you angry:');
     expect(block).toContain('When you are losing:');
-    expect(block).toContain('You would never say or do: Admitting fear; Resigning quietly; Saying sorry');
+    expect(block).toContain('You would never say or do: Giving up');
   });
 
   it('leaves out fields that are empty', () => {
     const sparse: Persona = {
-      ...DEFAULT_PERSONA,
+      ...blankPersona(),
       name: 'Blank',
-      tagline: '',
-      voice: '',
-      catchphrases: [],
-      angryTriggers: '',
-      never: [],
     };
     const block = buildPersonaBlock(sparse);
     expect(block).toContain('Name: Blank');
@@ -89,19 +84,19 @@ describe('buildPersonaBlock', () => {
   });
 
   it('handles a name that is only spaces', () => {
-    expect(buildPersonaBlock({ ...DEFAULT_PERSONA, name: '   ' })).toContain('Name: Unnamed bot');
+    expect(buildPersonaBlock({ ...blankPersona(), name: '   ' })).toContain('Name: Unnamed bot');
   });
 
-  it('reads well for a serious character too', () => {
-    const block = buildPersonaBlock(ALDOUS_PERSONA);
-    expect(block).toContain('Archetype: scholar');
+  it('reads well for a careful sheet too', () => {
+    const block = buildPersonaBlock({ ...TEST_PERSONA, risk: 2, voice: 'Calm and dry.' });
     expect(block).toContain('Risk appetite: 2 of 5');
+    expect(block).toContain('Voice and speech style: Calm and dry.');
   });
 });
 
 describe('buildSystemPrompt', () => {
   it('puts the fixed rules first, then the character', () => {
-    const prompt = buildSystemPrompt(VERA_PERSONA);
+    const prompt = buildSystemPrompt(TEST_PERSONA);
     expect(prompt.startsWith(UNIVERSAL_PERSONA_PROMPT)).toBe(true);
     expect(prompt).toContain('YOUR CHARACTER SHEET');
     expect(prompt.indexOf('THE RULES OF THE GAME')).toBeLessThan(

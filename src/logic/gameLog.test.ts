@@ -1,4 +1,4 @@
-import { ALDOUS_PERSONA, makeBot, VERA_PERSONA } from '../presets/bots';
+import { makeBot } from '../testing/fixtures';
 import type { GameArchive } from '../types/archive';
 import type { MoveRecord, MoveSource } from '../types/game';
 import { buildLogText, logTitle } from './gameLog';
@@ -36,8 +36,12 @@ const archive: GameArchive = {
     move(2, 'e5', 'retry', 'Noted.', 'confident'),
     move(3, 'Nf3', 'blunder', 'That was tactical.', 'tilted'),
     move(4, 'Nc6', 'fallback', 'My notes are thin.', 'desperate'),
+    move(5, 'Bb5', 'manual', '', 'calm'),
   ],
-  bots: { white: makeBot('w', VERA_PERSONA), black: makeBot('b', ALDOUS_PERSONA) },
+  bots: {
+    white: makeBot({ id: 'w', persona: { ...makeBot().persona, name: 'First Light' } }),
+    black: makeBot({ id: 'b', side: 'b', persona: { ...makeBot().persona, name: 'Night Shift' } }),
+  },
   postGame: { w: 'Curtain.', b: 'A fair game.' },
 };
 
@@ -47,19 +51,20 @@ describe('buildLogText', () => {
     expect(text).toContain('e4');
     expect(text).toContain('Nf3');
     expect(text).toContain('Watch this.');
-    expect(text).toContain('retry'.length > 0 ? 'model, second try' : '');
+    expect(text).toContain('model, second try');
     expect(text).toContain('blunder');
     expect(text).toContain('fallback');
+    expect(text).toContain('played by hand');
     expect(text).toContain('calm');
     expect(text).toContain('tilted');
     expect(text).toContain('White wins by checkmate.');
     expect(text).toContain('This game made 7 model calls.');
   });
 
-  it('names both bots and their post-game lines', () => {
+  it('names both minds and their post-game lines', () => {
     const text = buildLogText(archive);
-    expect(text).toContain('Vera Vandal');
-    expect(text).toContain('Brother Aldous');
+    expect(text).toContain('First Light');
+    expect(text).toContain('Night Shift');
     expect(text).toContain('After the game');
     expect(text).toContain('Curtain.');
     expect(text).toContain('A fair game.');
@@ -76,6 +81,6 @@ describe('buildLogText', () => {
   });
 
   it('has a short title', () => {
-    expect(logTitle(archive)).toBe('Vera Vandal vs Brother Aldous');
+    expect(logTitle(archive)).toBe('First Light vs Night Shift');
   });
 });

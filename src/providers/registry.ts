@@ -2,8 +2,6 @@ import { Platform } from 'react-native';
 import type { ChatMessage, MoveRequest } from '../types/game';
 import type { ProviderId } from '../types/bot';
 import { MockClient } from '../mock/mockClient';
-import { voiceForArchetype } from '../mock/voices';
-import type { Archetype } from '../types/persona';
 import { PROVIDERS } from './catalog';
 import { missingKeyError } from './errors';
 import { createOpenAiCompatibleClient } from './openaiCompatible';
@@ -21,9 +19,6 @@ export interface BuildClientInput {
   baseUrl?: string;
   fetchImpl?: typeof fetch;
   browser?: boolean;
-  /** Offline voice, only for the Mock provider. */
-  mockVoiceId?: string;
-  archetype?: Archetype;
   rng?: () => number;
 }
 
@@ -34,8 +29,7 @@ export function buildClient(input: BuildClientInput): ProviderClient {
   const info = PROVIDERS[input.provider];
 
   if (input.provider === 'mock') {
-    const voiceId = input.mockVoiceId ?? voiceForArchetype(input.archetype ?? 'other');
-    const mock = new MockClient(voiceId, input.rng ?? Math.random);
+    const mock = new MockClient(input.rng ?? Math.random);
     return {
       id: mock.id,
       label: info.label,

@@ -6,7 +6,7 @@ import { parseMoveReply } from '../logic/reply';
 import { createRng } from '../logic/random';
 import { buildMessages } from '../prompts/move';
 import { makeRequest } from '../testing/fixtures';
-import { MOCK_VOICES, voiceForArchetype } from './voices';
+import { NEUTRAL_VOICE } from './voices';
 import { MockClient, chooseMockMove } from './mockClient';
 
 /** Real legal moves from the start, because the mock plays real chess. */
@@ -34,7 +34,7 @@ const messages = buildMessages(request, difficultyFor('expert'));
 
 describe('MockClient', () => {
   it('answers with the JSON shape a real model must use', async () => {
-    const client = new MockClient('showman', createRng(5));
+    const client = new MockClient(createRng(5));
     const raw = await client.complete(messages, request);
     const parsed = parseMoveReply(raw, request.legal.map((move) => move.uci), request.mood);
 
@@ -47,35 +47,28 @@ describe('MockClient', () => {
     }
   });
 
-  it('speaks in the voice of its pack', async () => {
-    const client = new MockClient('showman', createRng(9));
+  it('uses only neutral event lines and the mind\'s own catchphrases', async () => {
+    const client = new MockClient(createRng(9));
     const raw = await client.complete(messages, request);
     const parsed = parseMoveReply(raw, request.legal.map((move) => move.uci), request.mood);
-    const voice = MOCK_VOICES.showman;
     const allLines = [
-      ...voice.opening,
-      ...voice.plain,
-      ...voice.capture,
-      ...voice.check,
-      ...voice.mate,
-      ...voice.good,
-      ...voice.bad,
-      ...voice.taunt,
+      ...NEUTRAL_VOICE.opening,
+      ...NEUTRAL_VOICE.plain,
+      ...NEUTRAL_VOICE.capture,
+      ...NEUTRAL_VOICE.check,
+      ...NEUTRAL_VOICE.mate,
+      ...NEUTRAL_VOICE.good,
+      ...NEUTRAL_VOICE.bad,
+      ...NEUTRAL_VOICE.taunt,
+      ...request.persona.catchphrases,
     ];
     expect(parsed.ok).toBe(true);
     if (parsed.ok) expect(allLines).toContain(parsed.reply.say);
   });
 
   it('refuses to answer when the prompt was not built', async () => {
-    const client = new MockClient('showman', createRng(1));
+    const client = new MockClient(createRng(1));
     await expect(client.complete([], request)).rejects.toThrow('prompt was not built');
-  });
-
-  it('falls back to a voice for the archetype when the id is unknown', async () => {
-    const client = new MockClient('does-not-exist', createRng(3));
-    const raw = await client.complete(messages, { ...request, persona: { ...request.persona, archetype: 'scholar' } });
-    const parsed = parseMoveReply(raw, request.legal.map((move) => move.uci), request.mood);
-    expect(parsed.ok).toBe(true);
   });
 });
 
@@ -89,21 +82,11 @@ describe('chooseMockMove', () => {
   });
 });
 
-describe('voiceForArchetype', () => {
-  it('maps every archetype to an existing pack', () => {
-    const archetypes = [
-      'attacker',
-      'defender',
-      'trickster',
-      'scholar',
-      'bully',
-      'nervous-wreck',
-      'machine',
-      'showman',
-      'other',
-    ] as const;
-    for (const archetype of archetypes) {
-      expect(MOCK_VOICES[voiceForArchetype(archetype)]).toBeDefined();
-    }
+describe('the neutral voice', () => {
+  it('names no pre-made character', () => {
+    const all = Object.values(NEUTRAL_VOICE).flat().join(' ').toLowerCase();
+    expect(all).not.toContain('vera');
+    expect(all).not.toContain('aldous');
+    expect(all.length).toBeGreaterThan(100);
   });
 });

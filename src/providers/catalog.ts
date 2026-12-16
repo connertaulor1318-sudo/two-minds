@@ -95,7 +95,7 @@ export const PROVIDERS: Record<ProviderId, ProviderInfo> = {
     shape: 'mock',
     fixedBaseUrl: true,
     models: ['mock-1'],
-    keyNote: 'No key. The demo bots play offline.',
+    keyNote: 'Mock plays offline with no key.',
   },
 };
 

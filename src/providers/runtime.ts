@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import type { Bot, ProviderId, Side } from '../types/bot';
-import { getBotsState } from '../state/bots';
+import { getTableBots } from '../state/minds';
 import { loadProviderKey } from './keys';
 import { buildClient } from './registry';
 import type { ProviderClient } from './types';
@@ -29,21 +29,21 @@ export async function prepareClient(
   if (!isMock && trim(bot.model).length === 0) {
     return {
       ok: false,
-      message: `Add a model id for ${bot.persona.name || 'this bot'} in Integrations.`,
+      message: `Add a model id for ${bot.persona.name || 'this mind'} in Settings → Integrations.`,
     };
   }
 
   if (provider === 'custom' && trim(bot.baseUrl).length === 0) {
     return {
       ok: false,
-      message: 'Add the base URL for the custom provider in Integrations.',
+      message: 'Add the base URL for the custom provider in Settings → Integrations.',
     };
   }
 
   let apiKey: string | undefined;
   if (!isMock) {
     const key = (await loadKey(provider, bot.side)) ?? undefined;
-    if (!key) return { ok: false, message: 'Add a key in Integrations.' };
+    if (!key) return { ok: false, message: 'Add a key in Settings → Integrations.' };
     apiKey = key;
   }
 
@@ -54,8 +54,6 @@ export async function prepareClient(
     apiKey,
     baseUrl: bot.baseUrl,
     browser,
-    mockVoiceId: bot.mockVoiceId,
-    archetype: bot.persona.archetype,
     rng,
   });
 
@@ -67,6 +65,7 @@ export async function prepareClientForSide(
   side: Side,
   rng: () => number,
 ): Promise<Prepared> {
-  const bots = getBotsState();
+  const bots = getTableBots();
+  if (!bots) return { ok: false, message: 'Set a mind on White and on Black first.' };
   return prepareClient(side === 'w' ? bots.white : bots.black, rng);
 }

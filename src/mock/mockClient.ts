@@ -1,7 +1,7 @@
 import { Chess } from 'chess.js';
 import { PIECE_VALUES } from '../logic/chessView';
 import type { ChatMessage, LegalMove, MoveClient, MoveRequest } from '../types/game';
-import { MOCK_VOICES, voiceForArchetype, type MockVoice } from './voices';
+import { NEUTRAL_VOICE, type MockVoice } from './voices';
 
 const MATE = 1000;
 const DEPTH_AFTER_ROOT = 1;
@@ -27,7 +27,7 @@ function evaluate(chess: Chess, side: 'w' | 'b'): number {
   return score;
 }
 
-/** Small search, enough that the demo bots take free pieces and see a recapture. */
+/** Small search, enough that the offline mind takes free pieces and sees a recapture. */
 function search(chess: Chess, depth: number, side: 'w' | 'b'): number {
   if (chess.isCheckmate()) return chess.turn() === side ? -MATE : MATE;
   if (chess.isGameOver()) return 0;
@@ -62,12 +62,12 @@ function scoreRootMove(fen: string, move: LegalMove, risk: number, rng: () => nu
     promotion: move.uci.length > 4 ? move.uci[4] : undefined,
   });
   const value = search(chess, DEPTH_AFTER_ROOT, side);
-  // A bold bot likes checks and showy moves; the jitter keeps games varied.
+  // A bold mind likes checks and showy moves; the jitter keeps games varied.
   const flair = move.check ? risk * 0.2 : 0;
   return value + flair + rng() * 0.35;
 }
 
-/** Pick a real, reasonable move for the offline demo bots. */
+/** Pick a real, reasonable move for the offline provider. */
 export function chooseMockMove(
   fen: string,
   legal: readonly LegalMove[],
@@ -97,50 +97,39 @@ function lineFor(
   if (move.san.includes('#')) return pick(voice.mate);
   if (move.capture) return pick(voice.capture);
   if (move.check) return pick(voice.check);
-  if (materialDiff >= 2 && request.persona.risk >= 4 && rng() < 0.35) return pick(voice.taunt);
   if (materialDiff >= 3) return pick(voice.good);
   if (materialDiff <= -3) return pick(voice.bad);
   if (request.persona.risk >= 4 && rng() < 0.2) return pick(voice.taunt);
   return pick(voice.plain);
 }
 
-const FALLBACK_VOICE: MockVoice = {
-  opening: ['Here we go.'],
-  plain: ['Next.'],
-  capture: ['Taken.'],
-  check: ['Check.'],
-  mate: ['Mate.'],
-  good: ['I am ahead.'],
-  bad: ['I am behind.'],
-  taunt: ['Try harder.'],
-  blunder: ['My mind slipped.'],
-  fallback: ['I lost my train of thought.'],
-  reasons: ['it seemed right'],
-};
-
 /**
- * Offline provider: no key, no network, real legal moves, in character.
+ * Offline provider: no key, no network, real legal moves.
  * It reads the same request the prompt was built from, and answers with the
  * same JSON shape a real model must answer with.
  */
 export class MockClient implements MoveClient {
   readonly id: string;
 
-  constructor(
-    private readonly voiceId: string,
-    private readonly rng: () => number = Math.random,
-  ) {
-    this.id = `mock:${voiceId}`;
+  constructor(private readonly rng: () => number = Math.random) {
+    this.id = 'mock';
   }
 
   async complete(messages: ChatMessage[], request: MoveRequest): Promise<string> {
     // The mock is offline, but the prompt was still built: keep the contract honest.
     if (messages.length < 2) throw new Error('The prompt was not built for this move.');
-    const voice = MOCK_VOICES[this.voiceId] ?? MOCK_VOICES[voiceForArchetype(request.persona.archetype)] ?? FALLBACK_VOICE;
     const move = chooseMockMove(request.fen, request.legal, request.persona.risk, this.rng);
     const materialDiff = request.material.own - request.material.theirs;
-    const say = lineFor(voice, request, move, materialDiff, this.rng);
-    const reason = voice.reasons[Math.floor(this.rng() * voice.reasons.length)] ?? 'it seemed right';
+    let say = lineFor(NEUTRAL_VOICE, request, move, materialDiff, this.rng);
+    if (request.persona.catchphrases.length > 0 && this.rng() < 0.3) {
+      const phrase =
+        request.persona.catchphrases[
+          Math.min(request.persona.catchphrases.length - 1, Math.floor(this.rng() * request.persona.catchphrases.length))
+        ];
+      if (phrase) say = phrase;
+    }
+    const reason =
+      NEUTRAL_VOICE.reasons[Math.floor(this.rng() * NEUTRAL_VOICE.reasons.length)] ?? 'it seemed right';
     return JSON.stringify({ move: move.uci, say, mood: request.mood, reason });
   }
 }

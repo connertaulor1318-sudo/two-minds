@@ -1,39 +1,16 @@
 /**
- * The character sheet. One persona per bot side.
+ * The character sheet. One persona per mind.
  * Every field here is also a line in the importable sheet (see src/logic/sheet.ts).
+ * There are no built-in personas: the player writes each mind.
  */
-
-export type Archetype =
-  | 'attacker'
-  | 'defender'
-  | 'trickster'
-  | 'scholar'
-  | 'bully'
-  | 'nervous-wreck'
-  | 'machine'
-  | 'showman'
-  | 'other';
-
-export const ARCHETYPES: readonly Archetype[] = [
-  'attacker',
-  'defender',
-  'trickster',
-  'scholar',
-  'bully',
-  'nervous-wreck',
-  'machine',
-  'showman',
-  'other',
-];
 
 export type Risk = 1 | 2 | 3 | 4 | 5;
 
 export interface Persona {
-  /** The bot's name. Shown everywhere. */
+  /** The mind's name. Shown everywhere. */
   name: string;
-  /** One line that sums the character up. */
+  /** One line that sums this mind up. */
   tagline: string;
-  archetype: Archetype;
   /** Voice and speech style. */
   voice: string;
   catchphrases: string[];
@@ -60,29 +37,32 @@ export const PERSONA_LIMITS = {
   neverLength: 60,
 } as const;
 
-export const DEFAULT_PERSONA: Persona = {
-  name: 'New bot',
-  tagline: 'A bot with no plan yet.',
-  archetype: 'other',
-  voice: 'Plain and short.',
-  catchphrases: [],
-  risk: 3,
-  angryTriggers: '',
-  angerStyle: '',
-  proudOf: '',
-  vsWeaker: '',
-  whenLosing: '',
-  whenWinning: '',
-  onCapture: '',
-  onLoss: '',
-  never: [],
-};
+/** A blank sheet. It has no name and no style until the player fills it. */
+export function blankPersona(): Persona {
+  return {
+    name: '',
+    tagline: '',
+    voice: '',
+    catchphrases: [],
+    risk: 3,
+    angryTriggers: '',
+    angerStyle: '',
+    proudOf: '',
+    vsWeaker: '',
+    whenLosing: '',
+    whenWinning: '',
+    onCapture: '',
+    onLoss: '',
+    never: [],
+  };
+}
+
+export const DEFAULT_PERSONA: Persona = blankPersona();
 
 /** The label used in the plain-text sheet, in sheet order. */
 export const PERSONA_SHEET_FIELDS: readonly { label: string; key: keyof Persona }[] = [
   { label: 'NAME', key: 'name' },
   { label: 'TAGLINE', key: 'tagline' },
-  { label: 'ARCHETYPE', key: 'archetype' },
   { label: 'VOICE', key: 'voice' },
   { label: 'CATCHPHRASES', key: 'catchphrases' },
   { label: 'RISK', key: 'risk' },
@@ -95,4 +75,4 @@ export const PERSONA_SHEET_FIELDS: readonly { label: string; key: keyof Persona 
   { label: 'ON_CAPTURE', key: 'onCapture' },
   { label: 'ON_LOSS', key: 'onLoss' },
   { label: 'NEVER', key: 'never' },
-] as const;
+];

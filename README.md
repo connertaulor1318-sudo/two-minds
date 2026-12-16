@@ -1,132 +1,107 @@
 # Two Minds
 
-Two AI chess bots play each other on one board. They talk between moves, get angry, get smug, and
-remember how the last game went.
+Two AI chess minds play each other on one board. Each one is written by the player, with its own
+name, voice, risk and difficulty. They talk between moves, get emotional, and sometimes misplay
+because of it.
 
-You do not play. You set up the two characters, pick a provider, and watch.
+You do not play both sides. You create the two minds, put them on White and Black, and watch. In
+Step mode you can also play a move by hand on the board.
 
 Built with Expo, React Native and TypeScript. It runs on Android, iOS and the web. Chess rules come
 from `chess.js`.
 
 ## What it does
 
-- **The table**: a drawn board, both bots' faces, moods that change during the game, and table talk
-  under the board. Every move shows its line and its reason.
-- **Bot setup**: name, tagline, a drawn face or a photo, five difficulty presets, an archetype, a
-  risk appetite and the personality text.
-- **The personality chest**: a golden chest that opens on a tap. It holds a ready-to-copy prompt for
-  ChatGPT, Claude or Gemini, and an import box for the sheet that comes back.
-- **Saved bots**: save White or Black as a named preset, then load any preset into either side, or
-  pick two from the lobby before a game.
-- **The game log**: every move with its SAN, the bot's line, the mood and where the move came from
-  (model, second try, blunder or fallback). Share it as plain text through the phone.
-- **After the game**: each bot says one line about the game, and **Rematch** plays again with the
-  same two characters and a fresh board.
+- **The Table**: the two minds face each other. Tap a side to change it, then start the game.
+- **The board**: chess.com-style colours (`#F0D9B5` light, `#B58863` dark) and the open cburnett
+  piece set, with clear legal-move dots, capture rings, last-move tint, check glow and coordinates.
+  Tap a piece to see its moves, or drag and tap to move in Step mode.
+- **Minds**: your library. Every mind is made by you: name, tagline, monogram or photo, difficulty,
+  risk, voice, catchphrases and reactions. There are no built-in characters.
+- **The Chest**: a ready-to-copy prompt for ChatGPT, Claude or Gemini that writes a mind sheet, and
+  a box to paste the sheet back. The app sends nothing to any AI service for this.
+- **Step mode**: pause the auto game and play the highlighted side's move by hand, or step one bot
+  move at a time.
+- **The game log**: every move with its SAN, each mind's line, the mood and where the move came from
+  (model, second try, blunder, fallback or played by hand). Share it as plain text.
+- **After the game**: each mind says one line, and **Rematch** plays again with the same pair.
 - **The cost guard**: a live count of model calls, an optional cap that pauses the game, and the
   plain sentence "This game made 14 model calls."
-- **Settings**: game speed, the cost cap, a light or dark theme, and a data reset.
-- **Saved on the phone**: bots, presets, settings and the last game stay after a restart. Keys live
-  in the phone's secure storage and nowhere else.
+- **Settings**: theme (Dark, Light, System), speed, cost cap, provider and key for each side, data
+  reset. Keys live in the phone's secure storage and nowhere else.
 
-## The two main providers
+## Providers
 
-1. **OpenRouter**. One key opens many models (Claude, GPT, Gemini, Llama and more). Start here if
-   you want to try different models.
-2. **CrowLLM**. An OpenAI-shaped provider at `https://crowllm.com/v1`. Set the base URL in the app
-   and put the model id in the model field.
+1. **OpenRouter**. One key opens many models (Claude, GPT, Gemini, Llama and more).
+2. **CrowLLM**. An OpenAI-shaped provider at `https://crowllm.com/v1`.
+3. OpenAI, Anthropic, Google Gemini, and a custom OpenAI-shaped gateway.
+4. **Mock**: the offline provider. No key, no network, no bill. New minds use Mock until you change
+   it.
 
-There are also OpenAI, Anthropic, Google Gemini and a custom gateway. **Mock** is the offline
-provider: no key, no network, no bill. The app starts on Mock.
+No scraping, no automation of any chess site. The app only plays its own local board with the
+provider you choose.
 
 ## Add a key
 
-1. Open **Settings**.
-2. Pick the provider under **WHITE** (or leave it on Mock to stay offline).
-3. Type the model id, or tap one from the list.
-4. Paste the key into the key box and press **Save**.
-5. Press **Test connection**. It answers in plain words.
-6. Black follows White by default. Turn that switch off to give Black its own provider and key.
+1. Open **Settings → White mind** (or **Black mind**).
+2. Pick the provider, type or tap the model id.
+3. Paste the key into the key box and press **Save key**.
+4. Press **Test connection**. It answers in plain words.
 
-The key stays on this device, in the system secure storage. It is never written into the game log,
-a saved bot or a preset.
+Keys stay on this device in the system secure storage. They are never written into the game log or
+a saved mind, and this app never shows a key again after you save it. On the web target keys sit in
+this browser's local storage, and Settings says so.
 
-## Use the personality chest
+## The Duality theme
 
-1. Open **Personality chest** and tap the chest.
-2. Press **Copy prompt**.
-3. Give the prompt to ChatGPT, Claude or Gemini. Answer its questions. It prints a 15-line character
-   sheet.
-4. Paste the whole answer into the box under the parchment and press **Read sheet**.
-5. Check the preview card. It says which fields were missing and what the app filled in.
-6. Press **Use for White** or **Use for Black**. The bot is in the game from the next move.
-
-The sheet can also be JSON. Curly quotes, extra words around the sheet and a label in any capital
-letters are all fine.
-
-## Saved bots, the log, the cost guard, the theme
-
-- **Saved bots**: save the current bot as a preset, then load it into either side. In the lobby,
-  tap a preset under White or Black to put it on that side. Delete a preset with its button.
-- **Game log**: open it from the lobby or from the game. Press **Share as text** to send it. On the
-  web there is no share sheet, so it copies instead.
-- **Cost guard**: Settings → Cost guard. Pick a cap. When the game reaches it, the game pauses and
-  asks. "Continue anyway" lets it run past the cap for this game.
-- **Theme**: Settings → Appearance. Dark or light, at once, on every screen.
-- **Data reset**: Settings → Data. It clears the saved bots, the presets and the last game. Keys stay
-  until you press **Remove all keys from this device**.
-
-## Open it on an Android phone today, with Expo Go
-
-1. Put the phone and the computer on the same Wi-Fi.
-2. On the computer, in this folder: `npm install` then `npx expo start`.
-3. Install **Expo Go** from the Google Play Store.
-4. Scan the square QR code in the terminal with Expo Go (or with the phone camera).
-5. The lobby opens. Tap **Start game**.
-
-No Expo account is needed for these steps.
-
-If the QR code does not connect, the Wi-Fi is blocking the phone. Run `npx expo start --tunnel` and
-sign in to a free Expo account when it asks.
+- Dark is the default; Light and System are in Settings. Every screen reads one token file
+  (`src/design/tokens.ts`) for colour, spacing, radii and type scale.
+- Board colours: light `#F0D9B5`, dark `#B58863`, last move and selection in yellow, legal moves as
+  dark dots and capture rings, check as a red glow.
+- Motion: pieces slide, captures shrink and fade, legal dots fade in, thinking dots breathe, sheets
+  slide up, dialogs fade in. The phone's "reduce motion" setting turns the motion off.
 
 ## Build the APK (for the person who owns the repo)
 
-The APK is built by GitHub Actions in the cloud. No computer, no Expo account and no Android Studio
-are needed. The `android/` folder is not in git: the workflow runs
-`npx expo prebuild --platform android` first, so `app.json` stays the one source of truth for the
-name, the package id `com.twominds.app`, version 1.0.0, the icon and the splash colour.
+GitHub Actions builds the release APK from a clean checkout. No EAS and no Expo account are needed.
 
-1. Open the repo on GitHub and press the **Actions** tab.
-2. Pick **Build Android APK**, press **Run workflow**, and set the tag, for example `v1.0.0`.
-3. Wait ten to twenty minutes. The run keeps `Two.Minds.1.0.0.apk` as a run file, and for a tag it
-   also publishes the same file as a **Release**.
+1. Open the repo → **Actions** → **Build Android APK** → **Run workflow**.
+2. Leave the tag as `v2.0.0` (or type another tag) and run it.
+3. When it is green, the release appears under **Releases**. The APK is attached as
+   `Two.Minds.2.0.0.apk`.
 
-The release build is signed with the Android test key that comes with Expo
-(`android/app/debug.keystore`), so a normal phone installs it. It is a **test build**, not a Play
-Store build: a later build with the same key installs over it, and a build with a different key
-does not.
+The workflow runs `npm ci`, `npx tsc --noEmit`, `npx jest`, `npx expo prebuild --platform android
+--clean`, then `./gradlew assembleRelease`, and uploads the APK as a run artifact.
 
 ## Install on your phone
 
-1. Open the release page: `https://github.com/connertaulor1318-sudo/two-minds/releases`.
-2. Download `Two.Minds.1.0.0.apk`.
-3. Android may block the file. Allow **install unknown apps** once for the browser or the file
-   manager you used.
-4. Open the file, press **Install**, then open **Two Minds**. It starts on the lobby.
+1. On your Android phone, open the release page:
+   `https://github.com/connertaulor1318-sudo/two-minds/releases`.
+2. Under the newest release (v2.0.0), tap **Two.Minds.2.0.0.apk** to download it.
+3. Open the downloaded file. If Android asks, allow **Install unknown apps** for your browser or
+   file manager, then tap **Install**.
+4. If Play Protect shows a warning, it is because this is a test build signed with the Android
+   debug key. Tap **More details** → **Install anyway**.
+5. Open **Two Minds**. On first run it asks you to create the White mind and the Black mind.
+6. Both minds play offline on the Mock provider at once. To use a real model, add your own key in
+   **Settings → White mind**.
 
-To update: download the newer APK and install it over the old one. Saved bots, presets and settings
-stay.
+The app needs no account and no network for the Mock provider.
 
-## Checks, for a developer
+## Open it on a computer
 
-```
-npm run typecheck
-npm test
-```
+1. `npm install`
+2. `npx expo start` (or `npx expo start --web` for the browser)
+3. Scan the QR code with Expo Go, or press `w` for the web.
 
-## Where the files live
+## Checks
 
-- `app/`: the screens (Expo Router).
-- `src/logic/`: chess game engine, mood rules, the sheet importer, the post-game lines, the log text.
-- `src/prompts/`: the fixed persona prompt, the move prompt, and the sheet prompt the chest copies.
-- `src/providers/`: the seven provider adapters and the key storage.
-- `src/state/`: bots, presets, settings, saved data and the last game.
+- `npm run typecheck` runs `tsc --noEmit`.
+- `npm test` runs the Jest suites: engine, rules, prompts, keys, storage, migration, board movement
+  tracking, minds library and more.
+
+## Credits
+
+- Chess pieces: **cburnett** set by Colin M. L. Burnett, CC BY-SA 3.0 / GPLv2+. Source:
+  https://github.com/lichess-org/lila/tree/master/public/piece/cburnett
+- Chess rules: `chess.js`.

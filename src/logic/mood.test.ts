@@ -160,16 +160,16 @@ describe('advanceMood', () => {
 
 describe('looksLikeTaunt', () => {
   it('spots the bot name', () => {
-    expect(looksLikeTaunt('Brother Aldous, that was slow.', 'Brother Aldous')).toBe(true);
+    expect(looksLikeTaunt('Test Mind, that was slow.', 'Test Mind')).toBe(true);
   });
 
   it('spots a taunt word', () => {
-    expect(looksLikeTaunt('You are weak.', 'Vera Vandal')).toBe(true);
+    expect(looksLikeTaunt('You are weak.', 'Other Mind')).toBe(true);
   });
 
   it('stays quiet on a neutral line', () => {
-    expect(looksLikeTaunt('A small move. Small moves are honest.', 'Vera Vandal')).toBe(false);
-    expect(looksLikeTaunt('   ', 'Vera Vandal')).toBe(false);
+    expect(looksLikeTaunt('A small move. Small moves are honest.', 'Other Mind')).toBe(false);
+    expect(looksLikeTaunt('   ', 'Other Mind')).toBe(false);
   });
 
   it('ignores a one letter name to avoid false hits', () => {

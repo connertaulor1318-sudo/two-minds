@@ -1,11 +1,4 @@
-import {
-  ARCHETYPES,
-  DEFAULT_PERSONA,
-  PERSONA_LIMITS,
-  type Archetype,
-  type Persona,
-  type Risk,
-} from '../types/persona';
+import { PERSONA_LIMITS, blankPersona, type Persona, type Risk } from '../types/persona';
 
 export type SheetSource = 'labelled' | 'json' | 'empty';
 
@@ -21,10 +14,9 @@ export interface SheetParse {
 /** Map of every label we accept, so extra names still land in the right field. */
 const LABELS: Record<string, keyof Persona> = {
   NAME: 'name',
+  MIND_NAME: 'name',
   BOT_NAME: 'name',
   TAGLINE: 'tagline',
-  ARCHETYPE: 'archetype',
-  TYPE: 'archetype',
   VOICE: 'voice',
   VOICE_AND_SPEECH_STYLE: 'voice',
   SPEECH: 'voice',
@@ -55,10 +47,12 @@ const LABELS: Record<string, keyof Persona> = {
   FORBIDDEN: 'never',
 };
 
+/** Labels that belong to the old v1 sheet and are ignored without a warning. */
+const IGNORED_LABELS = new Set(['ARCHETYPE', 'TYPE']);
+
 const FIELD_LABELS: { key: keyof Persona; label: string }[] = [
   { key: 'name', label: 'NAME' },
   { key: 'tagline', label: 'TAGLINE' },
-  { key: 'archetype', label: 'ARCHETYPE' },
   { key: 'voice', label: 'VOICE' },
   { key: 'catchphrases', label: 'CATCHPHRASES' },
   { key: 'risk', label: 'RISK' },
@@ -72,23 +66,6 @@ const FIELD_LABELS: { key: keyof Persona; label: string }[] = [
   { key: 'onLoss', label: 'ON_LOSS' },
   { key: 'never', label: 'NEVER' },
 ];
-
-const EMPTY_PERSONA: Persona = {
-  ...DEFAULT_PERSONA,
-  name: '',
-  tagline: '',
-  voice: '',
-  catchphrases: [],
-  angryTriggers: '',
-  angerStyle: '',
-  proudOf: '',
-  vsWeaker: '',
-  whenLosing: '',
-  whenWinning: '',
-  onCapture: '',
-  onLoss: '',
-  never: [],
-};
 
 /** Straighten curly quotes and drop code fences, so a messy paste still reads. */
 function normalize(raw: string): string {
@@ -128,19 +105,6 @@ function splitList(value: string): string[] {
       .filter((part) => part.length > 0);
   }
   return parts;
-}
-
-function parseArchetype(value: string, notes: string[]): Archetype {
-  const key = value
-    .toLowerCase()
-    .replace(/[^a-z]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  if (key.includes('nervous')) return 'nervous-wreck';
-  if ((ARCHETYPES as readonly string[]).includes(key)) return key as Archetype;
-  if (value.trim().length > 0) {
-    notes.push(`ARCHETYPE "${value.trim()}" is not on the list, so I used other.`);
-  }
-  return 'other';
 }
 
 function parseRisk(value: string, notes: string[]): Risk {
@@ -193,8 +157,22 @@ function tryJson(text: string): Record<string, unknown> | null {
   return null;
 }
 
+const TEXT_FIELDS: (keyof Persona)[] = [
+  'name',
+  'tagline',
+  'voice',
+  'angryTriggers',
+  'angerStyle',
+  'proudOf',
+  'vsWeaker',
+  'whenLosing',
+  'whenWinning',
+  'onCapture',
+  'onLoss',
+];
+
 function fromJson(data: Record<string, unknown>, notes: string[]): Partial<Persona> {
-  const fields: Partial<Persona> = {};
+  const fields: Record<string, unknown> = {};
   for (const [rawKey, rawValue] of Object.entries(data)) {
     const key = normaliseLabel(rawKey);
     const field = LABELS[key];
@@ -215,53 +193,46 @@ function fromJson(data: Record<string, unknown>, notes: string[]): Partial<Perso
       continue;
     }
 
-    if (field === 'archetype') {
-      fields.archetype = parseArchetype(String(rawValue ?? ''), notes);
-      continue;
-    }
-
-    if (field === 'name') fields.name = String(rawValue ?? '');
-    if (field === 'tagline') fields.tagline = String(rawValue ?? '');
-    if (field === 'voice') fields.voice = String(rawValue ?? '');
-    if (field === 'angryTriggers') fields.angryTriggers = String(rawValue ?? '');
-    if (field === 'angerStyle') fields.angerStyle = String(rawValue ?? '');
-    if (field === 'proudOf') fields.proudOf = String(rawValue ?? '');
-    if (field === 'vsWeaker') fields.vsWeaker = String(rawValue ?? '');
-    if (field === 'whenLosing') fields.whenLosing = String(rawValue ?? '');
-    if (field === 'whenWinning') fields.whenWinning = String(rawValue ?? '');
-    if (field === 'onCapture') fields.onCapture = String(rawValue ?? '');
-    if (field === 'onLoss') fields.onLoss = String(rawValue ?? '');
+    if (TEXT_FIELDS.includes(field)) fields[field] = String(rawValue ?? '');
   }
-  return fields;
+  return fields as Partial<Persona>;
 }
 
 function fromLabelled(text: string, notes: string[]): Partial<Persona> {
   const values = new Map<keyof Persona, string>();
   const lines = text.split('\n');
   let current: keyof Persona | null = null;
+  let ignoring = false;
 
   for (const line of lines) {
     const trimmed = line.trim();
     if (trimmed.length === 0) {
       current = null;
+      ignoring = false;
       continue;
     }
 
     const match = trimmed.match(/^(?:[-*•]\s*)?([A-Za-z][^:\n]{0,40}?)\s*[:\uFF1A]\s*(.*)$/);
     if (!match) {
       // A wrapped line: add it to the field above.
-      if (current && current !== 'risk' && current !== 'archetype') {
+      if (current && current !== 'risk') {
         values.set(current, `${values.get(current) ?? ''} ${trimmed}`.trim());
       }
       continue;
     }
 
     const label = normaliseLabel(match[1]);
+    if (IGNORED_LABELS.has(label)) {
+      current = null;
+      ignoring = true;
+      continue;
+    }
+    ignoring = false;
     const field = LABELS[label];
     if (!field) {
       // Prose around the sheet, or an unknown label: ignore it.
       current = null;
-      if (/sheet|character|prompt|here is|sure|of course/i.test(match[1])) {
+      if (/sheet|mind|character|prompt|here is|sure|of course/i.test(match[1])) {
         notes.push('I found text around the sheet and ignored it.');
       }
       continue;
@@ -271,44 +242,23 @@ function fromLabelled(text: string, notes: string[]): Partial<Persona> {
     const rest = match[2] ?? '';
     values.set(field, `${values.get(field) ?? ''} ${rest}`.trim());
   }
+  void ignoring;
 
-  const fields: Partial<Persona> = {};
+  const fields: Record<string, unknown> = {};
   for (const [field, raw] of values.entries()) {
     if (field === 'risk') {
       fields.risk = parseRisk(raw, notes);
-    } else if (field === 'archetype') {
-      fields.archetype = parseArchetype(raw, notes);
     } else if (field === 'catchphrases' || field === 'never') {
       fields[field] = splitList(raw);
-    } else if (field === 'name') {
-      fields.name = clean(raw);
-    } else if (field === 'tagline') {
-      fields.tagline = clean(raw);
-    } else if (field === 'voice') {
-      fields.voice = clean(raw);
-    } else if (field === 'angryTriggers') {
-      fields.angryTriggers = clean(raw);
-    } else if (field === 'angerStyle') {
-      fields.angerStyle = clean(raw);
-    } else if (field === 'proudOf') {
-      fields.proudOf = clean(raw);
-    } else if (field === 'vsWeaker') {
-      fields.vsWeaker = clean(raw);
-    } else if (field === 'whenLosing') {
-      fields.whenLosing = clean(raw);
-    } else if (field === 'whenWinning') {
-      fields.whenWinning = clean(raw);
-    } else if (field === 'onCapture') {
-      fields.onCapture = clean(raw);
-    } else if (field === 'onLoss') {
-      fields.onLoss = clean(raw);
+    } else if (TEXT_FIELDS.includes(field)) {
+      fields[field] = clean(raw);
     }
   }
-  return fields;
+  return fields as Partial<Persona>;
 }
 
 /**
- * Read a pasted sheet. Never throws: junk in, a usable bot out.
+ * Read a pasted sheet. Never throws: junk in, a usable mind out.
  * Accepts the labelled format and JSON.
  */
 export function parsePersonaSheet(raw: string): SheetParse {
@@ -330,22 +280,12 @@ export function parsePersonaSheet(raw: string): SheetParse {
       }
     } catch {
       fields = {};
-      notes.push('I could not read that sheet, so I started a blank character.');
+      notes.push('I could not read that sheet, so I started a blank mind.');
       source = 'empty';
     }
   }
 
-  const persona: Persona = {
-    ...EMPTY_PERSONA,
-    ...fields,
-    name: fields.name ?? '',
-    tagline: fields.tagline ?? '',
-    voice: fields.voice ?? '',
-    catchphrases: fields.catchphrases ?? [],
-    never: fields.never ?? [],
-    risk: fields.risk ?? 3,
-    archetype: fields.archetype ?? 'other',
-  };
+  const persona: Persona = { ...blankPersona(), ...fields };
 
   persona.name = clip(persona.name, PERSONA_LIMITS.name, 'NAME', notes);
   persona.tagline = clip(persona.tagline, PERSONA_LIMITS.tagline, 'TAGLINE', notes);
@@ -381,11 +321,11 @@ export function parsePersonaSheet(raw: string): SheetParse {
   }
 
   if (persona.name.length === 0) {
-    persona.name = 'Imported bot';
-    notes.push('NAME was empty, so I called it Imported bot.');
+    persona.name = 'Imported mind';
+    notes.push('NAME was empty, so I called it Imported mind.');
   }
   if (persona.tagline.length === 0) {
-    persona.tagline = 'A freshly imported character.';
+    persona.tagline = 'A new mind for the board.';
     notes.push('TAGLINE was empty, so I wrote a placeholder.');
   }
 
@@ -396,12 +336,11 @@ export function parsePersonaSheet(raw: string): SheetParse {
   return { persona, source, missing, notes };
 }
 
-/** Write a bot back out as the labelled sheet. Used by the tests and by sharing. */
+/** Write a mind back out as the labelled sheet. Used by the tests and by sharing. */
 export function personaToSheet(persona: Persona): string {
   const lines = [
     `NAME: ${persona.name}`,
     `TAGLINE: ${persona.tagline}`,
-    `ARCHETYPE: ${persona.archetype}`,
     `VOICE: ${persona.voice}`,
     `CATCHPHRASES: ${persona.catchphrases.join('; ')}`,
     `RISK: ${persona.risk}`,

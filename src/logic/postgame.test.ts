@@ -1,20 +1,24 @@
-import { makeBot, VERA_PERSONA } from '../presets/bots';
+import { makeBot, TEST_PERSONA } from '../testing/fixtures';
 import type { Persona } from '../types/persona';
 import { postGameLine, postGameTalk } from './postgame';
 
 const persona: Persona = {
-  ...VERA_PERSONA,
+  ...TEST_PERSONA,
+  whenWinning: 'The board agrees with me, {opp}.',
+  whenLosing: 'I will find a way back.',
+  onLoss: 'A small setback.',
+  catchphrases: ['Next.', 'Noted.'],
   never: ['Apologising', 'Crying'],
 };
-const bot = makeBot('w', persona);
-const opponent = makeBot('b', { ...VERA_PERSONA, name: 'Brother Aldous' });
+const bot = makeBot({ persona });
+const opponent = makeBot({ id: 'opp', persona: { ...TEST_PERSONA, name: 'Other Mind' } });
 
 const noPhrase = () => 0.99;
 
 describe('postGameLine', () => {
-  it('says one line for a win, in character', () => {
+  it('says one line for a win', () => {
     const line = postGameLine(
-      { bot, outcome: 'win', opponentName: 'Brother Aldous', plies: 40, mood: 'cocky' },
+      { bot, outcome: 'win', opponentName: 'Other Mind', plies: 40, mood: 'cocky' },
       noPhrase,
     );
     expect(line.length).toBeGreaterThan(0);
@@ -22,18 +26,27 @@ describe('postGameLine', () => {
     expect(line).not.toContain('{opp}');
   });
 
+  it('uses the player\'s own winning line when the sheet has one', () => {
+    const line = postGameLine(
+      { bot, outcome: 'win', opponentName: 'Other Mind', plies: 40, mood: 'calm' },
+      () => 0,
+    );
+    expect(line).toContain('The board agrees with me, Other Mind.');
+  });
+
   it('says one line for a loss', () => {
     const line = postGameLine(
-      { bot, outcome: 'loss', opponentName: 'Brother Aldous', plies: 120, mood: 'tilted' },
+      { bot, outcome: 'loss', opponentName: 'Other Mind', plies: 120, mood: 'tilted' },
       noPhrase,
     );
     expect(line.length).toBeGreaterThan(10);
     expect(line).not.toContain('{opp}');
+    expect(line).toContain('too long a game to lose');
   });
 
   it('says one line for a draw', () => {
     const line = postGameLine(
-      { bot, outcome: 'draw', opponentName: 'Brother Aldous', plies: 60, mood: 'calm' },
+      { bot, outcome: 'draw', opponentName: 'Other Mind', plies: 60, mood: 'calm' },
       noPhrase,
     );
     expect(line.length).toBeGreaterThan(10);
@@ -58,8 +71,19 @@ describe('postGameLine', () => {
     }
   });
 
-  it('handles an unknown archetype', () => {
-    const odd = makeBot('b', { ...persona, archetype: 'other' });
+  it('works for a mind with an empty sheet', () => {
+    const odd = makeBot({
+      id: 'odd',
+      persona: {
+        ...TEST_PERSONA,
+        name: 'Plain',
+        whenWinning: '',
+        whenLosing: '',
+        onCapture: '',
+        onLoss: '',
+        catchphrases: [],
+      },
+    });
     const line = postGameLine({ bot: odd, outcome: 'win', opponentName: 'Y', plies: 10, mood: 'calm' });
     expect(line.length).toBeGreaterThan(0);
   });

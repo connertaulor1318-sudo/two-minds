@@ -1,34 +1,46 @@
-import { setBotsState } from './bots';
+import { setMindsState, setTableState, validTable } from './minds';
 import { setArchive } from './lastGame';
-import { setPresets } from './presets';
-import { sanitizeArchive, sanitizeBots, sanitizePresets, sanitizeSettings } from './serialize';
+import { sanitizeArchive, sanitizeMinds, sanitizeSettings, sanitizeTable } from './serialize';
 import { setSettings } from './settings';
-import { loadBots, loadLastGame, loadPresets, loadSettings } from './storage';
+import {
+  clearLegacyData,
+  loadLastGame,
+  loadLegacySettings,
+  loadMinds,
+  loadSettings,
+  loadTable,
+} from './storage';
 
 let hydrated = false;
 
 /**
- * Read the saved bots, presets, settings and last game once, at start.
- * Until this finishes the app shows a short loading line, so every screen
- * opens on the saved data and not on the demo pair.
+ * Read the saved minds, table, settings and last game once, at start.
+ * On the first v2 launch, v1 settings are kept and the v1 bots, presets and
+ * last game are removed: they held the old pre-made characters.
  */
 export async function hydrateAppState(): Promise<void> {
   if (hydrated) return;
   hydrated = true;
   try {
-    const [bots, settings, presets, game] = await Promise.all([
-      loadBots(),
+    const [savedSettings, legacySettings, savedMinds, savedTable, savedGame] = await Promise.all([
       loadSettings(),
-      loadPresets(),
+      loadLegacySettings(),
+      loadMinds(),
+      loadTable(),
       loadLastGame(),
     ]);
-    if (settings) setSettings(sanitizeSettings(settings));
-    const savedBots = sanitizeBots(bots);
-    if (savedBots) setBotsState(savedBots);
-    setPresets(sanitizePresets(presets));
-    setArchive(sanitizeArchive(game));
+
+    if (savedSettings) setSettings(sanitizeSettings(savedSettings));
+    else if (legacySettings) setSettings(sanitizeSettings(legacySettings));
+
+    const minds = sanitizeMinds(savedMinds);
+    setMindsState(minds);
+    setTableState(validTable(sanitizeTable(savedTable), minds));
+    setArchive(sanitizeArchive(savedGame));
+
+    await clearLegacyData();
   } catch {
-    // Broken saved data must never stop the app. The demo pair stays.
+    // Broken saved data must never stop the app. It opens with an empty library.
   }
 }
 

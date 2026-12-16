@@ -19,7 +19,7 @@ export type PresetId = 'beginner' | 'casual' | 'club' | 'expert' | 'custom';
 export type DifficultyId = PresetId;
 
 /**
- * The four numbers a difficulty controls, plus the two extra knobs.
+ * The numbers a difficulty controls, plus the extra knobs.
  * hintLevel: 0 = short nudge, 3 = full legal list with captures, checks, material.
  */
 export interface Difficulty {
@@ -41,16 +41,18 @@ export type ProviderId =
   | 'gemini'
   | 'custom';
 
-export interface AvatarChoice {
-  kind: 'builtin' | 'photo';
-  /** Built-in drawing id, e.g. "owl". Unused for photos. */
-  id: string;
-  /** Local photo uri from the phone gallery. */
-  uri?: string;
-}
+/** The colours a mind's monogram can use. */
+export const MONOGRAM_COLORS = ['blue', 'mint', 'amber', 'violet', 'rose', 'slate'] as const;
+export type MonogramColor = (typeof MONOGRAM_COLORS)[number];
 
+export type AvatarChoice =
+  | { kind: 'monogram'; color: MonogramColor }
+  | { kind: 'photo'; uri: string };
+
+/** One mind: the player-made bot, ready to sit on White or Black. */
 export interface Bot {
   id: string;
+  /** The side this copy plays. A saved mind keeps 'w'; the table copy gets its slot side. */
   side: Side;
   persona: Persona;
   avatar: AvatarChoice;
@@ -60,8 +62,6 @@ export interface Bot {
   temperature: number;
   /** Custom OpenAI-compatible base url. Only used when provider is "custom". */
   baseUrl?: string;
-  /** Offline voice pack id. Only used when provider is "mock". */
-  mockVoiceId?: string;
   record: { games: number; wins: number };
 }
 

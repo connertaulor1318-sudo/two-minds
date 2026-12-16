@@ -30,7 +30,7 @@ describe('buildMovePrompt', () => {
     expect(buildMovePrompt(makeRequest({ memory: [] }), expert)).toContain('No moves yet.');
   });
 
-  it('adds the mood sentence of the bot', () => {
+  it('adds the mood sentence of the mind', () => {
     const tilted = buildMovePrompt(makeRequest({ mood: 'tilted' }), expert);
     expect(tilted).toContain('Your mood now: tilted.');
     expect(tilted).toContain('You are angry and tilted.');
@@ -103,7 +103,7 @@ describe('buildMessages', () => {
     expect(messages[1].role).toBe('user');
     expect(messages[0].content).toContain('THE RULES OF THE GAME');
     expect(messages[0].content).toContain('YOUR CHARACTER SHEET');
-    expect(messages[0].content).toContain('Vera Vandal');
+    expect(messages[0].content).toContain('Test Mind');
     expect(messages[1].content).toContain('YOUR LEGAL MOVES');
     expect(messages[1].content).toContain('FEN:');
   });
