@@ -46,11 +46,7 @@ function ChestArt({ opened }: { opened: boolean }) {
   }));
 
   return (
-    <Pressable
-      onPress={() => undefined}
-      accessibilityLabel={opened ? 'Open chest' : 'Tap the chest to open it'}
-      style={stylesChest.stage}
-    >
+    <View style={stylesChest.stage} pointerEvents="none">
       <Animated.View
         pointerEvents="none"
         style={[stylesChest.glow, { backgroundColor: colors.accentSoft }, glowStyle]}
@@ -70,7 +66,7 @@ function ChestArt({ opened }: { opened: boolean }) {
           <View style={[stylesChest.lockHole, { backgroundColor: colors.bg }]} />
         </View>
       </View>
-    </Pressable>
+    </View>
   );
 }
 
