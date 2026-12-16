@@ -1,15 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
-import Animated, {
-  useAnimatedStyle,
-  useReducedMotion,
-  useSharedValue,
-  withTiming,
-} from 'react-native-reanimated';
+import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import type { Side } from '../types/bot';
 import { sideLabel } from '../types/bot';
 import { SHEET_HELP, SHEET_PROMPT } from '../prompts/sheetPrompt';
@@ -23,56 +18,12 @@ import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
-
-/** A simple geometric chest in the Duality palette. Tap it and the lid lifts. */
-function ChestArt({ opened }: { opened: boolean }) {
-  const colors = useColors();
-  const reduce = useReducedMotion();
-  const open = useSharedValue(opened ? 1 : 0);
-
-  useEffect(() => {
-    if (opened) open.value = reduce ? 1 : withTiming(1, { duration: 380 });
-  }, [opened, reduce, open]);
-
-  const lidStyle = useAnimatedStyle(() => ({
-    transform: [
-      { translateY: -open.value * 30 },
-      { rotate: `${-open.value * 10}deg` },
-    ],
-  }));
-  const glowStyle = useAnimatedStyle(() => ({
-    opacity: open.value * 0.55,
-    transform: [{ scale: 0.7 + open.value * 0.45 }],
-  }));
-
-  return (
-    <View style={stylesChest.stage} pointerEvents="none">
-      <Animated.View
-        pointerEvents="none"
-        style={[stylesChest.glow, { backgroundColor: colors.accentSoft }, glowStyle]}
-      />
-      <Animated.View
-        style={[
-          stylesChest.lid,
-          { backgroundColor: colors.accent, borderColor: colors.accent },
-          lidStyle,
-        ]}
-      >
-        <View style={[stylesChest.lidBand, { backgroundColor: colors.surface }]} />
-      </Animated.View>
-      <View style={[stylesChest.base, { backgroundColor: colors.surfaceRaised, borderColor: colors.line }]}>
-        <View style={[stylesChest.baseBand, { backgroundColor: colors.accent }]} />
-        <View style={[stylesChest.lock, { backgroundColor: colors.warning }]}>
-          <View style={[stylesChest.lockHole, { backgroundColor: colors.bg }]} />
-        </View>
-      </View>
-    </View>
-  );
-}
+import { ChestArt } from '../ui/ChestArt';
 
 export default function ChestScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
+  const reduce = useReducedMotion();
   const router = useRouter();
   const params = useLocalSearchParams<{ slot?: string }>();
   const slot: Side | null = params.slot === 'w' ? 'w' : params.slot === 'b' ? 'b' : null;
@@ -163,6 +114,10 @@ export default function ChestScreen() {
               <ChestArt opened />
             </View>
 
+            <Animated.View
+              entering={reduce ? undefined : FadeInDown.duration(300).delay(420)}
+              style={styles.cards}
+            >
             <Card>
               <SectionTitle>1 · Copy the sheet prompt</SectionTitle>
               <View style={styles.promptBox}>
@@ -257,61 +212,13 @@ export default function ChestScreen() {
                 </View>
               ) : null}
             </Card>
+            </Animated.View>
           </>
         )}
       </ScrollView>
     </SafeAreaView>
   );
 }
-
-const stylesChest = StyleSheet.create({
-  stage: {
-    width: 180,
-    height: 150,
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-  },
-  glow: {
-    position: 'absolute',
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    top: 0,
-  },
-  lid: {
-    width: 150,
-    height: 48,
-    borderTopLeftRadius: 26,
-    borderTopRightRadius: 26,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-    borderWidth: 1,
-    alignItems: 'center',
-    marginBottom: -4,
-    zIndex: 2,
-  },
-  lidBand: { width: 22, height: 48, opacity: 0.85 },
-  base: {
-    width: 150,
-    height: 84,
-    borderBottomLeftRadius: 14,
-    borderBottomRightRadius: 14,
-    borderTopLeftRadius: 6,
-    borderTopRightRadius: 6,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  baseBand: { position: 'absolute', left: 64, top: 0, bottom: 0, width: 22, opacity: 0.85 },
-  lock: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  lockHole: { width: 9, height: 12, borderRadius: 4 },
-});
 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
@@ -355,6 +262,7 @@ const makeStyles = (colors: Palette) =>
     },
     tapHintText: { ...TYPE.label, color: colors.accent },
     openedStage: { alignItems: 'center' },
+    cards: { gap: S.md },
     promptBox: {
       borderRadius: R.md,
       borderWidth: 1,
