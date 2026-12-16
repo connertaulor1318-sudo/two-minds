@@ -21,7 +21,7 @@ export function Chip({ label, active = false, onPress, disabled = false, small =
       accessibilityState={{ selected: active }}
       onPress={onPress}
       disabled={disabled || !onPress}
-      hitSlop={small ? 4 : 0}
+      hitSlop={{ top: small ? 7 : 5, bottom: small ? 7 : 5, left: 2, right: 2 }}
       style={({ pressed }) => [
         styles.chip,
         small && styles.chipSmall,
@@ -59,6 +59,7 @@ export function Segmented<T extends string>({ options, value, onChange }: Segmen
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(option.value)}
+            hitSlop={{ top: 3, bottom: 3 }}
             style={[styles.segment, active && styles.segmentActive]}
           >
             <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1}>
@@ -91,6 +92,7 @@ export function Stepper({ label, text, onDecrease, onIncrease, canDecrease = tru
           accessibilityLabel={`Decrease ${label}`}
           onPress={onDecrease}
           disabled={!canDecrease}
+          hitSlop={3}
           style={[styles.stepButton, !canDecrease && { opacity: 0.35 }]}
         >
           <Text style={styles.stepGlyph}>−</Text>
@@ -101,6 +103,7 @@ export function Stepper({ label, text, onDecrease, onIncrease, canDecrease = tru
           accessibilityLabel={`Increase ${label}`}
           onPress={onIncrease}
           disabled={!canIncrease}
+          hitSlop={3}
           style={[styles.stepButton, !canIncrease && { opacity: 0.35 }]}
         >
           <Text style={styles.stepGlyph}>+</Text>
@@ -200,8 +203,8 @@ const makeStyles = (colors: Palette) =>
     stepperLabel: { ...TYPE.label, color: colors.textMuted, flex: 1 },
     stepperButtons: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
     stepButton: {
-      width: 36,
-      height: 36,
+      width: 38,
+      height: 38,
       borderRadius: R.sm,
       borderWidth: 1,
       borderColor: colors.line,

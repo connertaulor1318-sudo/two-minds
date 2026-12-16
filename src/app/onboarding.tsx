@@ -55,7 +55,9 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
         <Text style={styles.previewName} numberOfLines={1}>
           {name.trim() || `${side === 'w' ? 'White' : 'Black'} mind`}
         </Text>
-        <SideTag side={side} />
+        <View style={styles.previewTag}>
+          <SideTag side={side} />
+        </View>
       </View>
 
       <Card>
@@ -90,13 +92,14 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
           ))}
         </View>
         <Stepper
-          label="Risk appetite (1 careful, 5 reckless)"
+          label="Risk appetite"
           text={`${risk} / 5`}
           canDecrease={risk > 1}
           canIncrease={risk < 5}
           onDecrease={() => setRisk((value) => Math.max(1, value - 1))}
           onIncrease={() => setRisk((value) => Math.min(5, value + 1))}
         />
+        <Hint>1 is careful, 5 is reckless.</Hint>
       </Card>
 
       <Card>
@@ -197,5 +200,6 @@ const makeStyles = (colors: Palette) =>
     content: { padding: S.lg, gap: S.md, paddingBottom: S.giant },
     preview: { alignItems: 'center', gap: S.sm, paddingVertical: S.md },
     previewName: { ...TYPE.headline, color: colors.text, maxWidth: '90%' },
+    previewTag: { alignItems: 'center' },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   });
