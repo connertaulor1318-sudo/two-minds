@@ -58,17 +58,18 @@ this browser's local storage, and Settings says so.
   (`src/design/tokens.ts`) for colour, spacing, radii and type scale.
 - Board colours: light `#F0D9B5`, dark `#B58863`, last move and selection in yellow, legal moves as
   dark dots and capture rings, check as a red glow.
-- Motion: pieces slide, captures shrink and fade, legal dots fade in, thinking dots breathe, sheets
-  slide up, dialogs fade in. The phone's "reduce motion" setting turns the motion off.
+- Motion: pieces slide, captures shrink and fade, legal dots and capture rings fade in, thinking
+  dots breathe, sheets slide up, dialogs fade in, screens slide between. The phone's "reduce
+  motion" setting turns all of it off (the thinking dots hold still instead of pulsing).
 
 ## Build the APK (for the person who owns the repo)
 
 GitHub Actions builds the release APK from a clean checkout. No EAS and no Expo account are needed.
 
 1. Open the repo → **Actions** → **Build Android APK** → **Run workflow**.
-2. Leave the tag as `v2.0.0` (or type another tag) and run it.
+2. Leave the tag as `v2.0.1` (or type another tag) and run it.
 3. When it is green, the release appears under **Releases**. The APK is attached as
-   `Two.Minds.2.0.0.apk`.
+   `Two.Minds.2.0.1.apk`.
 
 The workflow runs `npm ci`, `npx tsc --noEmit`, `npx jest`, `npx expo prebuild --platform android
 --clean`, then `./gradlew assembleRelease`, and uploads the APK as a run artifact.
@@ -77,7 +78,7 @@ The workflow runs `npm ci`, `npx tsc --noEmit`, `npx jest`, `npx expo prebuild -
 
 1. On your Android phone, open the release page:
    `https://github.com/connertaulor1318-sudo/two-minds/releases`.
-2. Under the newest release (v2.0.0), tap **Two.Minds.2.0.0.apk** to download it.
+2. Under the newest release (v2.0.1), tap **Two.Minds.2.0.1.apk** to download it.
 3. Open the downloaded file. If Android asks, allow **Install unknown apps** for your browser or
    file manager, then tap **Install**.
 4. If Play Protect shows a warning, it is because this is a test build signed with the Android

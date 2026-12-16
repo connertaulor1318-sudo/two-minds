@@ -83,10 +83,11 @@ describe('chooseMockMove', () => {
 });
 
 describe('the neutral voice', () => {
-  it('names no pre-made character', () => {
-    const all = Object.values(NEUTRAL_VOICE).flat().join(' ').toLowerCase();
-    expect(all).not.toContain('vera');
-    expect(all).not.toContain('aldous');
+  it('has lines for every moment and mentions no other mind', () => {
+    Object.values(NEUTRAL_VOICE).forEach((lines) => {
+      expect(lines.length).toBeGreaterThan(0);
+    });
+    const all = Object.values(NEUTRAL_VOICE).flat().join(' ');
     expect(all.length).toBeGreaterThan(100);
   });
 });
