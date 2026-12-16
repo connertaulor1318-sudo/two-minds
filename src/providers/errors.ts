@@ -42,4 +42,4 @@ export class ProviderError extends Error {
 }
 
 export const missingKeyError = (): ProviderError =>
-  new ProviderError('auth', 'No key for this provider.', 'Add a key in Integrations.');
+  new ProviderError('auth', 'No key for this provider.', 'Add a key in Settings → White mind.');
