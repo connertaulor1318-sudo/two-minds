@@ -11,7 +11,7 @@ import {
   getTableSlots,
   setSlot,
 } from '../../state/minds';
-import { useStyles } from '../../state/theme';
+import { useColors, useStyles } from '../../state/theme';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
@@ -22,6 +22,7 @@ import { Icon } from '../../ui/Icons';
 
 export default function MindsScreen() {
   const styles = useStyles(makeStyles);
+  const colors = useColors();
   const router = useRouter();
   const [minds, setMinds] = useState<Bot[]>(() => getMinds());
   const [slots, setSlots] = useState(() => getTableSlots());
@@ -94,13 +95,13 @@ export default function MindsScreen() {
           style={({ pressed }) => [styles.chestCard, pressed && { opacity: 0.85 }]}
         >
           <View style={styles.chestIcon}>
-            <Icon name="chest" size={24} color="#5B9DFF" />
+            <Icon name="chest" size={24} color={colors.accent} />
           </View>
           <View style={styles.chestBody}>
             <Text style={styles.chestTitle}>The Chest</Text>
             <Text style={styles.chestText}>Make a mind with AI help, then paste the sheet back.</Text>
           </View>
-          <Icon name="chevron" size={20} color="#6B7789" />
+          <Icon name="chevron" size={20} color={colors.textFaint} />
         </Pressable>
 
         {minds.length === 0 ? (
@@ -139,7 +140,7 @@ export default function MindsScreen() {
                     hitSlop={8}
                     style={styles.editButton}
                   >
-                    <Icon name="edit" size={18} color="#9BA7B8" />
+                    <Icon name="edit" size={18} color={colors.textMuted} />
                   </Pressable>
                 </View>
                 <View style={styles.mindActions}>
