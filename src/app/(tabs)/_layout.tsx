@@ -1,9 +1,11 @@
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useColors } from '../../state/theme';
 import { Icon } from '../../ui/Icons';
 
 export default function TabsLayout() {
   const colors = useColors();
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
@@ -14,9 +16,12 @@ export default function TabsLayout() {
           backgroundColor: colors.surface,
           borderTopColor: colors.line,
           borderTopWidth: 1,
+          height: 60 + insets.bottom,
           paddingTop: 6,
+          paddingBottom: 6 + insets.bottom,
         },
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarIconStyle: { height: 24 },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontWeight: '600', marginTop: 2 },
       }}
     >
       <Tabs.Screen

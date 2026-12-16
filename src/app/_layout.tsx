@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { hydrateAppState } from '../state/hydrate';
 import { ThemeProvider, useColors, useThemeMode } from '../state/theme';
@@ -9,6 +10,7 @@ import { ThemeProvider, useColors, useThemeMode } from '../state/theme';
 function RootNavigator() {
   const colors = useColors();
   const mode = useThemeMode();
+  const reduce = useReducedMotion();
 
   return (
     <>
@@ -17,11 +19,14 @@ function RootNavigator() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: colors.bg },
-          animation: 'slide_from_right',
+          animation: reduce ? 'none' : 'slide_from_right',
         }}
       >
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen
+          name="onboarding"
+          options={{ animation: reduce ? 'none' : 'fade', gestureEnabled: false }}
+        />
         <Stack.Screen name="game" />
         <Stack.Screen name="editor" />
         <Stack.Screen name="chest" />

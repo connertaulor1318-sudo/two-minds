@@ -31,8 +31,9 @@ export function ThinkingDots({ active, color, size = 5 }: Props) {
       { sv: c, delay: 280 },
     ];
     if (!active || reduce) {
+      // With reduced motion the dots sit still, but stay clearly visible.
       dots.forEach((dot) => {
-        dot.sv.value = 0.3;
+        dot.sv.value = !active ? 0 : 0.75;
       });
       return;
     }
@@ -51,17 +52,20 @@ export function ThinkingDots({ active, color, size = 5 }: Props) {
     });
   }, [active, reduce, a, b, c]);
 
-  const styleA = useAnimatedStyle(() => ({ opacity: active ? a.value : 0.35 }));
-  const styleB = useAnimatedStyle(() => ({ opacity: active ? b.value : 0.35 }));
-  const styleC = useAnimatedStyle(() => ({ opacity: active ? c.value : 0.35 }));
+  const styleA = useAnimatedStyle(() => ({ opacity: a.value }));
+  const styleB = useAnimatedStyle(() => ({ opacity: b.value }));
+  const styleC = useAnimatedStyle(() => ({ opacity: c.value }));
+
+  // Idle minds show no dots at all, so only the thinking side is marked.
+  if (!active) return null;
 
   return (
-    <View style={styles.row} accessibilityLabel={active ? 'Thinking' : undefined}>
+    <View style={styles.row} accessibilityLabel="Thinking">
       {[styleA, styleB, styleC].map((style, index) => (
         <Animated.View
           key={index}
           style={[
-            { width: size, height: size, borderRadius: size / 2, backgroundColor: active ? color : '#6B7789' },
+            { width: size, height: size, borderRadius: size / 2, backgroundColor: color },
             style,
           ]}
         />

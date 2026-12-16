@@ -29,21 +29,21 @@ export async function prepareClient(
   if (!isMock && trim(bot.model).length === 0) {
     return {
       ok: false,
-      message: `Add a model id for ${bot.persona.name || 'this mind'} in Settings → Integrations.`,
+      message: `Add a model id for ${bot.persona.name || 'this mind'} in Settings → White mind.`,
     };
   }
 
   if (provider === 'custom' && trim(bot.baseUrl).length === 0) {
     return {
       ok: false,
-      message: 'Add the base URL for the custom provider in Settings → Integrations.',
+      message: 'Add the base URL for the custom provider in Settings → White mind.',
     };
   }
 
   let apiKey: string | undefined;
   if (!isMock) {
     const key = (await loadKey(provider, bot.side)) ?? undefined;
-    if (!key) return { ok: false, message: 'Add a key in Settings → Integrations.' };
+    if (!key) return { ok: false, message: 'Add a key in Settings → White mind.' };
     apiKey = key;
   }
 
