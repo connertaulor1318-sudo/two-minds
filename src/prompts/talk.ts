@@ -1,4 +1,5 @@
 import type { ChatMessage, TalkRequest } from '../types/game';
+import { reactionFallbackLine } from '../logic/reaction';
 import { buildSystemPrompt } from './persona';
 
 const TALK_RULES = `TALK TURN
@@ -6,6 +7,8 @@ const TALK_RULES = `TALK TURN
 - Reply with one or two short sentences of plain text in your own voice.
 - No JSON. No markdown. No bullet lists. No emoji. No quotation marks around the line.
 - Answer the other mind's last line. Use their name if it fits.
+- When your opponent is a human player, talk to them as a person across the board, not as another bot. Answer their chat messages directly.
+- A reaction is a short in-character response to the move or event you are told about. Use the real facts given to you, not a generic line.
 - Do not sound like a chess engine. No numbers, no evaluation talk, no "the position is balanced".
 - Do not repeat your own last line or a catchphrase from your previous turn.`;
 
@@ -29,6 +32,38 @@ export function parseTalkLine(raw: string): string {
 export function buildTalkPrompt(request: TalkRequest): string {
   const opponentName = request.opponent.name || 'the other mind';
   const lines: string[] = [];
+
+  if (request.kind === 'chat' || request.kind === 'reaction') {
+    lines.push('THE MOMENT');
+    if (request.human) {
+      lines.push('You are playing a game of chess against a human player, not another bot.');
+    }
+    if (request.kind === 'chat') {
+      lines.push(`The player is talking to you while you play. Their message: "${request.humanMessage ?? ''}"`);
+      lines.push('Answer them directly, in your own voice. Stay in character.');
+    } else {
+      lines.push('React in character to what the player just did on the board, or to the result.');
+      if (request.trigger) lines.push(`WHAT HAPPENED: ${request.trigger.facts}`);
+    }
+    if (request.situation) lines.push('', 'THE BOARD NOW', request.situation);
+    lines.push('', 'THE CONVERSATION SO FAR');
+    if (request.conversation.length === 0) {
+      lines.push('Nobody has spoken yet.');
+    } else {
+      for (const line of request.conversation.slice(-8)) {
+        const name = line.speaker === 'human' ? 'The player' : line.side === request.side ? 'You' : opponentName;
+        lines.push(`${name}: "${line.text}"`);
+      }
+    }
+    if (request.kind === 'reaction' && request.trigger) {
+      lines.push(
+        '',
+        `Event: ${request.trigger.kind}. Move: ${request.trigger.san || 'none'}. Evaluation for you: ${request.trigger.evalAfter} pawns.`,
+      );
+    }
+    lines.push('', 'YOUR REPLY', 'One or two short sentences of plain text in your own voice. Nothing else.');
+    return lines.join('\n');
+  }
 
   if (request.kind === 'opening') {
     lines.push('THE MOMENT');
@@ -92,6 +127,15 @@ export function buildTalkMessages(request: TalkRequest): ChatMessage[] {
 /** Local spoken lines for a mind when the model cannot talk (fallback or moves-only). */
 export function fallbackTalkLine(request: TalkRequest, opponentName?: string): string {
   const name = opponentName ?? request.opponent.name;
+  if (request.kind === 'reaction' && request.trigger) {
+    return reactionFallbackLine(request.trigger, request.persona);
+  }
+  if (request.kind === 'chat') {
+    const voice = request.persona.voice || request.persona.speechStyle || request.persona.tagline;
+    const base = request.humanMessage ? `I hear you. ${voice || 'Say your piece on the board.'}` : 'I hear you.';
+    const clean = base.replace(/\s+/g, ' ').trim();
+    return clean.length > 240 ? `${clean.slice(0, 237).trim()}...` : clean;
+  }
   if (request.kind === 'opening') {
     return request.side === 'w'
       ? `${name ? `${name}. ` : ''}Let us see what you bring today.`

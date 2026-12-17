@@ -15,8 +15,8 @@ export interface LegalMove {
   capturedValue: number;
 }
 
-/** One line of table talk between the two minds. */
-export type TalkPhase = 'opening' | 'move' | 'closing';
+/** One line of table talk between the two minds, or chat with a human player. */
+export type TalkPhase = 'opening' | 'move' | 'closing' | 'chat' | 'reaction';
 
 export interface TalkLine {
   id: string;
@@ -30,6 +30,28 @@ export interface TalkLine {
   san: string | null;
   /** Id of the line this one answers, if any. */
   replyTo: string | null;
+  /** Set to "human" for a chat line the player typed. Persona lines leave it out. */
+  speaker?: 'mind' | 'human';
+}
+
+/** What a persona reacts to after a human move or at the end of the game. */
+export type ReactionKind = 'result' | 'check' | 'capture' | 'blunder' | 'material';
+
+export interface ReactionTrigger {
+  kind: ReactionKind;
+  /** The side the persona plays. */
+  side: Side;
+  ply: number;
+  san: string;
+  /** Plain facts from the real board and eval, given to the model and used by fallbacks. */
+  facts: string;
+  /** Local eval in pawns, from the persona's point of view. */
+  evalBefore: number;
+  evalAfter: number;
+  capturedValue: number;
+  /** Set for a result reaction. */
+  winner?: Side | null;
+  result?: string | null;
 }
 
 /** What a mind can see about the opponent before it speaks or moves. */
@@ -45,10 +67,10 @@ export interface OpponentSummary {
   mood: Mood;
 }
 
-/** A plain talk call: opening or closing line. */
+/** A plain talk call: opening, closing, chat reply or reaction line. */
 export interface TalkRequest {
   side: Side;
-  kind: 'opening' | 'closing';
+  kind: 'opening' | 'closing' | 'chat' | 'reaction';
   persona: Persona;
   profile: CharacterProfile;
   opponent: OpponentSummary;
@@ -58,6 +80,12 @@ export interface TalkRequest {
   /** Short notes about the board or the result. */
   situation: string;
   retryNote?: string;
+  /** The human player's chat message this reply answers. */
+  humanMessage?: string;
+  /** What the human just did on the board, for a reaction call. */
+  trigger?: ReactionTrigger;
+  /** True when the opponent is a human player instead of another mind. */
+  human?: boolean;
 }
 
 export interface MoveRequest {
@@ -106,7 +134,7 @@ export interface ChatMessage {
 export interface MoveClient {
   id: string;
   complete(messages: ChatMessage[], request: MoveRequest): Promise<string>;
-  /** Optional: a plain talk call (opening or closing line). */
+  /** Optional: a plain talk call (opening, closing, chat or reaction line). */
   talk?(messages: ChatMessage[], request: TalkRequest): Promise<string>;
   /** Optional: a plain text call with its own temperature, used for profiles. */
   completeText?(messages: ChatMessage[], temperature: number): Promise<string>;
@@ -193,6 +221,8 @@ export interface EngineState {
   fen: string;
   /** Side the human wants at the bottom, if any. */
   orientation?: Side;
+  /** Set when a human plays one side; null or missing for mind vs mind games. */
+  humanSide?: Side | null;
 }
 
 /** A game can be resumed exactly when this state is loaded. */
@@ -202,4 +232,6 @@ export interface EngineOptions {
   fullTalk?: boolean;
   startedAt?: number;
   state?: EngineState;
+  /** Set when a human plays one side. */
+  humanSide?: Side | null;
 }

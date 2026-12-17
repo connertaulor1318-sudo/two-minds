@@ -1,5 +1,6 @@
 import type { MoveRequest, TalkRequest, TalkLine } from '../types/game';
 import type { Mood } from '../types/bot';
+import { reactionFallbackLine } from '../logic/reaction';
 import { NEUTRAL_VOICE } from './voices';
 
 /** Small helpers for the offline Mock voices. No network, no cost. */
@@ -105,10 +106,36 @@ export function mockMoveSay(request: MoveRequest, move: { san: string; capture: 
   return `${event}${moodLine}`.slice(0, 200);
 }
 
-/** An opening or closing line for the Mock mind. */
+/** An opening, closing, chat or reaction line for the Mock mind. */
 export function mockTalkLine(request: TalkRequest, rng: () => number): string {
   const opp = cleanName(request.opponent.name) || 'friend';
   const lastOpp = lastOpponentLine(request.conversation, request.side);
+
+  if (request.kind === 'reaction' && request.trigger) {
+    // Use the real event facts, with the persona's own words.
+    const base = reactionFallbackLine(request.trigger, request.persona);
+    const flavor =
+      request.mood === 'tilted' || request.mood === 'desperate'
+        ? pick([' I am not done yet.', ' Keep your guard up.'], rng)
+        : request.mood === 'cocky' || request.mood === 'confident'
+          ? pick([' I like this.', ' The board agrees with me.'], rng)
+          : '';
+    const line = `${base}${flavor}`.replace(/\s+/g, ' ').trim();
+    return line.length > 240 ? `${line.slice(0, 237).trim()}...` : line;
+  }
+
+  if (request.kind === 'chat') {
+    const msg = (request.humanMessage ?? '').trim();
+    const own = request.persona;
+    const asksQuestion = msg.includes('?');
+    const reply = asksQuestion
+      ? pick(['Good question. I will answer on the board.', 'Ask me again after my next move.'], rng)
+      : pick(['I hear you.', 'You talk while you play. I respect that.', 'Keep talking. I am listening.'], rng);
+    const voice = cleanName(own.whenWinning || own.onCapture || own.tagline || own.voice);
+    const tail = voice && rng() < 0.5 ? ` ${voice}` : '';
+    const line = `${reply}${tail}`.replace(/\s+/g, ' ').trim();
+    return line.length > 240 ? `${line.slice(0, 237).trim()}...` : line;
+  }
 
   if (request.kind === 'opening') {
     if (request.side === 'w') {
