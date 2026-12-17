@@ -126,7 +126,7 @@ describe('parsePersonaSheet is forgiving', () => {
 describe('personaToSheet round trip', () => {
   it('turns a full mind into a sheet and back with no loss', () => {
     const sheet = personaToSheet(TEST_PERSONA);
-    expect(sheet.split('\n')).toHaveLength(14);
+    expect(sheet.split('\n')).toHaveLength(19);
     expect(sheet).toContain('NAME: Test Mind');
     expect(sheet.split('\n').every((line) => /^[A-Z_]+: /.test(line))).toBe(true);
 
@@ -149,5 +149,30 @@ describe('bad risks', () => {
     const result = parsePersonaSheet('NAME: Odd\nRISK: 9');
     expect(result.persona.risk).toBe(3);
     expect(result.notes.join(' ')).toContain('RISK');
+  });
+});
+
+describe('sheet version 2 fields', () => {
+  it('reads the new persona and profile fields', () => {
+    const result = parsePersonaSheet(
+      'NAME: Ember\nSPEECH_STYLE: Fast and clipped.\nTEMPERAMENT: Fiery\nHUMOUR: Dark\nFEARS: Slow play\nCHESS_STYLE: Attacks kings\nTITLE: The Spark\nBIO: A mind that burns bright and fast.\nMOTTO: Strike before they blink.\nBANNER: flame\nLIKES: gambits, noise\nDISLIKES: waiting',
+    );
+    expect(result.persona.speechStyle).toBe('Fast and clipped.');
+    expect(result.persona.temperament).toBe('Fiery');
+    expect(result.persona.humour).toBe('Dark');
+    expect(result.persona.fears).toBe('Slow play');
+    expect(result.persona.chessStyle).toBe('Attacks kings');
+    expect(result.profile.title).toBe('The Spark');
+    expect(result.profile.bio).toBe('A mind that burns bright and fast.');
+    expect(result.profile.motto).toBe('Strike before they blink.');
+    expect(result.profile.banner).toBe('flame');
+    expect(result.profile.likes).toBe('gambits, noise');
+    expect(result.profile.dislikes).toBe('waiting');
+  });
+
+  it('still reads an old 14-line sheet without profile fields', () => {
+    const result = parsePersonaSheet(FULL_SHEET);
+    expect(result.persona.name).toBe('Ironside Morrow');
+    expect(result.profile).toEqual({});
   });
 });

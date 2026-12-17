@@ -1,9 +1,17 @@
 import { PERSONA_LIMITS, blankPersona, type Persona, type Risk } from '../types/persona';
+import {
+  BANNER_IDS,
+  PROFILE_LIMITS,
+  type BannerStyle,
+  type CharacterProfile,
+} from '../types/profile';
 
 export type SheetSource = 'labelled' | 'json' | 'empty';
 
 export interface SheetParse {
   persona: Persona;
+  /** Profile fields found in the sheet. Missing ones stay undefined. */
+  profile: Partial<CharacterProfile>;
   source: SheetSource;
   /** Field labels the sheet did not give us, in plain words. */
   missing: string[];
@@ -11,8 +19,11 @@ export interface SheetParse {
   notes: string[];
 }
 
+type PersonaField = keyof Persona;
+type ProfileField = keyof CharacterProfile;
+
 /** Map of every label we accept, so extra names still land in the right field. */
-const LABELS: Record<string, keyof Persona> = {
+const LABELS: Record<string, PersonaField> = {
   NAME: 'name',
   MIND_NAME: 'name',
   BOT_NAME: 'name',
@@ -20,6 +31,13 @@ const LABELS: Record<string, keyof Persona> = {
   VOICE: 'voice',
   VOICE_AND_SPEECH_STYLE: 'voice',
   SPEECH: 'voice',
+  SPEECH_STYLE: 'speechStyle',
+  TEMPERAMENT: 'temperament',
+  HUMOUR: 'humour',
+  HUMOR: 'humour',
+  FEARS: 'fears',
+  CHESS_STYLE: 'chessStyle',
+  PLAY_STYLE: 'chessStyle',
   CATCHPHRASES: 'catchphrases',
   CATCHPHRASE: 'catchphrases',
   RISK: 'risk',
@@ -47,7 +65,19 @@ const LABELS: Record<string, keyof Persona> = {
   FORBIDDEN: 'never',
 };
 
-const FIELD_LABELS: { key: keyof Persona; label: string }[] = [
+const PROFILE_LABELS: Record<string, ProfileField> = {
+  TITLE: 'title',
+  BIO: 'bio',
+  MOTTO: 'motto',
+  BANNER: 'banner',
+  LIKES: 'likes',
+  DISLIKES: 'dislikes',
+  NOTES: 'notes',
+  MOOD_NOTE: 'moodNote',
+};
+
+/** The original fourteen fields. They are the ones we report as missing. */
+const FIELD_LABELS: { key: PersonaField; label: string }[] = [
   { key: 'name', label: 'NAME' },
   { key: 'tagline', label: 'TAGLINE' },
   { key: 'voice', label: 'VOICE' },
@@ -113,6 +143,13 @@ function parseRisk(value: string, notes: string[]): Risk {
   return 3;
 }
 
+function parseBanner(value: string): BannerStyle | undefined {
+  const key = value.trim().toLowerCase().replace(/[^a-z]/g, '');
+  if (key.includes('check')) return 'checker';
+  const found = BANNER_IDS.find((id) => id === key);
+  return found;
+}
+
 function clip(value: string, max: number, label: string, notes: string[]): string {
   const trimmed = clean(value);
   if (trimmed.length <= max) return trimmed;
@@ -154,10 +191,15 @@ function tryJson(text: string): Record<string, unknown> | null {
   return null;
 }
 
-const TEXT_FIELDS: (keyof Persona)[] = [
+const TEXT_FIELDS: PersonaField[] = [
   'name',
   'tagline',
   'voice',
+  'speechStyle',
+  'temperament',
+  'humour',
+  'fears',
+  'chessStyle',
   'angryTriggers',
   'angerStyle',
   'proudOf',
@@ -168,37 +210,58 @@ const TEXT_FIELDS: (keyof Persona)[] = [
   'onLoss',
 ];
 
-function fromJson(data: Record<string, unknown>, notes: string[]): Partial<Persona> {
+function fromJson(
+  data: Record<string, unknown>,
+  notes: string[],
+): { persona: Partial<Persona>; profile: Partial<CharacterProfile> } {
   const fields: Record<string, unknown> = {};
+  const profile: Record<string, unknown> = {};
   for (const [rawKey, rawValue] of Object.entries(data)) {
     const key = normaliseLabel(rawKey);
     const field = LABELS[key];
-    if (!field) continue;
-
-    if (field === 'catchphrases' || field === 'never') {
-      if (Array.isArray(rawValue)) {
-        fields[field] = rawValue.map((item) => String(item));
-      } else if (typeof rawValue === 'string') {
-        fields[field] = splitList(rawValue);
+    if (field) {
+      if (field === 'catchphrases' || field === 'never') {
+        if (Array.isArray(rawValue)) {
+          fields[field] = rawValue.map((item) => String(item));
+        } else if (typeof rawValue === 'string') {
+          fields[field] = splitList(rawValue);
+        }
+        continue;
       }
+      if (field === 'risk') {
+        const numeric = typeof rawValue === 'number' ? String(rawValue) : String(rawValue ?? '');
+        fields.risk = parseRisk(numeric, notes);
+        continue;
+      }
+      if (TEXT_FIELDS.includes(field)) fields[field] = String(rawValue ?? '');
       continue;
     }
-
-    if (field === 'risk') {
-      const numeric = typeof rawValue === 'number' ? String(rawValue) : String(rawValue ?? '');
-      fields.risk = parseRisk(numeric, notes);
-      continue;
+    const profileField = PROFILE_LABELS[key];
+    if (profileField && typeof rawValue === 'string') {
+      profile[profileField] = rawValue;
     }
-
-    if (TEXT_FIELDS.includes(field)) fields[field] = String(rawValue ?? '');
   }
-  return fields as Partial<Persona>;
+  if (typeof profile.banner === 'string') profile.banner = parseBanner(profile.banner);
+  return { persona: fields as Partial<Persona>, profile: profile as Partial<CharacterProfile> };
 }
 
-function fromLabelled(text: string, notes: string[]): Partial<Persona> {
-  const values = new Map<keyof Persona, string>();
+function fromLabelled(
+  text: string,
+  notes: string[],
+): { persona: Partial<Persona>; profile: Partial<CharacterProfile> } {
+  const values = new Map<PersonaField, string>();
+  const profileValues = new Map<ProfileField, string>();
   const lines = text.split('\n');
-  let current: keyof Persona | null = null;
+  let current: { sheet: 'persona'; key: PersonaField } | { sheet: 'profile'; key: ProfileField } | null = null;
+
+  const append = (raw: string): void => {
+    if (!current) return;
+    if (current.sheet === 'persona') {
+      values.set(current.key, `${values.get(current.key) ?? ''} ${raw}`.trim());
+    } else {
+      profileValues.set(current.key, `${profileValues.get(current.key) ?? ''} ${raw}`.trim());
+    }
+  };
 
   for (const line of lines) {
     const trimmed = line.trim();
@@ -207,18 +270,19 @@ function fromLabelled(text: string, notes: string[]): Partial<Persona> {
       continue;
     }
 
-    const match = trimmed.match(/^(?:[-*•]\s*)?([A-Za-z][^:\n]{0,40}?)\s*[:\uFF1A]\s*(.*)$/);
+    const match = trimmed.match(/^(?:[-*•]\s*)?([A-Za-z][^:\n]{0,40}?)\s*[:：]\s*(.*)$/);
     if (!match) {
       // A wrapped line: add it to the field above.
-      if (current && current !== 'risk') {
-        values.set(current, `${values.get(current) ?? ''} ${trimmed}`.trim());
+      if (current && !(current.sheet === 'persona' && current.key === 'risk')) {
+        append(trimmed);
       }
       continue;
     }
 
     const label = normaliseLabel(match[1]);
-    const field = LABELS[label];
-    if (!field) {
+    const personaField = LABELS[label];
+    const profileField = PROFILE_LABELS[label];
+    if (!personaField && !profileField) {
       // Prose around the sheet, or a label we do not use: ignore it.
       current = null;
       if (/sheet|mind|character|prompt|here is|sure|of course/i.test(match[1])) {
@@ -227,9 +291,10 @@ function fromLabelled(text: string, notes: string[]): Partial<Persona> {
       continue;
     }
 
-    current = field;
-    const rest = match[2] ?? '';
-    values.set(field, `${values.get(field) ?? ''} ${rest}`.trim());
+    current = personaField
+      ? { sheet: 'persona', key: personaField }
+      : { sheet: 'profile', key: profileField as ProfileField };
+    append(match[2] ?? '');
   }
 
   const fields: Record<string, unknown> = {};
@@ -242,7 +307,16 @@ function fromLabelled(text: string, notes: string[]): Partial<Persona> {
       fields[field] = clean(raw);
     }
   }
-  return fields as Partial<Persona>;
+  const profile: Record<string, unknown> = {};
+  for (const [field, raw] of profileValues.entries()) {
+    if (field === 'banner') {
+      const banner = parseBanner(raw);
+      if (banner) profile.banner = banner;
+    } else {
+      profile[field] = clean(raw);
+    }
+  }
+  return { persona: fields as Partial<Persona>, profile: profile as Partial<CharacterProfile> };
 }
 
 /**
@@ -254,20 +328,26 @@ export function parsePersonaSheet(raw: string): SheetParse {
   const text = raw ? normalize(raw) : '';
 
   let fields: Partial<Persona> = {};
+  let profileFields: Partial<CharacterProfile> = {};
   let source: SheetSource = 'empty';
 
   if (text.length > 0) {
     try {
       const json = tryJson(text);
       if (json && Object.keys(json).length > 0) {
-        fields = fromJson(json, notes);
+        const parsed = fromJson(json, notes);
+        fields = parsed.persona;
+        profileFields = parsed.profile;
         source = 'json';
       } else {
-        fields = fromLabelled(text, notes);
+        const parsed = fromLabelled(text, notes);
+        fields = parsed.persona;
+        profileFields = parsed.profile;
         source = 'labelled';
       }
     } catch {
       fields = {};
+      profileFields = {};
       notes.push('I could not read that sheet, so I started a blank mind.');
       source = 'empty';
     }
@@ -278,6 +358,11 @@ export function parsePersonaSheet(raw: string): SheetParse {
   persona.name = clip(persona.name, PERSONA_LIMITS.name, 'NAME', notes);
   persona.tagline = clip(persona.tagline, PERSONA_LIMITS.tagline, 'TAGLINE', notes);
   persona.voice = clip(persona.voice, PERSONA_LIMITS.voice, 'VOICE', notes);
+  persona.speechStyle = clip(persona.speechStyle ?? '', PERSONA_LIMITS.speechStyle, 'SPEECH_STYLE', notes);
+  persona.temperament = clip(persona.temperament ?? '', PERSONA_LIMITS.temperament, 'TEMPERAMENT', notes);
+  persona.humour = clip(persona.humour ?? '', PERSONA_LIMITS.humour, 'HUMOUR', notes);
+  persona.fears = clip(persona.fears ?? '', PERSONA_LIMITS.fears, 'FEARS', notes);
+  persona.chessStyle = clip(persona.chessStyle ?? '', PERSONA_LIMITS.chessStyle, 'CHESS_STYLE', notes);
   persona.angryTriggers = clip(persona.angryTriggers, PERSONA_LIMITS.field, 'ANGRY_TRIGGERS', notes);
   persona.angerStyle = clip(persona.angerStyle, PERSONA_LIMITS.field, 'ANGER_STYLE', notes);
   persona.proudOf = clip(persona.proudOf, PERSONA_LIMITS.field, 'PROUD_OF', notes);
@@ -294,6 +379,31 @@ export function parsePersonaSheet(raw: string): SheetParse {
     notes,
   );
   persona.never = clipList(persona.never, PERSONA_LIMITS.neverItems, PERSONA_LIMITS.neverLength, 'NEVER', notes);
+
+  // Clean the optional profile fields.
+  const profile: Partial<CharacterProfile> = {};
+  if (typeof profileFields.title === 'string' && profileFields.title.trim().length > 0) {
+    profile.title = clean(profileFields.title).slice(0, PROFILE_LIMITS.title);
+  }
+  if (typeof profileFields.bio === 'string' && profileFields.bio.trim().length > 0) {
+    profile.bio = clean(profileFields.bio).slice(0, PROFILE_LIMITS.bio);
+  }
+  if (typeof profileFields.motto === 'string' && profileFields.motto.trim().length > 0) {
+    profile.motto = clean(profileFields.motto).slice(0, PROFILE_LIMITS.motto);
+  }
+  if (typeof profileFields.likes === 'string' && profileFields.likes.trim().length > 0) {
+    profile.likes = clean(profileFields.likes).slice(0, PROFILE_LIMITS.likes);
+  }
+  if (typeof profileFields.dislikes === 'string' && profileFields.dislikes.trim().length > 0) {
+    profile.dislikes = clean(profileFields.dislikes).slice(0, PROFILE_LIMITS.dislikes);
+  }
+  if (typeof profileFields.notes === 'string' && profileFields.notes.trim().length > 0) {
+    profile.notes = clean(profileFields.notes).slice(0, PROFILE_LIMITS.notes);
+  }
+  if (typeof profileFields.moodNote === 'string' && profileFields.moodNote.trim().length > 0) {
+    profile.moodNote = clean(profileFields.moodNote).slice(0, PROFILE_LIMITS.moodNote);
+  }
+  if (profileFields.banner) profile.banner = profileFields.banner;
 
   // Fill the blank fields, and say which ones were blank.
   const supplied = fields as Record<string, unknown>;
@@ -321,7 +431,7 @@ export function parsePersonaSheet(raw: string): SheetParse {
     notes.push('There was nothing to read yet.');
   }
 
-  return { persona, source, missing, notes };
+  return { persona, profile, source, missing, notes };
 }
 
 /** Write a mind back out as the labelled sheet. Used by the tests and by sharing. */
@@ -330,6 +440,11 @@ export function personaToSheet(persona: Persona): string {
     `NAME: ${persona.name}`,
     `TAGLINE: ${persona.tagline}`,
     `VOICE: ${persona.voice}`,
+    `SPEECH_STYLE: ${persona.speechStyle}`,
+    `TEMPERAMENT: ${persona.temperament}`,
+    `HUMOUR: ${persona.humour}`,
+    `FEARS: ${persona.fears}`,
+    `CHESS_STYLE: ${persona.chessStyle}`,
     `CATCHPHRASES: ${persona.catchphrases.join('; ')}`,
     `RISK: ${persona.risk}`,
     `ANGRY_TRIGGERS: ${persona.angryTriggers}`,
