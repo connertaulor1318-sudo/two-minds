@@ -23,7 +23,11 @@ export type IconName =
   | 'key'
   | 'flag'
   | 'clock'
-  | 'system';
+  | 'system'
+  | 'trophy'
+  | 'flip'
+  | 'chat'
+  | 'profile';
 
 /** A small, consistent stroke icon set. No icon font, no extra package. */
 const PATHS: Record<IconName, string> = {
@@ -51,6 +55,10 @@ const PATHS: Record<IconName, string> = {
   flag: 'M5 21V4M5 4h12l-2 4 2 4H5',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
   system: 'M4 5h16v11H4zM9 20h6M12 16v4',
+  trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 5H5v2a3 3 0 0 0 3 3M16 5h3v2a3 3 0 0 1-3 3M12 13v5M8 21h8M9 18h6',
+  flip: 'M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3',
+  chat: 'M4 5h16v11H9l-5 4z',
+  profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c0-3 3-5 7-5s7 2 7 5',
 };
 
 interface Props {

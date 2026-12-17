@@ -3,6 +3,7 @@ import type { LegalMove, MoveRequest } from '../types/game';
 import type { Persona } from '../types/persona';
 import { difficultyFor } from '../logic/difficulty';
 import { createMind } from '../state/minds';
+import { START_ELO } from '../logic/elo';
 
 export const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -11,6 +12,11 @@ export const TEST_PERSONA: Persona = {
   name: 'Test Mind',
   tagline: 'A mind for the test bench.',
   voice: 'Short, plain sentences.',
+  speechStyle: '',
+  temperament: '',
+  humour: '',
+  fears: '',
+  chessStyle: '',
   catchphrases: ['Next.', 'Noted.'],
   risk: 3,
   angryTriggers: 'A wasted tempo.',
@@ -43,8 +49,9 @@ export function makeRequest(overrides: Partial<MoveRequest> = {}): MoveRequest {
     memory: ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5'],
     hintLevel: 3,
     persona: TEST_PERSONA,
-    temperature: 0.7,
+    temperature: 0.9,
     tableTalk: [],
+    conversation: [],
     ...overrides,
   };
 }
@@ -54,11 +61,14 @@ export function makeBot(overrides: Partial<Bot> = {}): Bot {
     id: 'test-mind',
     persona: { ...TEST_PERSONA },
     difficulty: difficultyFor('club'),
+    elo: START_ELO,
   });
   return {
     ...mind,
     ...overrides,
     persona: overrides.persona ?? mind.persona,
     difficulty: overrides.difficulty ?? mind.difficulty,
+    record: overrides.record ?? mind.record,
+    profile: overrides.profile ?? mind.profile,
   };
 }

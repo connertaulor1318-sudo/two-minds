@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import { useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
 
@@ -14,7 +14,7 @@ export function Card({ children, style, raised = false }: CardProps) {
   return <View style={[styles.card, raised && styles.raised, style]}>{children}</View>;
 }
 
-export function SectionTitle({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function SectionTitle({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
   const styles = useStyles(makeStyles);
   return <Text style={[styles.sectionTitle, style]}>{children}</Text>;
 }
