@@ -69,7 +69,26 @@ jobs:
         working-directory: android
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: '2'
-        run: ./gradlew assembleRelease --no-daemon --max-workers=2
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --max-workers=2 2>&1 | tee /tmp/gradle.log
+
+      - name: Collect the build log on failure
+        if: failure()
+        run: |
+          mkdir -p diag
+          tail -n 400 /tmp/gradle.log > diag/gradle-tail.txt || true
+          grep -n -E 'e: |error:|FAILED|What went wrong|Killed|OutOfMemory|No space|Exception' /tmp/gradle.log | tail -n 120 > diag/gradle-errors.txt || true
+          free -m > diag/memory.txt || true
+          df -h > diag/disk.txt || true
+
+      - name: Keep the build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-diagnostic
+          path: diag
+          if-no-files-found: ignore
 
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk Two.Minds.3.0.2.apk
