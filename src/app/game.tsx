@@ -1,32 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useWindowDimensions,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import type { Bot, Mood, Side } from '../types/bot';
-import { sideLabel } from '../types/bot';
-import type { GameSnapshot } from '../types/game';
+import { otherSide, sideLabel } from '../types/bot';
+import type { EngineState, GameSnapshot } from '../types/game';
 import type { BoardMove } from '../logic/boardMoves';
 import { Board, type PromotionPiece } from '../board/Board';
 import { GameEngine } from '../logic/engine';
 import { prepareClient } from '../providers';
 import { postGameTalk } from '../logic/postgame';
+import { formatEloChange } from '../logic/elo';
 import { createRng } from '../logic/random';
-import { getTableBots, recordTableResult, swapSlots } from '../state/minds';
+import { selfUpdateProfile } from '../logic/profileAI';
+import { getMind, getTableBots, recordGameResult, swapSlots, updateMind } from '../state/minds';
+import { deletePausedGame, getPausedGame, savePausedGame, type PausedGame } from '../state/paused';
 import { setArchive } from '../state/lastGame';
 import { getSettings, updateSettings } from '../state/settings';
 import { useColors, useStyles } from '../state/theme';
-import { HIT, R, S, TYPE, type Palette } from '../design/tokens';
+import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Monogram } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, MoodTag, SideTag } from '../ui/Controls';
+import { ChatStrip } from '../ui/ChatStrip';
+import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
@@ -67,6 +65,7 @@ function SidePanel({
         <View style={styles.panelMeta}>
           <SideTag side={side} small />
           <MoodTag mood={mood} small />
+          <Text style={styles.eloText}>Elo {bot.elo ?? 1200}</Text>
           {materialDiff !== 0 ? (
             <Text style={[styles.material, materialDiff > 0 && { color: colors.success }]}>
               {materialDiff > 0 ? `+${materialDiff}` : `${materialDiff}`}
@@ -83,13 +82,22 @@ export default function GameScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
-  const [bots, setBots] = useState(() => getTableBots());
+  const params = useLocalSearchParams<{ id?: string }>();
+  const pausedId = typeof params.id === 'string' && params.id.length > 0 ? params.id : null;
+  const paused: PausedGame | null = getPausedGame(pausedId);
+  const bots: { white: Bot; black: Bot } | null = paused ? paused.state.bots : getTableBots();
 
-  useFocusEffect(
-    useCallback(() => {
-      setBots(getTableBots());
-    }, []),
-  );
+  if (pausedId && !paused) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.missing}>
+          <Text style={styles.missingTitle}>This saved game is gone</Text>
+          <Text style={styles.missingText}>It may have been deleted from Ongoing games.</Text>
+          <Button label="Back to the table" variant="primary" onPress={() => router.replace('/')} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (!bots) {
     return (
@@ -103,44 +111,77 @@ export default function GameScreen() {
     );
   }
 
-  return <GameTable key={`${bots.white.id}-${bots.black.id}`} initialBots={bots} />;
+  return <GameTable key={paused ? paused.id : `${bots.white.id}-${bots.black.id}`} initialBots={bots} paused={paused} />;
 }
 
-function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } }) {
+function GameTable({
+  initialBots,
+  paused,
+}: {
+  initialBots: { white: Bot; black: Bot };
+  paused: PausedGame | null;
+}) {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
   const { width, height } = useWindowDimensions();
   const rngRef = useRef(createRng(Date.now() % 1000000007));
-  const startedAtRef = useRef(Date.now());
+  const startedAtRef = useRef(paused ? Date.now() - paused.elapsedMs : Date.now());
   const busyRef = useRef(false);
   const recordedRef = useRef(false);
+  const profileDoneRef = useRef(false);
 
-  const [engine, setEngine] = useState(
-    () => new GameEngine(initialBots, { speedMs: getSettings().speedMs, rng: rngRef.current }),
-  );
+  const [gameId, setGameId] = useState(paused ? paused.id : `table-${Date.now()}`);
+  const [engine, setEngine] = useState(() => {
+    const settings = getSettings();
+    if (paused) {
+      const restored = GameEngine.fromState(paused.state, {
+        speedMs: settings.speedMs,
+        rng: rngRef.current,
+      });
+      if (paused.auto && restored.snapshot().status === 'paused') restored.resume();
+      return restored;
+    }
+    return new GameEngine(initialBots, {
+      speedMs: settings.speedMs,
+      rng: rngRef.current,
+      fullTalk: settings.talkMode === 'full',
+    });
+  });
   const [snap, setSnap] = useState<GameSnapshot>(() => engine.snapshot());
-  const [mode, setMode] = useState<LoopMode>('auto');
+  const [mode, setMode] = useState<LoopMode>(paused ? (paused.auto ? 'auto' : 'step') : 'auto');
   const [busy, setBusy] = useState(false);
+  const [flipped, setFlipped] = useState(paused?.state.orientation === 'b');
+  const [showEval, setShowEval] = useState(() => getSettings().showEvalBar);
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [problem, setProblem] = useState<{ side: Side; message: string } | null>(null);
-  const [postGame, setPostGame] = useState<{ w: string; b: string } | null>(null);
+  const [fallbackPost, setFallbackPost] = useState<{ w: string; b: string } | null>(null);
+  const [eloInfo, setEloInfo] = useState<{
+    whiteBefore: number;
+    blackBefore: number;
+    whiteAfter: number;
+    blackAfter: number;
+    whiteDelta: number;
+    blackDelta: number;
+  } | null>(null);
   const [cap, setCap] = useState(() => getSettings().costCap);
   const [capHit, setCapHit] = useState(false);
   const [capBypass, setCapBypass] = useState(false);
   const [capDismissed, setCapDismissed] = useState(false);
   const [leftResult, setLeftResult] = useState(false);
 
-  // The problem card sits under the talk bar, so the board gives up some height for it.
+  // The board makes room for the eval bar and, when it appears, the problem card.
   const boardSize = useMemo(() => {
-    const raw = Math.min(width - S.md * 2, height * (problem ? 0.32 : 0.46), 440);
+    const usable = width - S.md * 2 - (showEval ? EVAL_BAR_SPACE : 0);
+    const raw = Math.min(usable, height * (problem ? 0.3 : 0.42), 440);
     return Math.max(200, Math.floor(raw / 8) * 8);
-  }, [width, height, problem]);
+  }, [width, height, problem, showEval]);
 
   useFocusEffect(
     useCallback(() => {
       const settings = getSettings();
       setCap(settings.costCap);
+      setShowEval(settings.showEvalBar);
       engine.setSpeed(settings.speedMs);
       setSnap(engine.snapshot());
     }, [engine]),
@@ -157,34 +198,45 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
     [snap.legal],
   );
 
-  /** One ply: one model call, one legal move. */
-  const playOne = useCallback(async () => {
+  /** One step: one opening line, one move, or one closing line. One model call at most. */
+  const playOneStep = useCallback(async () => {
     if (busyRef.current) return;
-    if (cap > 0 && !capBypass && engine.snapshot().callCount >= cap) {
+    const before = engine.snapshot();
+    const over = before.status === 'over';
+    const closingSide = over ? engine.nextClosingSide() : null;
+    const openingSide = over ? null : engine.nextOpeningSide();
+    if (over && !closingSide) return;
+    if (!over && cap > 0 && !capBypass && before.callCount >= cap) {
       engine.pause();
       setMode('step');
       setCapHit(true);
       setSnap(engine.snapshot());
       return;
     }
+    const side: Side = over ? (closingSide as Side) : openingSide ?? before.turn;
     busyRef.current = true;
     setBusy(true);
     try {
-      const side = engine.snapshot().turn;
       const bot = engine.botFor(side);
       const prepared = await prepareClient(bot, rngRef.current);
       if (!prepared.ok) {
-        engine.pause();
+        if (!over) engine.pause();
         setMode('step');
         setProblem({ side, message: prepared.message });
         setSnap(engine.snapshot());
         return;
       }
-      const result = await engine.playTurn(prepared.client);
-      if (result.fatal) {
-        engine.pause();
-        setMode('step');
-        setProblem({ side, message: result.fatal });
+      if (over) {
+        await engine.playClosing(prepared.client);
+      } else if (openingSide) {
+        await engine.playOpening(prepared.client);
+      } else {
+        const result = await engine.playTurn(prepared.client);
+        if (result.fatal) {
+          engine.pause();
+          setMode('step');
+          setProblem({ side, message: result.fatal });
+        }
       }
       setSnap(engine.snapshot());
     } finally {
@@ -193,26 +245,63 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
     }
   }, [engine, cap, capBypass]);
 
-  // The auto loop: schedule the next ply while the game runs in auto mode.
+  // The auto loop: schedule the next step while the game runs in auto mode.
   useEffect(() => {
-    if (problem || capHit || mode !== 'auto' || snap.status !== 'playing') return;
+    if (problem || capHit || mode !== 'auto' || busy) return;
+    const hasWork = snap.status !== 'over' ? true : !snap.closingDone;
+    if (!hasWork) return;
     const timer = setTimeout(() => {
-      void playOne();
-    }, snap.speedMs);
+      void playOneStep();
+    }, snap.status === 'over' ? 260 : snap.speedMs);
     return () => clearTimeout(timer);
-  }, [mode, snap, playOne, problem, capHit]);
+  }, [mode, snap, busy, playOneStep, problem, capHit]);
 
-  // Record the result once the game ends.
+  // Keep the unfinished game on the phone after every move, line and mode change.
+  useEffect(() => {
+    if (snap.status === 'over') return;
+    const white = engine.botFor('w');
+    const black = engine.botFor('b');
+    const state: EngineState = {
+      ...engine.exportState(),
+      orientation: flipped ? 'b' : undefined,
+    };
+    savePausedGame({
+      id: gameId,
+      kind: 'table',
+      savedAt: Date.now(),
+      startedAt: startedAtRef.current,
+      whiteName: white.persona.name,
+      blackName: black.persona.name,
+      whiteId: white.id,
+      blackId: black.id,
+      moves: snap.moves.length,
+      elapsedMs: Math.max(0, Date.now() - startedAtRef.current),
+      tournamentId: null,
+      tournamentName: null,
+      round: null,
+      auto: mode === 'auto',
+      state,
+    });
+  }, [snap, mode, flipped, engine, gameId]);
+
+  // Record the result once the game ends: Elo, record and history.
   useEffect(() => {
     if (snap.status !== 'over' || recordedRef.current) return;
     recordedRef.current = true;
-    recordTableResult(snap.winner);
-  }, [snap.status, snap.winner]);
+    deletePausedGame(gameId);
+    const record = recordGameResult({
+      whiteId: engine.botFor('w').id,
+      blackId: engine.botFor('b').id,
+      winner: snap.winner,
+      result: snap.result ?? 'Game over.',
+    });
+    if (record) setEloInfo(record);
+  }, [snap.status, snap.winner, snap.result, engine, gameId]);
 
-  // One line from each mind when the game ends.
+  // One line from each mind when the game ends, if the closing talk did not run.
   useEffect(() => {
-    if (snap.status !== 'over' || postGame) return;
-    setPostGame(
+    if (snap.status !== 'over' || fallbackPost) return;
+    setFallbackPost(
       postGameTalk(
         engine.botFor('w'),
         engine.botFor('b'),
@@ -221,9 +310,55 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
         snap.moods,
       ),
     );
-  }, [snap.status, snap.winner, snap.moves.length, snap.moods, engine, postGame]);
+  }, [snap.status, snap.winner, snap.moves.length, snap.moods, engine, fallbackPost]);
 
-  // Keep the last game, so the log screen and the table still have it.
+  // After the closing talk, each mind may write a line in its own profile.
+  useEffect(() => {
+    if (snap.status !== 'over' || !snap.closingDone || profileDoneRef.current) return;
+    profileDoneRef.current = true;
+    if (!getSettings().profileUpdates) return;
+    const whiteId = engine.botFor('w').id;
+    const blackId = engine.botFor('b').id;
+    let alive = true;
+    void (async () => {
+      let calls = 0;
+      for (const side of ['w', 'b'] as Side[]) {
+        const mindId = side === 'w' ? whiteId : blackId;
+        const bot = getMind(mindId);
+        if (!bot) continue;
+        const opponent = engine.botFor(otherSide(side)).persona.name;
+        const outcome = snap.winner === null ? 'draw' : snap.winner === side ? 'win' : 'loss';
+        const result = await selfUpdateProfile(
+          { ...bot, side },
+          {
+            outcome,
+            opponentName: opponent,
+            result: snap.result ?? 'Game over.',
+            moves: snap.moves.length,
+          },
+        );
+        calls += result.calls;
+        if (alive) updateMind(bot.id, { profile: result.profile });
+      }
+      if (alive && calls > 0) {
+        engine.noteCalls(calls);
+        setSnap(engine.snapshot());
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [snap.status, snap.closingDone, snap.winner, snap.result, snap.moves.length, engine]);
+
+  const closingLines = snap.conversation.filter((line) => line.phase === 'closing');
+  const closingW = closingLines.filter((line) => line.side === 'w').slice(-1)[0]?.text;
+  const closingB = closingLines.filter((line) => line.side === 'b').slice(-1)[0]?.text;
+  const postGame =
+    closingW || closingB || fallbackPost
+      ? { w: closingW ?? fallbackPost?.w ?? '', b: closingB ?? fallbackPost?.b ?? '' }
+      : null;
+
+  // Keep the last game, so the log screen still has it.
   useEffect(() => {
     setArchive({
       startedAt: startedAtRef.current,
@@ -238,28 +373,45 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
       moves: snap.moves,
       bots: { white: engine.botFor('w'), black: engine.botFor('b') },
       postGame,
+      conversation: snap.conversation,
+      elo: eloInfo
+        ? {
+            whiteBefore: eloInfo.whiteBefore,
+            blackBefore: eloInfo.blackBefore,
+            whiteAfter: eloInfo.whiteAfter,
+            blackAfter: eloInfo.blackAfter,
+          }
+        : null,
+      tournamentName: null,
     });
-  }, [snap, engine, postGame]);
+  }, [snap, engine, postGame, eloInfo]);
 
   const refresh = () => setSnap(engine.snapshot());
 
   const startFresh = () => {
+    deletePausedGame(gameId);
     const nextBots =
       getTableBots() ?? { white: engine.botFor('w'), black: engine.botFor('b') };
+    const settings = getSettings();
     const next = new GameEngine(nextBots, {
-      speedMs: getSettings().speedMs,
+      speedMs: settings.speedMs,
       rng: rngRef.current,
+      fullTalk: settings.talkMode === 'full',
     });
     recordedRef.current = false;
+    profileDoneRef.current = false;
     startedAtRef.current = Date.now();
+    setGameId(`table-${Date.now()}`);
     setProblem(null);
     setSheet(null);
-    setPostGame(null);
+    setFallbackPost(null);
+    setEloInfo(null);
     setCapHit(false);
     setCapBypass(false);
     setCapDismissed(false);
     setLeftResult(false);
-    setCap(getSettings().costCap);
+    setCap(settings.costCap);
+    setShowEval(settings.showEvalBar);
     setMode('auto');
     setEngine(next);
     setSnap(next.snapshot());
@@ -287,7 +439,7 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
     if (snap.status === 'over' || busyRef.current || problem) return;
     engine.resume();
     setMode('step');
-    await playOne();
+    await playOneStep();
     engine.pause();
     refresh();
   };
@@ -310,6 +462,32 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
     refresh();
   };
 
+  const saveForLater = () => {
+    engine.pause();
+    const white = engine.botFor('w');
+    const black = engine.botFor('b');
+    const state: EngineState = { ...engine.exportState(), orientation: flipped ? 'b' : undefined };
+    savePausedGame({
+      id: gameId,
+      kind: 'table',
+      savedAt: Date.now(),
+      startedAt: startedAtRef.current,
+      whiteName: white.persona.name,
+      blackName: black.persona.name,
+      whiteId: white.id,
+      blackId: black.id,
+      moves: snap.moves.length,
+      elapsedMs: Math.max(0, Date.now() - startedAtRef.current),
+      tournamentId: null,
+      tournamentName: null,
+      round: null,
+      auto: false,
+      state,
+    });
+    setSheet(null);
+    router.back();
+  };
+
   const continuePastCap = () => {
     setCapBypass(true);
     setCapHit(false);
@@ -329,12 +507,13 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
 
   const whiteBot = engine.botFor('w');
   const blackBot = engine.botFor('b');
-  const latest = snap.moves[snap.moves.length - 1] ?? null;
-  const capReached = cap > 0 && !capBypass && snap.callCount >= cap;
+  const capReached = cap > 0 && !capBypass && snap.callCount >= cap && snap.status !== 'over';
   const showCapDialog = snap.status !== 'over' && (capHit || (capReached && !capDismissed));
   const interactive = mode === 'step' && snap.status !== 'over' && !problem;
   const playing = snap.status === 'playing' && mode === 'auto';
-  const sheetTitle = sheet === 'menu' ? 'Game menu' : sheet === 'moves' ? 'Moves' : 'Table talk';
+  const orientation = flipped ? 'b' : 'w';
+  const sheetTitle = sheet === 'menu' ? 'Game menu' : sheet === 'moves' ? 'Moves' : 'Conversation';
+  const hasWork = snap.status !== 'over' || !snap.closingDone;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -354,9 +533,11 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
           </Text>
           <Text style={styles.topMeta} numberOfLines={1}>
             {snap.status === 'over'
-              ? 'Game over'
+              ? snap.closingDone
+                ? 'Game over'
+                : 'Game over · last words…'
               : mode === 'step'
-                ? `Step mode · ${sideLabel(snap.turn)} to move`
+                ? `Step mode · ${snap.status === 'paused' ? 'paused' : `${sideLabel(snap.turn)} to move`}`
                 : `${sideLabel(snap.turn)} to move · ${snap.moves.length} ${snap.moves.length === 1 ? 'move' : 'moves'}`}
           </Text>
         </View>
@@ -382,15 +563,19 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
         />
 
         <View style={styles.boardWrap}>
-          <Board
-            fen={snap.fen}
-            size={boardSize}
-            lastMove={snap.lastMove}
-            checkSquare={snap.checkSquare}
-            moves={boardMoves}
-            interactive={interactive}
-            onMove={onBoardMove}
-          />
+          <View style={styles.boardRow}>
+            {showEval ? <EvalBar fen={snap.fen} height={boardSize} orientation={orientation} /> : null}
+            <Board
+              fen={snap.fen}
+              size={boardSize}
+              lastMove={snap.lastMove}
+              checkSquare={snap.checkSquare}
+              moves={boardMoves}
+              interactive={interactive}
+              onMove={onBoardMove}
+              orientation={orientation}
+            />
+          </View>
         </View>
 
         <SidePanel
@@ -403,36 +588,14 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
         />
       </View>
 
-      <Pressable
+      <ChatStrip
+        lines={snap.conversation}
+        bots={{
+          w: { name: whiteBot.persona.name, avatar: whiteBot.avatar },
+          b: { name: blackBot.persona.name, avatar: blackBot.avatar },
+        }}
         onPress={() => setSheet('talk')}
-        accessibilityRole="button"
-        accessibilityLabel="Open table talk"
-        style={({ pressed }) => [styles.talkBar, pressed && { opacity: 0.85 }]}
-      >
-        <View
-          style={[
-            styles.talkRail,
-            { backgroundColor: latest?.side === 'b' ? colors.blackSide : colors.accent },
-          ]}
-        />
-        {latest ? (
-          <View style={styles.talkBody}>
-            <Text style={styles.talkName} numberOfLines={1}>
-              {engine.botFor(latest.side).persona.name} · {latest.san}
-            </Text>
-            <Text style={styles.talkText} numberOfLines={2}>
-              {latest.say
-                ? `“${latest.say}”`
-                : latest.source === 'manual'
-                  ? 'Played by hand.'
-                  : '…'}
-            </Text>
-          </View>
-        ) : (
-          <Text style={styles.talkEmpty}>The minds are watching each other.</Text>
-        )}
-        <Icon name="chevron" size={16} color={colors.textFaint} />
-      </Pressable>
+      />
 
       {problem ? (
         <Card style={[styles.problem, { borderColor: colors.danger }]}>
@@ -450,7 +613,7 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
               size="sm"
               onPress={() => {
                 setProblem(null);
-                engine.resume();
+                if (snap.status !== 'over') engine.resume();
                 setMode('auto');
                 setSnap(engine.snapshot());
               }}
@@ -490,6 +653,16 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
           ))}
           <View style={styles.flex} />
           <Pressable
+            onPress={() => setFlipped((value) => !value)}
+            accessibilityRole="button"
+            accessibilityLabel={flipped ? 'Flip the board to White at the bottom' : 'Flip the board to Black at the bottom'}
+            hitSlop={4}
+            style={[styles.movesButton, flipped && { borderColor: colors.accent }]}
+          >
+            <Icon name="flip" size={16} color={flipped ? colors.accent : colors.textMuted} />
+            <Text style={styles.movesButtonText}>{flipped ? 'Black view' : 'Flip'}</Text>
+          </Pressable>
+          <Pressable
             onPress={() => setSheet('moves')}
             accessibilityRole="button"
             accessibilityLabel="Open moves"
@@ -510,6 +683,9 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
       >
         {postGame ? (
           <View style={styles.postRows}>
+            {(closingW || closingB || snap.closingDone) && (
+              <SectionTitle>{snap.closingDone ? 'Last words' : 'Last words…'}</SectionTitle>
+            )}
             <View style={styles.postRow}>
               <Monogram avatar={whiteBot.avatar} name={whiteBot.persona.name} size={32} />
               <View style={styles.postBody}>
@@ -530,12 +706,22 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
             </View>
           </View>
         ) : null}
+        {eloInfo ? (
+          <View style={styles.eloRows}>
+            <SectionTitle>Elo</SectionTitle>
+            <Text style={styles.eloLine}>
+              {whiteBot.persona.name}: {formatEloChange(eloInfo.whiteBefore, eloInfo.whiteAfter)}
+            </Text>
+            <Text style={styles.eloLine}>
+              {blackBot.persona.name}: {formatEloChange(eloInfo.blackBefore, eloInfo.blackAfter)}
+            </Text>
+          </View>
+        ) : null}
         <View style={styles.dialogButtons}>
           <Button label="Rematch" icon="play" variant="primary" onPress={startFresh} style={styles.flex} />
           <Button
             label="Game log"
             onPress={() => {
-              // Close the dialog before leaving, so it cannot sit over the log screen.
               setLeftResult(true);
               router.replace('/log');
             }}
@@ -580,6 +766,9 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
                 />
               ))}
             </View>
+            {snap.status !== 'over' ? (
+              <Button label="Pause and save for later" icon="pause" onPress={saveForLater} />
+            ) : null}
             <Button label="Rematch" icon="play" variant="primary" onPress={startFresh} />
             <Button label="Swap sides" icon="swap" onPress={onSwapSides} />
             <Button
@@ -608,7 +797,8 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
             <Hint>
               This game made {snap.callCount} model {snap.callCount === 1 ? 'call' : 'calls'}.
               {cap > 0 ? ` Cap: ${cap}.` : ' No cap set.'} {snap.moves.length}{' '}
-              {snap.moves.length === 1 ? 'move' : 'moves'} played.
+              {snap.moves.length === 1 ? 'move' : 'moves'} played. Unfinished games are saved on this
+              phone and listed under Ongoing games on the Table tab.
             </Hint>
           </>
         ) : null}
@@ -640,22 +830,33 @@ function GameTable({ initialBots }: { initialBots: { white: Bot; black: Bot } })
         ) : null}
 
         {sheet === 'talk' ? (
-          snap.moves.length === 0 ? (
-            <Hint>No lines yet. The table talk starts with the first move.</Hint>
+          snap.conversation.length === 0 ? (
+            <Hint>
+              {hasWork ? 'No lines yet. The minds will talk before the first move.' : 'No lines in this game.'}
+            </Hint>
           ) : (
-            snap.moves
-              .filter((record) => record.say.trim().length > 0)
-              .map((record) => (
-                <View key={`talk-${record.ply}`} style={styles.talkRow}>
-                  <SideTag side={record.side} small />
-                  <View style={styles.talkRowBody}>
-                    <Text style={styles.talkRowName} numberOfLines={1}>
-                      {engine.botFor(record.side).persona.name} · {record.san}
-                    </Text>
-                    <Text style={styles.talkRowText}>“{record.say}”</Text>
-                  </View>
+            snap.conversation.map((line) => (
+              <View key={line.id} style={styles.talkRow}>
+                <Monogram
+                  avatar={engine.botFor(line.side).avatar}
+                  name={engine.botFor(line.side).persona.name}
+                  size={28}
+                />
+                <View style={styles.talkRowBody}>
+                  <Text style={styles.talkRowName} numberOfLines={1}>
+                    {engine.botFor(line.side).persona.name}
+                    {line.phase === 'opening'
+                      ? ' · opening'
+                      : line.phase === 'closing'
+                        ? ' · after the game'
+                        : line.san
+                          ? ` · ${line.san}`
+                          : ''}
+                  </Text>
+                  <Text style={styles.talkRowText}>“{line.text}”</Text>
                 </View>
-              ))
+              </View>
+            ))
           )
         ) : null}
       </Sheet>
@@ -687,6 +888,7 @@ const makeStyles = (colors: Palette) =>
     topMeta: { ...TYPE.caption, color: colors.textMuted, fontSize: 11 },
     middle: { flex: 1, justifyContent: 'center', gap: S.sm },
     boardWrap: { alignItems: 'center' },
+    boardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
     panel: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -702,26 +904,9 @@ const makeStyles = (colors: Palette) =>
     panelBody: { flex: 1, gap: 3 },
     panelName: { ...TYPE.bodyStrong, color: colors.text, fontSize: 14 },
     panelMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, flexWrap: 'wrap' },
+    eloText: { ...TYPE.caption, color: colors.textMuted, fontSize: 10, fontWeight: '700' },
     material: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
-    talkBar: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: S.sm,
-      padding: S.sm,
-      paddingLeft: S.xs,
-      borderRadius: R.md,
-      borderWidth: 1,
-      borderColor: colors.line,
-      backgroundColor: colors.surface,
-      marginBottom: S.sm,
-      minHeight: 48,
-    },
-    talkRail: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
-    talkBody: { flex: 1, gap: 1 },
-    talkName: { ...TYPE.caption, color: colors.textMuted, fontSize: 11, fontWeight: '700' },
-    talkText: { ...TYPE.caption, color: colors.text, fontSize: 12, lineHeight: 16 },
-    talkEmpty: { ...TYPE.caption, color: colors.textFaint, flex: 1, fontStyle: 'italic' },
-    problem: { gap: S.sm, marginBottom: S.sm },
+    problem: { gap: S.sm, marginBottom: S.sm, borderColor: colors.danger },
     problemTitle: { ...TYPE.label, color: colors.danger, fontWeight: '700' },
     problemText: { ...TYPE.body, color: colors.text, fontSize: 14 },
     problemButtons: { flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' },
@@ -732,8 +917,8 @@ const makeStyles = (colors: Palette) =>
     movesButton: {
       flexDirection: 'row',
       alignItems: 'center',
-      gap: 6,
-      paddingHorizontal: S.md,
+      gap: 5,
+      paddingHorizontal: S.sm,
       minHeight: 40,
       borderRadius: R.pill,
       borderWidth: 1,
@@ -746,6 +931,8 @@ const makeStyles = (colors: Palette) =>
     postBody: { flex: 1, gap: 2 },
     postName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
     postText: { ...TYPE.body, color: colors.text, fontSize: 14 },
+    eloRows: { gap: 4 },
+    eloLine: { ...TYPE.caption, color: colors.text, fontSize: 12 },
     dialogButtons: { flexDirection: 'row', gap: S.sm, marginTop: S.xs },
     dialogText: { ...TYPE.body, color: colors.textMuted },
     sheetChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -769,5 +956,4 @@ const makeStyles = (colors: Palette) =>
     missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.md, padding: S.xxl },
     missingTitle: { ...TYPE.title, color: colors.text },
     missingText: { ...TYPE.body, color: colors.textMuted, textAlign: 'center' },
-    iconHit: { width: HIT, height: HIT },
   });
