@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import type { ChatMessage, MoveRequest } from '../types/game';
+import type { ChatMessage, MoveRequest, TalkRequest } from '../types/game';
 import type { ProviderId } from '../types/bot';
 import { MockClient } from '../mock/mockClient';
 import { PROVIDERS } from './catalog';
@@ -35,6 +35,9 @@ export function buildClient(input: BuildClientInput): ProviderClient {
       label: info.label,
       complete(messages: ChatMessage[], request: MoveRequest): Promise<string> {
         return mock.complete(messages, request);
+      },
+      talk(messages: ChatMessage[], request: TalkRequest): Promise<string> {
+        return mock.talk(messages, request);
       },
       async testConnection(): Promise<TestResult> {
         return { ok: true, message: 'The offline provider is ready. No key needed.' };

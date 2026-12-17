@@ -89,7 +89,8 @@ describe('OpenAI-shaped adapters', () => {
     expect(calls[0].init.headers.Authorization).toBe('Bearer sk-test');
     const body = JSON.parse(calls[0].init.body) as { model: string; temperature: number };
     expect(body.model).toBe('gpt-4o-mini');
-    expect(body.temperature).toBe(0.6);
+    // The per-move temperature from the request is sent (it carries the mood change).
+    expect(body.temperature).toBe(request.temperature);
   });
 
   it('adds the OpenRouter headers', async () => {

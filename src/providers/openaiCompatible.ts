@@ -1,4 +1,4 @@
-import type { ChatMessage, MoveRequest } from '../types/game';
+import type { ChatMessage, MoveRequest, TalkRequest } from '../types/game';
 import { ProviderError } from './errors';
 import { postJson, readPath } from './http';
 import type { BaseClientConfig, ProviderClient, TestResult } from './types';
@@ -13,6 +13,8 @@ const TINY_PROMPT: ChatMessage[] = [
   { role: 'user', content: 'Reply with the single word: ok' },
 ];
 
+const clampTemp = (value: number): number => Math.min(1.2, Math.max(0, value));
+
 /**
  * The OpenAI chat shape, used by OpenRouter, CrowLLM, OpenAI and custom gateways.
  * They all take the same body and answer with choices[0].message.content.
@@ -21,11 +23,11 @@ export function createOpenAiCompatibleClient(config: OpenAiCompatibleConfig): Pr
   const base = config.baseUrl.replace(/\/+$/, '');
   const url = `${base}/chat/completions`;
 
-  async function call(messages: ChatMessage[], maxTokens: number): Promise<string> {
+  async function call(messages: ChatMessage[], maxTokens: number, temperature: number): Promise<string> {
     const body = {
       model: config.model,
       messages,
-      temperature: config.temperature,
+      temperature: clampTemp(temperature),
       max_tokens: maxTokens,
     };
 
@@ -54,12 +56,18 @@ export function createOpenAiCompatibleClient(config: OpenAiCompatibleConfig): Pr
   return {
     id: `provider:${config.label.toLowerCase()}`,
     label: config.label,
-    complete(messages: ChatMessage[], _request: MoveRequest): Promise<string> {
-      return call(messages, 500);
+    complete(messages: ChatMessage[], request: MoveRequest): Promise<string> {
+      return call(messages, 600, request.temperature ?? config.temperature);
+    },
+    talk(messages: ChatMessage[], request: TalkRequest): Promise<string> {
+      return call(messages, 160, request.temperature ?? config.temperature);
+    },
+    completeText(messages: ChatMessage[], temperature: number): Promise<string> {
+      return call(messages, 700, temperature);
     },
     async testConnection(): Promise<TestResult> {
       try {
-        await call(TINY_PROMPT, 8);
+        await call(TINY_PROMPT, 8, config.temperature);
         return { ok: true, message: 'Connected. The model answered.' };
       } catch (error) {
         const message = error instanceof ProviderError ? error.message : 'The test failed.';
