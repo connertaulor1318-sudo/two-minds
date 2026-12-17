@@ -22,9 +22,10 @@ interface BurnableCardProps {
 }
 
 /**
- * A card that burns in place. The burn is one Skia canvas drawn over the card:
- * a ragged ember front chars the card, the char breaks into ash, then a gust
- * blows it all off screen. The card itself does not move or slide.
+ * A card that burns in place. The burn is drawn over the card with views
+ * moved by Reanimated on the UI thread: a ragged ember front chars the card,
+ * the char breaks into ash, then a gust blows it all off screen. The card
+ * itself does not move or slide.
  * The caller skips the animation when reduce motion is on.
  */
 export function BurnableCard({ children, burning, onFinished, style }: BurnableCardProps) {

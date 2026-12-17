@@ -26,7 +26,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # The runner disk is 72G and the image fills most of it. The Skia native
+      # The runner disk is 72G and the image fills most of it. The native
       # build and the NDK it installs need about 10G more, so remove big tools
       # this workflow never uses.
       - name: Free disk space
@@ -60,14 +60,14 @@ jobs:
       - name: Generate the Android project
         run: npx expo prebuild --platform android --clean --no-install
 
-      # The runner has 8 GB RAM. Skia compiles big C++ files with the NDK for
-      # each ABI, so build one phone ABI (arm64-v8a) with a small Gradle heap,
-      # a small Kotlin daemon and one worker. Only edit existing lines: the
+      # The runner has 8 GB RAM. Build one phone ABI (arm64-v8a) with a small
+      # Gradle heap, a small Kotlin daemon and one worker, so the native build
+      # stays well inside the runner memory. Only edit existing lines: the
       # Expo gradle.properties has no final newline.
       - name: Tune Gradle for the build
         working-directory: android
         run: |
-          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m/' gradle.properties
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m/' gradle.properties
           sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' gradle.properties
           sed -i 's/^org.gradle.parallel=.*/org.gradle.parallel=false/' gradle.properties
           printf '\nkotlin.daemon.jvmargs=-Xmx512m\norg.gradle.workers.max=1\n' >> gradle.properties
@@ -79,27 +79,15 @@ jobs:
           CMAKE_BUILD_PARALLEL_LEVEL: '1'
         run: |
           set -o pipefail
-          # The build installs CMake while it runs. Wrap ninja so C++ files build
-          # one at a time and never exceed the runner memory.
-          (
-            for i in $(seq 1 600); do
-              N=$(sudo find /usr/local/lib/android/sdk/cmake -name ninja -type f 2>/dev/null | head -n 1)
-              if [ -n "$N" ]; then
-                sudo mv "$N" "$N.real"
-                printf '#!/bin/bash\nexec "%s.real" "$@" -j 1\n' "$N" | sudo tee "$N" > /dev/null
-                sudo chmod +x "$N"
-                echo "ninja wrapper ready: $N"
-                break
-              fi
-              sleep 1
-            done
-          ) &
           # If the runner is stopped mid-build, print the end of the log first.
           trap 'code=$?; echo "BUILD_STOPPED code=$code"; tail -n 80 /tmp/gradle.log || true' TERM INT
           ./gradlew assembleRelease --no-daemon --max-workers=1 2>&1 | tee /tmp/gradle.log
 
+      # always() runs these steps on failure, on cancel and on success. Steps
+      # with failure() || cancelled() were skipped when the runner cancelled
+      # the build step, so the log was lost.
       - name: Collect the build log on failure
-        if: failure() || cancelled()
+        if: ${{ always() }}
         run: |
           mkdir -p diag
           tail -n 400 /tmp/gradle.log > diag/gradle-tail.txt || true
@@ -108,7 +96,7 @@ jobs:
           df -h > diag/disk.txt || true
 
       - name: Keep the build log on failure
-        if: failure() || cancelled()
+        if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: build-diagnostic
