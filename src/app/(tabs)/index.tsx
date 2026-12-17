@@ -130,6 +130,8 @@ export default function TableScreen() {
   const resume = (game: PausedGame) => {
     if (game.kind === 'tournament' && game.tournamentId) {
       router.push(`/tournament?id=${game.tournamentId}`);
+    } else if (game.kind === 'persona') {
+      router.push(`/persona-game?id=${game.id}`);
     } else {
       router.push(`/game?id=${game.id}`);
     }
@@ -214,12 +216,21 @@ export default function TableScreen() {
           </View>
         </Card>
 
-        <Button
-          label="Start game"
-          icon="play"
-          variant="primary"
-          onPress={() => router.push('/game')}
-        />
+        <View style={styles.startRow}>
+          <Button
+            label="Two minds"
+            icon="play"
+            variant="primary"
+            onPress={() => router.push('/game')}
+            style={styles.flex}
+          />
+          <Button
+            label="Play a persona"
+            icon="chat"
+            onPress={() => router.push('/versus')}
+            style={styles.flex}
+          />
+        </View>
 
         <Card>
           <View style={styles.tourCardHead}>
@@ -410,5 +421,6 @@ const makeStyles = (colors: Palette) =>
     pickMeta: { ...TYPE.caption, color: colors.textMuted },
     dialogText: { ...TYPE.body, color: colors.textMuted },
     dialogButtons: { flexDirection: 'row', gap: S.sm, marginTop: S.xs },
+    startRow: { flexDirection: 'row', gap: S.sm },
     flex: { flex: 1 },
   });
