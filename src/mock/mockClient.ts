@@ -1,7 +1,8 @@
 import { Chess } from 'chess.js';
 import { PIECE_VALUES } from '../logic/chessView';
-import type { ChatMessage, LegalMove, MoveClient, MoveRequest } from '../types/game';
-import { NEUTRAL_VOICE, type MockVoice } from './voices';
+import type { ChatMessage, LegalMove, MoveClient, MoveRequest, TalkRequest } from '../types/game';
+import { NEUTRAL_VOICE } from './voices';
+import { mockMoveSay, mockTalkLine } from './voice';
 
 const MATE = 1000;
 const DEPTH_AFTER_ROOT = 1;
@@ -81,30 +82,8 @@ export function chooseMockMove(
   return scored[index]?.move ?? legal[0];
 }
 
-function lineFor(
-  voice: MockVoice,
-  request: MoveRequest,
-  move: LegalMove,
-  materialDiff: number,
-  rng: () => number,
-): string {
-  const pick = (lines: string[]): string =>
-    lines.length === 0
-      ? 'Next.'
-      : lines[Math.min(lines.length - 1, Math.floor(rng() * lines.length))];
-
-  if (request.tableTalk.length === 0 && !move.capture) return pick(voice.opening);
-  if (move.san.includes('#')) return pick(voice.mate);
-  if (move.capture) return pick(voice.capture);
-  if (move.check) return pick(voice.check);
-  if (materialDiff >= 3) return pick(voice.good);
-  if (materialDiff <= -3) return pick(voice.bad);
-  if (request.persona.risk >= 4 && rng() < 0.2) return pick(voice.taunt);
-  return pick(voice.plain);
-}
-
 /**
- * Offline provider: no key, no network, real legal moves.
+ * Offline provider: no key, no network, real legal moves and real back-and-forth talk.
  * It reads the same request the prompt was built from, and answers with the
  * same JSON shape a real model must answer with.
  */
@@ -119,17 +98,30 @@ export class MockClient implements MoveClient {
     // The mock is offline, but the prompt was still built: keep the contract honest.
     if (messages.length < 2) throw new Error('The prompt was not built for this move.');
     const move = chooseMockMove(request.fen, request.legal, request.persona.risk, this.rng);
-    const materialDiff = request.material.own - request.material.theirs;
-    let say = lineFor(NEUTRAL_VOICE, request, move, materialDiff, this.rng);
-    if (request.persona.catchphrases.length > 0 && this.rng() < 0.3) {
+    let say = mockMoveSay(request, move, this.rng);
+    if (request.persona.catchphrases.length > 0 && this.rng() < 0.22) {
       const phrase =
         request.persona.catchphrases[
           Math.min(request.persona.catchphrases.length - 1, Math.floor(this.rng() * request.persona.catchphrases.length))
         ];
-      if (phrase) say = phrase;
+      if (phrase) say = `${phrase} ${say}`.slice(0, 220);
     }
+    if (say.trim().length === 0) say = NEUTRAL_VOICE.plain[0];
     const reason =
       NEUTRAL_VOICE.reasons[Math.floor(this.rng() * NEUTRAL_VOICE.reasons.length)] ?? 'it seemed right';
     return JSON.stringify({ move: move.uci, say, mood: request.mood, reason });
+  }
+
+  async talk(messages: ChatMessage[], request: TalkRequest): Promise<string> {
+    if (messages.length < 2) throw new Error('The prompt was not built for this talk turn.');
+    let line = mockTalkLine(request, this.rng);
+    if (request.persona.catchphrases.length > 0 && this.rng() < 0.18) {
+      const phrase =
+        request.persona.catchphrases[
+          Math.min(request.persona.catchphrases.length - 1, Math.floor(this.rng() * request.persona.catchphrases.length))
+        ];
+      if (phrase) line = `${line} ${phrase}`.slice(0, 240);
+    }
+    return line;
   }
 }

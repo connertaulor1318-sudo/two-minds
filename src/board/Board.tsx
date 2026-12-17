@@ -11,11 +11,19 @@ import Animated, {
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { boardFromFen, type BoardPiece, type PieceColor, type PieceType } from '../logic/chessView';
 import type { BoardMove } from '../logic/boardMoves';
+import {
+  displayIndex,
+  isDisplayCellDark,
+  squareAtDisplay,
+  squareToXY,
+  xyToSquare,
+  type Orientation,
+} from '../logic/boardCoords';
 import { useColors } from '../state/theme';
 import { Piece } from './Piece';
 import { EMPTY_TRACK, trackPosition, type TrackedPiece, type TrackState } from './tracker';
 
-export type Orientation = 'w' | 'b';
+export type { Orientation };
 export type PromotionPiece = 'q' | 'r' | 'b' | 'n';
 
 export interface BoardProps {
@@ -31,34 +39,11 @@ export interface BoardProps {
   orientation?: Orientation;
 }
 
-interface Point {
-  x: number;
-  y: number;
-}
-
-function squareToXY(square: string, orientation: Orientation, sq: number): Point {
-  const file = square.charCodeAt(0) - 97;
-  const rank = Number(square[1]);
-  const col = orientation === 'b' ? 7 - file : file;
-  const row = orientation === 'b' ? 7 - (8 - rank) : 8 - rank;
-  return { x: col * sq, y: row * sq };
-}
-
-function xyToSquare(x: number, y: number, orientation: Orientation, sq: number): string | null {
-  const col = Math.floor(x / sq);
-  const row = Math.floor(y / sq);
-  if (col < 0 || col > 7 || row < 0 || row > 7) return null;
-  const file = orientation === 'b' ? 7 - col : col;
-  const rank = orientation === 'b' ? 8 - (7 - row) : 8 - row;
-  return `${String.fromCharCode(97 + file)}${rank}`;
-}
-
 function pieceOnSquare(fen: string, square: string): BoardPiece | null {
-  const file = square.charCodeAt(0) - 97;
-  const rank = Number(square[1]);
-  if (file < 0 || file > 7 || rank < 1 || rank > 8) return null;
+  const index = displayIndex(square, 'w');
+  if (!index) return null;
   const board = boardFromFen(fen);
-  return board[8 - rank]?.[file] ?? null;
+  return board[index.row]?.[index.col] ?? null;
 }
 
 /** One piece that glides when its square changes. */
@@ -325,17 +310,15 @@ export function Board({
         {...pan.panHandlers}
         style={[styles.surface, { width: size, height: size, backgroundColor: colors.boardLight }]}
       >
-        {/* Squares and the check glow */}
+        {/* Squares and the check glow. a1 is dark and h1 is light; the board flips as a whole. */}
         <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-          {boardFromFen(fen).map((row, rowIndex) =>
-            row.map((_, fileIndex) => {
-              const dark = (rowIndex + fileIndex) % 2 === 1;
-              const displayFile = orientation === 'b' ? 7 - fileIndex : fileIndex;
-              const displayRow = orientation === 'b' ? 7 - rowIndex : rowIndex;
+          {Array.from({ length: 8 }).map((_, displayCol) =>
+            Array.from({ length: 8 }).map((__, displayRow) => {
+              const dark = isDisplayCellDark(displayCol, displayRow, orientation);
               return (
                 <Rect
-                  key={`sq-${fileIndex}-${rowIndex}`}
-                  x={displayFile * sq}
+                  key={`sq-${displayCol}-${displayRow}`}
+                  x={displayCol * sq}
                   y={displayRow * sq}
                   width={sq}
                   height={sq}
@@ -460,18 +443,15 @@ export function Board({
           );
         })}
 
-        {/* Coordinates, chess.com style: inside the edge squares */}
+        {/* Coordinates, chess.com style: inside the edge squares, lined up with the squares */}
         {Array.from({ length: 8 }).map((_, displayRow) =>
           Array.from({ length: 8 }).map((__, displayCol) => {
             const isBottom = displayRow === 7;
             const isLeft = displayCol === 0;
             if (!isBottom && !isLeft) return null;
-            const baseRow = orientation === 'b' ? 7 - displayRow : displayRow;
-            const baseCol = orientation === 'b' ? 7 - displayCol : displayCol;
-            const dark = (baseRow + baseCol) % 2 === 1;
+            const square = squareAtDisplay(displayCol, displayRow, orientation);
+            const dark = isDisplayCellDark(displayCol, displayRow, orientation);
             const tint = dark ? colors.boardLight : colors.boardDark;
-            const file = orientation === 'b' ? 7 - displayCol : displayCol;
-            const rank = orientation === 'b' ? 8 - (7 - displayRow) : 8 - displayRow;
             return (
               <View
                 key={`coord-${displayRow}-${displayCol}`}
@@ -488,12 +468,12 @@ export function Board({
               >
                 {isBottom ? (
                   <Text style={[styles.coordFile, { fontSize: coordSize, color: tint }]}>
-                    {String.fromCharCode(97 + file)}
+                    {square[0]}
                   </Text>
                 ) : null}
                 {isLeft ? (
                   <Text style={[styles.coordRank, { fontSize: coordSize, color: tint }]}>
-                    {String(rank)}
+                    {square[1]}
                   </Text>
                 ) : null}
               </View>
