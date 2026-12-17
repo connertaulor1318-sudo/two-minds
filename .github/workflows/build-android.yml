@@ -45,28 +45,20 @@ jobs:
 
       # Skia compiles C++ for each ABI. Keep the build small and steady so it
       # fits in the runner memory: two phone ABIs, two workers, capped heap.
+      # Only edit existing lines: the Expo gradle.properties has no final newline.
       - name: Tune Gradle for the build
         working-directory: android
         run: |
-          if grep -q '^org.gradle.jvmargs=' gradle.properties; then
-            sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m/' gradle.properties
-          else
-            echo 'org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m' >> gradle.properties
-          fi
-          if grep -q '^reactNativeArchitectures=' gradle.properties; then
-            sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/' gradle.properties
-          else
-            echo 'reactNativeArchitectures=armeabi-v7a,arm64-v8a' >> gradle.properties
-          fi
-          echo 'org.gradle.workers.max=2' >> gradle.properties
-          echo 'org.gradle.parallel=false' >> gradle.properties
-          cat gradle.properties
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m/' gradle.properties
+          sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/' gradle.properties
+          sed -i 's/^org.gradle.parallel=.*/org.gradle.parallel=false/' gradle.properties
+          grep -E '^(org.gradle.jvmargs|reactNativeArchitectures|org.gradle.parallel)=' gradle.properties
 
       - name: Build the release APK
         working-directory: android
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: '2'
-        run: ./gradlew assembleRelease --no-daemon
+        run: ./gradlew assembleRelease --no-daemon --max-workers=2
 
       - name: Name the APK
         run: cp android/app/build/outputs/apk/release/app-release.apk Two.Minds.3.0.2.apk
