@@ -30,6 +30,9 @@ function RootNavigator() {
         <Stack.Screen name="game" />
         <Stack.Screen name="editor" />
         <Stack.Screen name="chest" />
+        <Stack.Screen name="mind" />
+        <Stack.Screen name="profile-edit" />
+        <Stack.Screen name="tournament" />
       </Stack>
     </>
   );

@@ -1,11 +1,23 @@
+import { useEffect, useState } from 'react';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getPausedGames, subscribePaused } from '../../state/paused';
 import { useColors } from '../../state/theme';
 import { Icon } from '../../ui/Icons';
 
 export default function TabsLayout() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const [ongoing, setOngoing] = useState(() => getPausedGames().length);
+
+  useEffect(
+    () =>
+      subscribePaused(() => {
+        setOngoing(getPausedGames().length);
+      }),
+    [],
+  );
+
   return (
     <Tabs
       screenOptions={{
@@ -21,13 +33,15 @@ export default function TabsLayout() {
           paddingBottom: 6 + insets.bottom,
         },
         tabBarIconStyle: { height: 24 },
-        tabBarLabelStyle: { fontSize: 11, lineHeight: 14, fontWeight: '600', marginTop: 2 },
+        tabBarLabelStyle: { fontSize: 10, lineHeight: 13, fontWeight: '600', marginTop: 2 },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: 'Table',
+          tabBarBadge: ongoing > 0 ? ongoing : undefined,
+          tabBarBadgeStyle: { backgroundColor: colors.accent, color: colors.onAccent, fontSize: 10 },
           tabBarIcon: ({ color, size }) => <Icon name="table" color={String(color)} size={size} />,
         }}
       />
@@ -36,6 +50,13 @@ export default function TabsLayout() {
         options={{
           title: 'Minds',
           tabBarIcon: ({ color, size }) => <Icon name="minds" color={String(color)} size={size} />,
+        }}
+      />
+      <Tabs.Screen
+        name="tournaments"
+        options={{
+          title: 'Tourneys',
+          tabBarIcon: ({ color, size }) => <Icon name="trophy" color={String(color)} size={size} />,
         }}
       />
       <Tabs.Screen

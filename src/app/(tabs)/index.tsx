@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { Bot, Side } from '../../types/bot';
 import { sideLabel } from '../../types/bot';
 import { DIFFICULTY_LABELS } from '../../logic/difficulty';
+import { formatDuration } from '../../logic/format';
 import {
   getMinds,
   getTableBots,
@@ -12,6 +13,8 @@ import {
   setSlot,
   swapSlots,
 } from '../../state/minds';
+import { deletePausedGame, getPausedGames, subscribePaused, type PausedGame } from '../../state/paused';
+import { deleteTournament } from '../../state/tournaments';
 import { getArchive } from '../../state/lastGame';
 import { getSettings, updateSettings } from '../../state/settings';
 import { useColors, useStyles } from '../../state/theme';
@@ -19,8 +22,8 @@ import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
-import { Segmented, SideTag } from '../../ui/Controls';
-import { Sheet } from '../../ui/Overlay';
+import { Chip, Segmented, SideTag } from '../../ui/Controls';
+import { Dialog, Sheet } from '../../ui/Overlay';
 import { Icon } from '../../ui/Icons';
 import { logTitle } from '../../logic/gameLog';
 
@@ -56,7 +59,10 @@ function MindSlot({
             {mind.persona.name}
           </Text>
           <Text style={styles.slotMeta} numberOfLines={1}>
-            {DIFFICULTY_LABELS[mind.difficulty.preset]} · risk {mind.persona.risk}
+            Elo {mind.elo ?? 1200} · {DIFFICULTY_LABELS[mind.difficulty.preset]}
+          </Text>
+          <Text style={styles.slotMeta} numberOfLines={1}>
+            risk {mind.persona.risk}
           </Text>
         </>
       ) : (
@@ -79,14 +85,17 @@ export default function TableScreen() {
   const [minds, setMinds] = useState<Bot[]>(() => getMinds());
   const [slots, setSlots] = useState(() => getTableSlots());
   const [archive, setArchive] = useState(() => getArchive());
+  const [ongoing, setOngoing] = useState<PausedGame[]>(() => getPausedGames());
   const [speed, setSpeed] = useState(() => String(getSettings().speedMs));
   const [picker, setPicker] = useState<Side | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<PausedGame | null>(null);
   const [navigated, setNavigated] = useState(false);
 
   const refresh = useCallback(() => {
     setMinds(getMinds());
     setSlots(getTableSlots());
     setArchive(getArchive());
+    setOngoing(getPausedGames());
     setSpeed(String(getSettings().speedMs));
   }, []);
 
@@ -99,8 +108,10 @@ export default function TableScreen() {
     }, [refresh]),
   );
 
+  useEffect(() => subscribePaused(refresh), [refresh]);
+
   // A fresh install, or a cleared library: ask for the two minds first.
-  if (!ready && !navigated) {
+  if (!ready && !navigated && ongoing.length === 0) {
     setNavigated(true);
     router.replace('/onboarding');
     return <View style={styles.safe} />;
@@ -116,6 +127,34 @@ export default function TableScreen() {
     refresh();
   };
 
+  const resume = (game: PausedGame) => {
+    if (game.kind === 'tournament' && game.tournamentId) {
+      router.push(`/tournament?id=${game.tournamentId}`);
+    } else {
+      router.push(`/game?id=${game.id}`);
+    }
+  };
+
+  const confirmDelete = () => {
+    if (!pendingDelete) return;
+    if (pendingDelete.kind === 'tournament' && pendingDelete.tournamentId) {
+      deleteTournament(pendingDelete.tournamentId);
+    } else {
+      deletePausedGame(pendingDelete.id);
+    }
+    setPendingDelete(null);
+    refresh();
+  };
+
+  const subtitle = (game: PausedGame): string => {
+    const parts = [
+      `${game.moves} ${game.moves === 1 ? 'move' : 'moves'}`,
+      formatDuration(game.elapsedMs),
+    ];
+    if (game.tournamentName) parts.push(`Tournament: ${game.tournamentName}${game.round ? ` · Round ${game.round}` : ''}`);
+    return parts.join(' · ');
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -123,6 +162,29 @@ export default function TableScreen() {
           <Text style={styles.wordmark}>Two Minds</Text>
           <Text style={styles.subtitle}>Two minds. One board.</Text>
         </View>
+
+        {ongoing.length > 0 ? (
+          <Card>
+            <SectionTitle style={styles.ongoingHeading}>Ongoing games</SectionTitle>
+            {ongoing.map((game) => (
+              <View key={game.id} style={styles.ongoingRow}>
+                <View style={styles.ongoingBody}>
+                  <Text style={styles.ongoingTitle} numberOfLines={1}>
+                    {game.whiteName} vs {game.blackName}
+                  </Text>
+                  <Text style={styles.ongoingMeta} numberOfLines={2}>
+                    {subtitle(game)}
+                  </Text>
+                </View>
+                <View style={styles.ongoingButtons}>
+                  <Chip label="Resume" active small onPress={() => resume(game)} />
+                  <Chip label="Delete" small onPress={() => setPendingDelete(game)} />
+                </View>
+              </View>
+            ))}
+            <Hint>Tap Resume to continue exactly where the game stopped. Saved on this phone.</Hint>
+          </Card>
+        ) : null}
 
         <Card>
           <SectionTitle>On the table</SectionTitle>
@@ -158,6 +220,26 @@ export default function TableScreen() {
           variant="primary"
           onPress={() => router.push('/game')}
         />
+
+        <Card>
+          <View style={styles.tourCardHead}>
+            <View style={styles.chestIcon}>
+              <Icon name="trophy" size={22} color={colors.accent} />
+            </View>
+            <View style={styles.tourBody}>
+              <Text style={styles.chestTitle}>Host a tournament</Text>
+              <Text style={styles.chestText}>
+                Round robin or knockout with 3 to 8 minds. Every game changes Elo.
+              </Text>
+            </View>
+          </View>
+          <Button
+            label="Open Tournaments"
+            icon="trophy"
+            size="sm"
+            onPress={() => router.push('/tournaments')}
+          />
+        </Card>
 
         <Card>
           <SectionTitle>Speed between moves</SectionTitle>
@@ -221,7 +303,7 @@ export default function TableScreen() {
                     {mind.persona.name}
                   </Text>
                   <Text style={styles.pickMeta} numberOfLines={1}>
-                    {DIFFICULTY_LABELS[mind.difficulty.preset]} · risk {mind.persona.risk}
+                    Elo {mind.elo ?? 1200} · {DIFFICULTY_LABELS[mind.difficulty.preset]} · risk {mind.persona.risk}
                   </Text>
                 </View>
                 {active ? <Icon name="check" size={20} color={colors.accent} /> : null}
@@ -230,6 +312,22 @@ export default function TableScreen() {
           })
         )}
       </Sheet>
+
+      <Dialog
+        visible={pendingDelete !== null}
+        title={pendingDelete?.kind === 'tournament' ? 'Delete this tournament?' : 'Delete this saved game?'}
+        onClose={() => setPendingDelete(null)}
+      >
+        <Text style={styles.dialogText}>
+          {pendingDelete?.kind === 'tournament'
+            ? `This deletes ${pendingDelete.tournamentName ?? 'the tournament'} and its unfinished game. Finished games keep their Elo and record.`
+            : `This deletes the saved game ${pendingDelete ? `${pendingDelete.whiteName} vs ${pendingDelete.blackName}` : ''}. It cannot be resumed after that.`}
+        </Text>
+        <View style={styles.dialogButtons}>
+          <Button label="Delete" variant="danger" onPress={confirmDelete} style={styles.flex} />
+          <Button label="Keep it" onPress={() => setPendingDelete(null)} style={styles.flex} />
+        </View>
+      </Dialog>
     </SafeAreaView>
   );
 }
@@ -241,6 +339,19 @@ const makeStyles = (colors: Palette) =>
     header: { gap: 4, marginTop: S.sm },
     wordmark: { ...TYPE.display, color: colors.text },
     subtitle: { ...TYPE.body, color: colors.textMuted },
+    ongoingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: S.sm,
+      paddingVertical: S.sm,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.line,
+    },
+    ongoingHeading: { textTransform: 'none', letterSpacing: 0.4, fontSize: 12 },
+    ongoingBody: { flex: 1, gap: 2 },
+    ongoingTitle: { ...TYPE.bodyStrong, color: colors.text, fontSize: 14 },
+    ongoingMeta: { ...TYPE.caption, color: colors.textMuted },
+    ongoingButtons: { flexDirection: 'row', gap: 6 },
     slotRow: { flexDirection: 'row', alignItems: 'stretch', gap: S.sm },
     slot: {
       flex: 1,
@@ -267,6 +378,18 @@ const makeStyles = (colors: Palette) =>
     slotMeta: { ...TYPE.caption, color: colors.textMuted, fontSize: 11 },
     vs: { ...TYPE.caption, color: colors.textFaint, alignSelf: 'center', fontWeight: '800', letterSpacing: 1 },
     heroActions: { flexDirection: 'row', justifyContent: 'space-between', gap: S.sm },
+    tourCardHead: { flexDirection: 'row', alignItems: 'center', gap: S.md },
+    chestIcon: {
+      width: 42,
+      height: 42,
+      borderRadius: R.md,
+      backgroundColor: colors.accentSoft,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    tourBody: { flex: 1, gap: 2 },
+    chestTitle: { ...TYPE.bodyStrong, color: colors.text },
+    chestText: { ...TYPE.caption, color: colors.textMuted, lineHeight: 16 },
     lastTitle: { ...TYPE.headline, color: colors.text },
     lastResult: { ...TYPE.body, color: colors.accent },
     lastFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -285,4 +408,7 @@ const makeStyles = (colors: Palette) =>
     pickBody: { flex: 1, gap: 2 },
     pickName: { ...TYPE.bodyStrong, color: colors.text },
     pickMeta: { ...TYPE.caption, color: colors.textMuted },
+    dialogText: { ...TYPE.body, color: colors.textMuted },
+    dialogButtons: { flexDirection: 'row', gap: S.sm, marginTop: S.xs },
+    flex: { flex: 1 },
   });
