@@ -1,5 +1,5 @@
 import type { Difficulty } from '../types/bot';
-import type { ChatMessage, LegalMove, MoveRequest } from '../types/game';
+import type { ChatMessage, LegalMove, MoveRequest, OpponentSummary, TalkLine } from '../types/game';
 import { moodModifiers } from '../logic/mood';
 import { REPLY_SHAPE } from '../logic/reply';
 import { buildSystemPrompt } from './persona';
@@ -56,6 +56,37 @@ function memoryBlock(memory: readonly string[]): string {
   return pairs.join(' ');
 }
 
+/** The conversation so far, oldest first. Empty string when nobody has spoken. */
+export function conversationBlock(
+  conversation: readonly TalkLine[],
+  ownName: string,
+  opponentName: string,
+  ownSide: 'w' | 'b',
+): string {
+  if (conversation.length === 0) return 'Nobody has spoken yet.';
+  return conversation
+    .slice(-8)
+    .map((line) => {
+      const name = line.side === ownSide ? ownName : opponentName;
+      return `${name}: "${line.text}"`;
+    })
+    .join('\n');
+}
+
+/** A short block about the opponent, so the minds can talk to a person, not a side. */
+export function opponentBlock(opponent: OpponentSummary | undefined): string {
+  if (!opponent) return '';
+  const lines = [
+    `Name: ${opponent.name}`,
+    `Elo: ${opponent.elo}. Record: ${opponent.record.wins} wins, ${opponent.record.losses} losses, ${opponent.record.draws} draws.`,
+  ];
+  if (opponent.title) lines.push(`Title: ${opponent.title}`);
+  if (opponent.chessStyle) lines.push(`Chess style: ${opponent.chessStyle}`);
+  if (opponent.temperament) lines.push(`Temperament: ${opponent.temperament}`);
+  if (opponent.bio) lines.push(`Bio: ${opponent.bio}`);
+  return ['YOUR OPPONENT', ...lines].join('\n');
+}
+
 /** The user message for one move. Everything the model needs, and nothing else. */
 export function buildMovePrompt(
   request: MoveRequest,
@@ -71,6 +102,7 @@ export function buildMovePrompt(
         : `you are ${-balance} points down`;
   const mood = moodModifiers(request.mood);
   const moveNumber = Math.floor((request.ply + 1) / 2);
+  const opponentName = request.opponent?.name ?? request.opponentName ?? '';
 
   const parts: string[] = [
     'THE GAME',
@@ -83,8 +115,31 @@ export function buildMovePrompt(
     parts.push(`Material: you ${own} points, opponent ${theirs} points, so ${balanceText}.`);
   }
 
+  parts.push(`Your mood now: ${request.mood}. ${mood.promptLine}`);
+
+  const opp = opponentBlock(request.opponent);
+  if (opp) {
+    parts.push('', opp);
+  }
+
+  const conversation = request.conversation ?? [];
+  const lastLine = conversation.length > 0 ? conversation[conversation.length - 1] : null;
+  const talkLines = [conversationBlock(conversation, request.persona.name, opponentName, request.side)];
+  if (lastLine) {
+    const who = lastLine.side === request.side ? 'You' : opponentName || 'The opponent';
+    talkLines.push(
+      lastLine.side === request.side
+        ? 'You spoke last. The opponent just moved. React to that move in your own voice.'
+        : `${who} spoke last. Your "say" must answer that line, then react to the board. Use their name if it fits.`,
+    );
+  } else {
+    talkLines.push('Say one short line in your own voice. Do not sound like a chess engine.');
+  }
+
   parts.push(
-    `Your mood now: ${request.mood}. ${mood.promptLine}`,
+    '',
+    'THE CONVERSATION SO FAR',
+    ...talkLines,
     '',
     'MOVES SO FAR',
     memoryBlock(request.memory),
@@ -95,8 +150,10 @@ export function buildMovePrompt(
     'WHAT TO DO',
     hintInstruction(difficulty.hintLevel),
     'Choose with your head and your character. Do not choose a move outside this list.',
+    'The move list is a menu, not a script. Talk like the person on your character sheet.',
     '',
     'YOUR REPLY',
+    'Answer the opponent\'s last line in "say" when there is one.',
     `Return one JSON object, and nothing else: ${REPLY_SHAPE}`,
   );
 
@@ -115,7 +172,12 @@ export function buildMovePrompt(
 /** System and user messages for one move. One call per turn uses both. */
 export function buildMessages(request: MoveRequest, difficulty: Difficulty): ChatMessage[] {
   return [
-    { role: 'system', content: buildSystemPrompt(request.persona) },
+    {
+      role: 'system',
+      content: buildSystemPrompt(request.persona, undefined, request.opponent
+        ? `${request.opponent.name} is across the board. Rating ${request.opponent.elo}.`
+        : undefined),
+    },
     { role: 'user', content: buildMovePrompt(request, difficulty) },
   ];
 }

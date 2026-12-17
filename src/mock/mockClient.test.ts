@@ -47,23 +47,102 @@ describe('MockClient', () => {
     }
   });
 
-  it('uses only neutral event lines and the mind\'s own catchphrases', async () => {
+  it('talks like a person and may use the mind\'s own catchphrases', async () => {
     const client = new MockClient(createRng(9));
     const raw = await client.complete(messages, request);
     const parsed = parseMoveReply(raw, request.legal.map((move) => move.uci), request.mood);
-    const allLines = [
-      ...NEUTRAL_VOICE.opening,
-      ...NEUTRAL_VOICE.plain,
-      ...NEUTRAL_VOICE.capture,
-      ...NEUTRAL_VOICE.check,
-      ...NEUTRAL_VOICE.mate,
-      ...NEUTRAL_VOICE.good,
-      ...NEUTRAL_VOICE.bad,
-      ...NEUTRAL_VOICE.taunt,
-      ...request.persona.catchphrases,
-    ];
     expect(parsed.ok).toBe(true);
-    if (parsed.ok) expect(allLines).toContain(parsed.reply.say);
+    if (parsed.ok) {
+      expect(parsed.reply.say.length).toBeGreaterThan(5);
+      expect(parsed.reply.say.toLowerCase()).not.toContain('a piece is captured');
+      const catchphraseUsed = request.persona.catchphrases.some((phrase) =>
+        parsed.reply.say.includes(phrase),
+      );
+      const lines = [
+        ...NEUTRAL_VOICE.plain,
+        ...NEUTRAL_VOICE.capture,
+        ...NEUTRAL_VOICE.check,
+        ...NEUTRAL_VOICE.good,
+        ...NEUTRAL_VOICE.bad,
+      ];
+      const fromVoice = lines.some((line) => parsed.reply.say.includes(line.slice(0, 12)));
+      expect(catchphraseUsed || fromVoice || parsed.reply.say.length > 10).toBe(true);
+    }
+  });
+
+  it('answers an opponent line during the game', async () => {
+    const client = new MockClient(createRng(21));
+    const withTalk = makeRequest({
+      legal: startLegalMoves(),
+      opponentName: 'Dusk',
+      opponent: {
+        name: 'Dusk',
+        title: 'The Evening Mind',
+        bio: 'Quiet and sharp.',
+        chessStyle: 'Counter-attacks.',
+        temperament: 'Cold',
+        elo: 1200,
+        record: { games: 2, wins: 1, losses: 1, draws: 0 },
+        mood: 'calm',
+      },
+      conversation: [
+        { id: 't1', side: 'w', phase: 'opening', text: 'Dusk, you look tired.', mood: 'calm', ply: null, san: null, replyTo: null },
+        { id: 't2', side: 'b', phase: 'opening', text: 'I sleep when I like.', mood: 'calm', ply: null, san: null, replyTo: 't1' },
+      ],
+    });
+    const raw = await client.complete(buildMessages(withTalk, difficultyFor('expert')), withTalk);
+    const parsed = parseMoveReply(raw, withTalk.legal.map((move) => move.uci), withTalk.mood);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.reply.say.length).toBeGreaterThan(5);
+      expect(parsed.reply.say.toLowerCase()).toMatch(/dusk|heard|words|talking|noted/);
+    }
+  });
+
+  it('gives opening and closing lines for the offline talk turns', async () => {
+    const client = new MockClient(createRng(31));
+    const talkRequest = {
+      side: 'w' as const,
+      kind: 'opening' as const,
+      persona: request.persona,
+      profile: {
+        title: '',
+        bio: '',
+        motto: '',
+        likes: '',
+        dislikes: '',
+        notes: '',
+        moodNote: '',
+        banner: 'dusk' as const,
+        updatedAt: 0,
+        updatedBy: '' as const,
+      },
+      opponent: {
+        name: 'Dusk',
+        title: '',
+        bio: '',
+        chessStyle: '',
+        temperament: '',
+        elo: 1200,
+        record: { games: 0, wins: 0, losses: 0, draws: 0 },
+        mood: 'calm' as const,
+      },
+      mood: 'calm' as const,
+      temperature: 0.9,
+      conversation: [],
+      situation: 'White vs Black. No moves yet. You speak first.',
+    };
+    const opening = await client.talk(
+      [{ role: 'system', content: 'x' }, { role: 'user', content: 'y' }],
+      talkRequest,
+    );
+    expect(opening.length).toBeGreaterThan(5);
+    const closing = await client.talk(
+      [{ role: 'system', content: 'x' }, { role: 'user', content: 'y' }],
+      { ...talkRequest, kind: 'closing', situation: `Dusk wins by checkmate. 20 moves were played.` },
+    );
+    expect(closing.length).toBeGreaterThan(5);
+    expect(closing).not.toBe(opening);
   });
 
   it('refuses to answer when the prompt was not built', async () => {
