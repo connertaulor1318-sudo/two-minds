@@ -200,6 +200,8 @@ export default function LogScreen() {
   const phaseLabel = (phase: string, san: string | null): string => {
     if (phase === 'opening') return 'opening';
     if (phase === 'closing') return 'after the game';
+    if (phase === 'chat') return 'chat';
+    if (phase === 'reaction') return 'reaction';
     return san ?? '';
   };
 
