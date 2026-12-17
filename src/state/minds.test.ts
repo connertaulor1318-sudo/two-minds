@@ -41,7 +41,10 @@ describe('the minds library and the table', () => {
     expect(mind.difficulty.preset).toBe('club');
     expect(mind.avatar).toEqual({ kind: 'monogram', color: 'blue' });
     expect(mind.id.startsWith('mind-')).toBe(true);
-    expect(mind.record).toEqual({ games: 0, wins: 0 });
+    expect(mind.record).toEqual({ games: 0, wins: 0, losses: 0, draws: 0 });
+    expect(mind.elo).toBe(1200);
+    expect(mind.temperature).toBe(0.9);
+    expect(mind.profile.banner).toBe('dusk');
   });
 
   it('adds, updates and keeps one mind per id', () => {
@@ -102,7 +105,8 @@ describe('the minds library and the table', () => {
     const copy = duplicateMind('a');
     expect(copy?.id).not.toBe('a');
     expect(copy?.persona.name).toBe('Light copy');
-    expect(copy?.record).toEqual({ games: 0, wins: 0 });
+    expect(copy?.record).toEqual({ games: 0, wins: 0, losses: 0, draws: 0 });
+    expect(copy?.elo).toBe(1200);
     expect(getMinds()).toHaveLength(2);
   });
 
@@ -112,11 +116,15 @@ describe('the minds library and the table', () => {
     setSlot('w', 'a');
     setSlot('b', 'b');
     recordTableResult('b');
-    expect(getMind('a')?.record).toEqual({ games: 1, wins: 0 });
-    expect(getMind('b')?.record).toEqual({ games: 1, wins: 1 });
+    expect(getMind('a')?.record).toEqual({ games: 1, wins: 0, losses: 1, draws: 0 });
+    expect(getMind('b')?.record).toEqual({ games: 1, wins: 1, losses: 0, draws: 0 });
+    expect(getMind('a')?.elo).toBe(1184);
+    expect(getMind('b')?.elo).toBe(1216);
     recordTableResult(null);
-    expect(getMind('a')?.record).toEqual({ games: 2, wins: 0 });
-    expect(getMind('b')?.record).toEqual({ games: 2, wins: 1 });
+    expect(getMind('a')?.record).toEqual({ games: 2, wins: 0, losses: 1, draws: 1 });
+    expect(getMind('b')?.record).toEqual({ games: 2, wins: 1, losses: 0, draws: 1 });
+    expect(getMind('a')?.elo).toBe(1185);
+    expect(getMind('b')?.elo).toBe(1215);
   });
 
   it('validTable drops ids that are not in the list', () => {

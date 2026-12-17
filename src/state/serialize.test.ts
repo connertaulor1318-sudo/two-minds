@@ -65,7 +65,9 @@ describe('sanitizeBot', () => {
     expect(bot?.difficulty.preset).toBe('expert');
     expect(bot?.difficulty.hintLevel).toBe(3);
     expect(bot?.difficulty.blunderChance).toBe(0);
-    expect(bot?.record).toEqual({ games: 0, wins: 0 });
+    expect(bot?.record).toEqual({ games: 0, wins: 0, losses: 0, draws: 0 });
+    expect(bot?.elo).toBe(1200);
+    expect(bot?.profile.banner).toBe('dusk');
     expect(bot?.side).toBe('b');
   });
 });

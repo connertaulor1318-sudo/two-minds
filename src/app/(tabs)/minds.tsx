@@ -120,17 +120,24 @@ export default function MindsScreen() {
             return (
               <Card key={mind.id} style={styles.mindCard}>
                 <View style={styles.mindHead}>
-                  <Monogram avatar={mind.avatar} name={mind.persona.name} size={46} />
+                  <Pressable
+                    onPress={() => router.push(`/mind?id=${mind.id}`)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open the profile of ${mind.persona.name}`}
+                    hitSlop={6}
+                  >
+                    <Monogram avatar={mind.avatar} name={mind.persona.name} size={46} />
+                  </Pressable>
                   <View style={styles.mindBody}>
-                    <Text style={styles.mindName} numberOfLines={1}>
+                    <Text style={styles.mindName} numberOfLines={1} onPress={() => router.push(`/mind?id=${mind.id}`)}>
                       {mind.persona.name}
                     </Text>
                     <Text style={styles.mindTagline} numberOfLines={1}>
-                      {mind.persona.tagline || 'No tagline yet.'}
+                      {mind.profile.title || mind.persona.tagline || 'No tagline yet.'}
                     </Text>
                     <Text style={styles.mindMeta} numberOfLines={1}>
-                      {DIFFICULTY_LABELS[mind.difficulty.preset]} · risk {mind.persona.risk} ·{' '}
-                      {record.games} {record.games === 1 ? 'game' : 'games'}
+                      Elo {mind.elo ?? 1200} · {DIFFICULTY_LABELS[mind.difficulty.preset]} ·{' '}
+                      {record.wins}W {record.draws}D {record.losses}L
                     </Text>
                   </View>
                   <Pressable
@@ -144,6 +151,7 @@ export default function MindsScreen() {
                   </Pressable>
                 </View>
                 <View style={styles.mindActions}>
+                  <Chip label="Profile" onPress={() => router.push(`/mind?id=${mind.id}`)} small />
                   <Chip label="White" active={onWhite} onPress={() => putOn('w', mind)} small />
                   <Chip label="Black" active={onBlack} onPress={() => putOn('b', mind)} small />
                   <Chip
