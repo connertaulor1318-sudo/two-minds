@@ -195,6 +195,11 @@ export function sanitizeMinds(raw: unknown): Bot[] {
   return list;
 }
 
+/** Archived minds use the same shape as the active library. Junk and duplicate ids are dropped. */
+export function sanitizeArchivedMinds(raw: unknown): Bot[] {
+  return sanitizeMinds(raw);
+}
+
 export function sanitizeTable(raw: unknown): TableSlots {
   const data = asObject(raw);
   if (!data) return { white: null, black: null };
