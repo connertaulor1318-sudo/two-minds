@@ -11,23 +11,28 @@ import {
   DIFFICULTY_LABELS,
   difficultyFor,
 } from '../logic/difficulty';
+import { BANNERS, PROFILE_LIMITS, type BannerStyle, type CharacterProfile } from '../types/profile';
+import { autoProfile } from '../logic/profile';
+import { generateProfile } from '../logic/profileAI';
 import { createMind, getMind, getMinds, newMindId, upsertMind } from '../state/minds';
 import { useColors, useStyles } from '../state/theme';
 import { MONOGRAM_FILL, R, S, TYPE, type Palette } from '../design/tokens';
 import { ProviderFields } from '../components/ProviderFields';
 import { Monogram } from '../ui/Avatar';
+import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, Segmented, Stepper } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
 
-type Tab = 'identity' | 'play' | 'voice' | 'model';
+type Tab = 'identity' | 'play' | 'voice' | 'profile' | 'model';
 
 const TABS: { value: Tab; label: string }[] = [
   { value: 'identity', label: 'Identity' },
   { value: 'play', label: 'Play' },
   { value: 'voice', label: 'Voice' },
+  { value: 'profile', label: 'Profile' },
   { value: 'model', label: 'Model' },
 ];
 
@@ -65,6 +70,8 @@ export default function EditorScreen() {
     return getMind(id);
   });
   const [tab, setTab] = useState<Tab>('identity');
+  const [profileBusy, setProfileBusy] = useState(false);
+  const [profileNote, setProfileNote] = useState<string | null>(null);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const changeTab = (next: Tab) => {
     setTab(next);
@@ -91,6 +98,21 @@ export default function EditorScreen() {
       current ? { ...current, persona: { ...current.persona, ...next } } : current,
     );
   };
+  const patchProfile = (next: Partial<CharacterProfile>) => {
+    setDraft((current) =>
+      current ? { ...current, profile: { ...current.profile, ...next } } : current,
+    );
+  };
+
+  const makeProfile = async () => {
+    const current = draft;
+    if (!current || profileBusy) return;
+    setProfileBusy(true);
+    const result = await generateProfile(current);
+    patch({ profile: result.profile });
+    setProfileNote(result.note);
+    setProfileBusy(false);
+  };
 
   const isNew = id === 'new';
   const canSave = draft.persona.name.trim().length > 0;
@@ -99,10 +121,15 @@ export default function EditorScreen() {
     const current = draft;
     if (!current || !canSave) return;
     const name = current.persona.name.trim().slice(0, PERSONA_LIMITS.name);
+    const persona = { ...current.persona, name };
     upsertMind({
       ...current,
       id: current.id || newMindId(name),
-      persona: { ...current.persona, name },
+      persona,
+      profile:
+        current.profile && current.profile.updatedBy !== ''
+          ? current.profile
+          : autoProfile(persona),
     });
     router.back();
   };
@@ -385,6 +412,41 @@ export default function EditorScreen() {
                 }
                 placeholder="Up to three short phrases"
               />
+              <TextField
+                label="Speech habits"
+                value={draft.persona.speechStyle}
+                onChangeText={(text) => patchPersona({ speechStyle: text.slice(0, PERSONA_LIMITS.speechStyle) })}
+                placeholder="Pace, slang, favourite words, formality…"
+                maxLength={PERSONA_LIMITS.speechStyle}
+              />
+              <TextField
+                label="Temperament"
+                value={draft.persona.temperament}
+                onChangeText={(text) => patchPersona({ temperament: text.slice(0, PERSONA_LIMITS.temperament) })}
+                placeholder="Warm, cold, proud, chaotic…"
+                maxLength={PERSONA_LIMITS.temperament}
+              />
+              <TextField
+                label="Humour"
+                value={draft.persona.humour}
+                onChangeText={(text) => patchPersona({ humour: text.slice(0, PERSONA_LIMITS.humour) })}
+                placeholder="What it finds funny, or how dry it is"
+                maxLength={PERSONA_LIMITS.humour}
+              />
+              <TextField
+                label="Fears"
+                value={draft.persona.fears}
+                onChangeText={(text) => patchPersona({ fears: text.slice(0, PERSONA_LIMITS.fears) })}
+                placeholder="What it fears or hates in a game"
+                maxLength={PERSONA_LIMITS.fears}
+              />
+              <TextField
+                label="Chess style"
+                value={draft.persona.chessStyle}
+                onChangeText={(text) => patchPersona({ chessStyle: text.slice(0, PERSONA_LIMITS.chessStyle) })}
+                placeholder="Gambits, quiet builds, attacks, trades…"
+                maxLength={PERSONA_LIMITS.chessStyle}
+              />
             </Card>
 
             <Card>
@@ -453,6 +515,101 @@ export default function EditorScreen() {
           </>
         ) : null}
 
+        {tab === 'profile' ? (
+          <>
+            <View style={styles.preview}>
+              <Banner style={draft.profile.banner} width={280} height={96} />
+              <Text style={styles.previewName} numberOfLines={1}>
+                {draft.persona.name.trim() || 'Unnamed mind'}
+              </Text>
+              <Text style={styles.previewTagline} numberOfLines={1}>
+                {draft.profile.title || 'No title yet'}
+              </Text>
+            </View>
+
+            <Card>
+              <SectionTitle>Banner</SectionTitle>
+              <View style={styles.chips}>
+                {BANNERS.map((banner) => (
+                  <Chip
+                    key={banner.id}
+                    label={banner.label}
+                    small
+                    active={draft.profile.banner === banner.id}
+                    onPress={() => patchProfile({ banner: banner.id as BannerStyle })}
+                  />
+                ))}
+              </View>
+            </Card>
+
+            <Card>
+              <SectionTitle>Character profile</SectionTitle>
+              <TextField
+                label="Title"
+                value={draft.profile.title}
+                onChangeText={(text) => patchProfile({ title: text.slice(0, PROFILE_LIMITS.title) })}
+                placeholder="e.g. The Clockwork Duelist"
+                maxLength={PROFILE_LIMITS.title}
+              />
+              <TextField
+                label="Bio"
+                value={draft.profile.bio}
+                onChangeText={(text) => patchProfile({ bio: text.slice(0, PROFILE_LIMITS.bio) })}
+                placeholder="A short story for the profile page"
+                multiline
+                maxLength={PROFILE_LIMITS.bio}
+              />
+              <TextField
+                label="Motto"
+                value={draft.profile.motto}
+                onChangeText={(text) => patchProfile({ motto: text.slice(0, PROFILE_LIMITS.motto) })}
+                placeholder="One line to live by"
+                maxLength={PROFILE_LIMITS.motto}
+              />
+              <TextField
+                label="Likes"
+                value={draft.profile.likes}
+                onChangeText={(text) => patchProfile({ likes: text.slice(0, PROFILE_LIMITS.likes) })}
+                placeholder="gambits, open files, quiet rooms"
+                maxLength={PROFILE_LIMITS.likes}
+              />
+              <TextField
+                label="Dislikes"
+                value={draft.profile.dislikes}
+                onChangeText={(text) => patchProfile({ dislikes: text.slice(0, PROFILE_LIMITS.dislikes) })}
+                placeholder="slow play, noise, early trades"
+                maxLength={PROFILE_LIMITS.dislikes}
+              />
+              <TextField
+                label="Notes"
+                value={draft.profile.notes}
+                onChangeText={(text) => patchProfile({ notes: text.slice(0, PROFILE_LIMITS.notes) })}
+                placeholder="The mind's own notes and diary lines"
+                multiline
+                maxLength={PROFILE_LIMITS.notes}
+              />
+              <TextField
+                label="Mood right now"
+                value={draft.profile.moodNote}
+                onChangeText={(text) => patchProfile({ moodNote: text.slice(0, PROFILE_LIMITS.moodNote) })}
+                placeholder="How this mind feels today"
+                maxLength={PROFILE_LIMITS.moodNote}
+              />
+              <Button
+                label={profileBusy ? 'Writing…' : 'Generate profile'}
+                icon="chest"
+                onPress={() => void makeProfile()}
+                disabled={profileBusy}
+              />
+              {profileNote ? <Text style={styles.profileNote}>{profileNote}</Text> : null}
+              <Hint>
+                The profile is written from the character sheet. With a real provider and key, one
+                model call writes it. You can edit every field here.
+              </Hint>
+            </Card>
+          </>
+        ) : null}
+
         {tab === 'model' ? (
           <Card>
             <SectionTitle>Model</SectionTitle>
@@ -494,6 +651,7 @@ const makeStyles = (colors: Palette) =>
     preview: { alignItems: 'center', gap: 6, paddingVertical: S.sm },
     previewName: { ...TYPE.headline, color: colors.text },
     previewTagline: { ...TYPE.caption, color: colors.textMuted, textAlign: 'center' },
+    profileNote: { ...TYPE.caption, color: colors.success },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: S.sm },
     swatch: {
