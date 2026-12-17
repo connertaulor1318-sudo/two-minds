@@ -39,6 +39,7 @@ describe('storage helpers', () => {
   it('clears saved data but leaves keys and settings alone', async () => {
     const bots = [makeBot()];
     await saveMinds(bots);
+    await writeStored(STORAGE_KEYS.archived, bots);
     await saveTable({ white: 'm1', black: null });
     await writeStored(STORAGE_KEYS.settings, { theme: 'light' });
     await saveProviderKey('openrouter', 'sk-test-key');
@@ -46,6 +47,7 @@ describe('storage helpers', () => {
     await clearSavedData();
 
     expect(await loadMinds()).toBeNull();
+    expect(await readStored(STORAGE_KEYS.archived)).toBeNull();
     expect(await readStored(STORAGE_KEYS.lastGame)).toBeNull();
     expect(await readStored(STORAGE_KEYS.table)).toBeNull();
     expect(await readStored(STORAGE_KEYS.settings)).toEqual({ theme: 'light' });

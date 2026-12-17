@@ -2,6 +2,7 @@ import { makeBot, TEST_PERSONA } from '../testing/fixtures';
 import { STORAGE_KEYS } from './storage';
 import {
   sanitizeArchive,
+  sanitizeArchivedMinds,
   sanitizeBot,
   sanitizeBots,
   sanitizeMinds,
@@ -93,6 +94,25 @@ describe('sanitizeMinds and sanitizeTable', () => {
     expect(sanitizeTable({ white: 'a', black: 'b' })).toEqual({ white: 'a', black: 'b' });
     expect(sanitizeTable({ white: '', black: 4 })).toEqual({ white: null, black: null });
     expect(sanitizeTable(null)).toEqual({ white: null, black: null });
+  });
+});
+
+describe('sanitizeArchivedMinds', () => {
+  it('reads archived minds, drops junk and duplicate ids, and forces side w', () => {
+    const list = sanitizeArchivedMinds([
+      { ...sample, side: 'b' },
+      { ...sample, persona: { ...TEST_PERSONA, name: 'Copy' } },
+      'junk',
+      null,
+    ]);
+    expect(list).toHaveLength(1);
+    expect(list[0].side).toBe('w');
+    expect(list[0].persona.name).toBe(TEST_PERSONA.name);
+  });
+
+  it('returns an empty list for junk', () => {
+    expect(sanitizeArchivedMinds('nope')).toEqual([]);
+    expect(sanitizeArchivedMinds(null)).toEqual([]);
   });
 });
 
