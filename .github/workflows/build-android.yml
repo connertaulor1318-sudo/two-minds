@@ -26,6 +26,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      # The runner disk is 72G and the image fills most of it. The Skia native
+      # build and the NDK it installs need about 10G more, so remove big tools
+      # this workflow never uses.
+      - name: Free disk space
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android/sdk/system-images \
+            /usr/local/lib/android/sdk/emulator \
+            /usr/local/lib/android/sdk/sources \
+            /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /usr/local/share/chromium \
+            /opt/google/chrome /usr/lib/firefox || true
+          sudo rm -rf /usr/local/lib/android/sdk/ndk/* || true
+          sudo apt-get clean || true
+          npm cache clean --force || true
+          df -h /
+
       # The lock file is not in git: it is rebuilt from package.json here, so the
       # install is still exact for this run.
       - name: Make the lock file
@@ -43,37 +60,25 @@ jobs:
       - name: Generate the Android project
         run: npx expo prebuild --platform android --clean --no-install
 
-      # Skia compiles C++ with the NDK for each ABI. Keep the build small and
-      # steady so it fits in the runner memory: one phone ABI, one worker,
-      # capped heap and a small Kotlin daemon. Only edit existing lines: the
-      # Expo gradle.properties has no final newline.
+      # Skia compiles C++ with the NDK. Build one phone ABI (arm64-v8a), two
+      # workers, capped heap. Only edit existing lines: the Expo
+      # gradle.properties has no final newline.
       - name: Tune Gradle for the build
         working-directory: android
         run: |
-          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=512m/' gradle.properties
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m/' gradle.properties
           sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' gradle.properties
           sed -i 's/^org.gradle.parallel=.*/org.gradle.parallel=false/' gradle.properties
-          printf '\nkotlin.daemon.jvmargs=-Xmx1g\norg.gradle.workers.max=1\n' >> gradle.properties
+          printf '\nkotlin.daemon.jvmargs=-Xmx1g\norg.gradle.workers.max=2\n' >> gradle.properties
           grep -E '^(org.gradle.jvmargs|reactNativeArchitectures|org.gradle.parallel|kotlin.daemon.jvmargs|org.gradle.workers.max)=' gradle.properties
-
-      # The native C++ compile can peak over the runner RAM. Swap keeps the
-      # build alive instead of letting the system kill the runner process.
-      - name: Add swap space
-        run: |
-          sudo fallocate -l 8G /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=8192
-          sudo chmod 600 /mnt/swapfile
-          sudo mkswap /mnt/swapfile
-          sudo swapon /mnt/swapfile
-          free -m
-          df -h /
 
       - name: Build the release APK
         working-directory: android
         env:
-          CMAKE_BUILD_PARALLEL_LEVEL: '1'
+          CMAKE_BUILD_PARALLEL_LEVEL: '2'
         run: |
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --max-workers=1 2>&1 | tee /tmp/gradle.log
+          ./gradlew assembleRelease --no-daemon --max-workers=2 2>&1 | tee /tmp/gradle.log
 
       - name: Collect the build log on failure
         if: failure()
