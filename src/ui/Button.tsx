@@ -20,6 +20,8 @@ interface Props {
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  /** Let a long label use more than one line. */
+  wrapLabel?: boolean;
 }
 
 /** The one button of the app. Press it and it gives a small squeeze. */
@@ -32,6 +34,7 @@ export function Button({
   disabled = false,
   style,
   accessibilityLabel,
+  wrapLabel = false,
 }: Props) {
   const colors = useColors();
   const styles = useStyles(makeStyles);
@@ -76,9 +79,10 @@ export function Button({
       >
         {icon ? <Icon name={icon} size={size === 'sm' ? 16 : 18} color={labelColor} /> : null}
         <Text
-          numberOfLines={1}
+          numberOfLines={wrapLabel ? undefined : 1}
           style={[
             size === 'sm' ? styles.labelSmall : styles.label,
+            wrapLabel && styles.labelWrap,
             { color: labelColor },
             variant === 'primary' && styles.primaryLabel,
           ]}
@@ -118,5 +122,6 @@ const makeStyles = (colors: Palette) =>
     pressed: { opacity: 0.82 },
     label: { ...TYPE.bodyStrong },
     labelSmall: { ...TYPE.label },
+    labelWrap: { textAlign: 'center', flexShrink: 1 },
     primaryLabel: { fontWeight: '700' },
   });

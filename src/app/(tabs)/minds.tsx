@@ -2,31 +2,35 @@ import { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
+import { useReducedMotion } from 'react-native-reanimated';
 import type { Bot } from '../../types/bot';
 import { DIFFICULTY_LABELS } from '../../logic/difficulty';
 import {
-  deleteMind,
   duplicateMind,
   getMinds,
   getTableSlots,
   setSlot,
 } from '../../state/minds';
+import { archiveMind, burnMind } from '../../state/archived';
 import { useColors, useStyles } from '../../state/theme';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
+import { BurnableCard } from '../../ui/BurnableCard';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
 import { Chip } from '../../ui/Controls';
-import { Dialog } from '../../ui/Overlay';
 import { Icon } from '../../ui/Icons';
+import { BurnDialog } from '../../components/BurnDialog';
 
 export default function MindsScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [minds, setMinds] = useState<Bot[]>(() => getMinds());
   const [slots, setSlots] = useState(() => getTableSlots());
-  const [pendingDelete, setPendingDelete] = useState<Bot | null>(null);
+  const [pendingBurn, setPendingBurn] = useState<Bot | null>(null);
+  const [burningId, setBurningId] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   const refresh = useCallback(() => {
@@ -50,13 +54,29 @@ export default function MindsScreen() {
     setNote(`${mind.persona.name} now plays ${side === 'w' ? 'White' : 'Black'}.`);
   };
 
-  const confirmDelete = () => {
-    if (!pendingDelete) return;
-    const name = pendingDelete.persona.name;
-    deleteMind(pendingDelete.id);
-    setPendingDelete(null);
+  const archive = (mind: Bot) => {
+    archiveMind(mind.id);
     refresh();
-    setNote(`${name} is deleted.`);
+    setNote('Moved to Archive');
+  };
+
+  const burnNow = (id: string, name: string) => {
+    burnMind(id);
+    setBurningId(null);
+    refresh();
+    setNote(`${name} is gone for good.`);
+  };
+
+  const confirmBurn = () => {
+    if (!pendingBurn) return;
+    const { id, persona } = pendingBurn;
+    setPendingBurn(null);
+    setNote(null);
+    if (reduce) {
+      burnNow(id, persona.name);
+      return;
+    }
+    setBurningId(id);
   };
 
   return (
@@ -70,6 +90,8 @@ export default function MindsScreen() {
               : `${minds.length} ${minds.length === 1 ? 'mind' : 'minds'} in your library`}
           </Text>
         </View>
+
+        {note ? <Text style={styles.note}>{note}</Text> : null}
 
         <Button
           label="New mind"
@@ -86,7 +108,6 @@ export default function MindsScreen() {
           <Text style={styles.tableLine}>
             Black: <Text style={styles.tableName}>{blackName ?? 'not set'}</Text>
           </Text>
-          {note ? <Text style={styles.note}>{note}</Text> : null}
         </Card>
 
         <Pressable
@@ -118,7 +139,12 @@ export default function MindsScreen() {
             const onBlack = slots.black === mind.id;
             const record = mind.record;
             return (
-              <Card key={mind.id} style={styles.mindCard}>
+              <BurnableCard
+                key={mind.id}
+                burning={burningId === mind.id}
+                onFinished={() => burnNow(mind.id, mind.persona.name)}
+                style={styles.mindCard}
+              >
                 <View style={styles.mindHead}>
                   <Pressable
                     onPress={() => router.push(`/mind?id=${mind.id}`)}
@@ -163,28 +189,21 @@ export default function MindsScreen() {
                       if (copy) setNote(`${copy.persona.name} is saved.`);
                     }}
                   />
-                  <Chip label="Delete" small onPress={() => setPendingDelete(mind)} />
+                  <Chip label="Archive" small onPress={() => archive(mind)} />
+                  <Chip label="Burn" small onPress={() => setPendingBurn(mind)} />
                 </View>
-              </Card>
+              </BurnableCard>
             );
           })
         )}
 
         <Hint>
-          A mind is saved on this device only. Keys stay in the system secure storage.
+          A mind is saved on this device only. Keys stay in the system secure storage. Archived
+          minds wait in Settings → Archive.
         </Hint>
       </ScrollView>
 
-      <Dialog visible={pendingDelete !== null} title="Delete this mind?" onClose={() => setPendingDelete(null)}>
-        <Text style={styles.dialogText}>
-          {pendingDelete?.persona.name ?? 'This mind'} will be removed from your library. If it is
-          on the table, that slot will be empty.
-        </Text>
-        <View style={styles.dialogButtons}>
-          <Button label="Delete" variant="danger" onPress={confirmDelete} style={styles.flex} />
-          <Button label="Keep it" onPress={() => setPendingDelete(null)} style={styles.flex} />
-        </View>
-      </Dialog>
+      <BurnDialog mind={pendingBurn} onCancel={() => setPendingBurn(null)} onConfirm={confirmBurn} />
     </SafeAreaView>
   );
 }
@@ -196,9 +215,19 @@ const makeStyles = (colors: Palette) =>
     header: { gap: 4, marginTop: S.sm },
     title: { ...TYPE.display, color: colors.text },
     subtitle: { ...TYPE.body, color: colors.textMuted },
+    note: {
+      ...TYPE.caption,
+      color: colors.accent,
+      backgroundColor: colors.accentSoft,
+      borderRadius: R.pill,
+      paddingHorizontal: S.md,
+      paddingVertical: S.sm,
+      alignSelf: 'flex-start',
+      overflow: 'hidden',
+      fontWeight: '700',
+    },
     tableLine: { ...TYPE.body, color: colors.textMuted },
     tableName: { color: colors.text, fontWeight: '600' },
-    note: { ...TYPE.caption, color: colors.accent },
     chestCard: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -237,7 +266,4 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surfaceRaised,
     },
     mindActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-    dialogText: { ...TYPE.body, color: colors.textMuted },
-    dialogButtons: { flexDirection: 'row', gap: S.sm, marginTop: S.xs },
-    flex: { flex: 1 },
   });
