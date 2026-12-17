@@ -20,6 +20,11 @@ export function buildLogText(archive: GameArchive): string {
   lines.push(`White: ${white.persona.name} (risk ${white.persona.risk})`);
   lines.push(`Black: ${black.persona.name} (risk ${black.persona.risk})`);
   lines.push(`Result: ${archive.result ?? 'not finished yet'}`);
+  if (archive.elo) {
+    lines.push(
+      `Elo: ${white.persona.name} ${archive.elo.whiteBefore} → ${archive.elo.whiteAfter}; ${black.persona.name} ${archive.elo.blackBefore} → ${archive.elo.blackAfter}`,
+    );
+  }
   lines.push(`This game made ${archive.callCount} model ${archive.callCount === 1 ? 'call' : 'calls'}.`);
   lines.push('');
 
@@ -33,6 +38,15 @@ export function buildLogText(archive: GameArchive): string {
       lines.push(`${label} ${move.san}  —  ${bot.persona.name}, ${move.moodAfter}, ${sourceText(move.source)}`);
       if (move.say.trim().length > 0) lines.push(`   "${move.say.trim()}"`);
       if (move.reason.trim().length > 0) lines.push(`   reason: ${move.reason.trim()}`);
+    }
+  }
+
+  if (archive.conversation && archive.conversation.length > 0) {
+    lines.push('');
+    lines.push('Conversation');
+    for (const line of archive.conversation) {
+      const bot = line.side === 'w' ? white : black;
+      lines.push(`${bot.persona.name}: "${line.text}"`);
     }
   }
 

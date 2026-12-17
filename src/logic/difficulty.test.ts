@@ -59,7 +59,8 @@ describe('effectiveBlunderChance', () => {
 describe('effectiveTemperature', () => {
   it('pushes the temperature up with a tilt', () => {
     const club = difficultyFor('club');
-    expect(effectiveTemperature(club, 'tilted')).toBeCloseTo(0.9, 2);
+    expect(effectiveTemperature(club, 'calm')).toBeCloseTo(0.9, 2);
+    expect(effectiveTemperature(club, 'tilted')).toBeCloseTo(1.05, 2);
   });
 
   it('clamps to a sane range', () => {
