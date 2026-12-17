@@ -13,6 +13,7 @@ import type {
   MoveRequest,
   MoveSource,
   OpponentSummary,
+  ReactionTrigger,
   TalkLine,
   TalkPhase,
   TalkRequest,
@@ -27,6 +28,8 @@ import { parseMoveReply } from './reply';
 import { ProviderError } from '../providers/errors';
 import { blunderLine, fallbackLine, pickBlunderMove, pickFallbackMove } from './fallback';
 import { createRng } from './random';
+import { evaluateFen, formatEval } from './eval';
+import { reactionFallbackLine } from './reaction';
 import type { EngineOptions } from '../types/game';
 
 export type { EngineOptions };
@@ -89,6 +92,7 @@ export class GameEngine {
   private fullTalk: boolean;
   private startedAt: number;
   private orientation?: Side;
+  private humanSide: Side | null;
 
   constructor(bots: BotsBySide, options: EngineOptions = {}) {
     this.bots = { white: { ...bots.white }, black: { ...bots.black } };
@@ -96,7 +100,13 @@ export class GameEngine {
     this.speedMs = options.speedMs ?? 900;
     this.fullTalk = options.fullTalk ?? true;
     this.startedAt = options.startedAt ?? Date.now();
+    this.humanSide = options.humanSide ?? null;
     if (options.state) this.restore(options.state);
+  }
+
+  /** The side the human plays, or null for mind vs mind games. */
+  get human(): Side | null {
+    return this.humanSide;
   }
 
   botFor(side: Side): Bot {
@@ -165,8 +175,15 @@ export class GameEngine {
       resigned: this.resigned,
       winner: this.winner,
       conversation: [...this.lines],
-      openingDone: !this.fullTalk || (this.openingSpoken.includes('w') && this.openingSpoken.includes('b')),
-      closingDone: !this.fullTalk || (this.closingSpoken.includes('w') && this.closingSpoken.includes('b')),
+      openingDone:
+        !this.fullTalk ||
+        (this.humanSide
+          ? this.openingSpoken.includes(otherSide(this.humanSide))
+          : this.openingSpoken.includes('w') && this.openingSpoken.includes('b')),
+      closingDone:
+        !this.fullTalk ||
+        this.humanSide !== null ||
+        (this.closingSpoken.includes('w') && this.closingSpoken.includes('b')),
     };
   }
 
@@ -198,6 +215,18 @@ export class GameEngine {
 
   private opponentSummary(side: Side): OpponentSummary {
     const opp = this.botFor(otherSide(side));
+    if (otherSide(side) === this.humanSide) {
+      return {
+        name: 'You',
+        title: 'Human player',
+        bio: '',
+        chessStyle: '',
+        temperament: '',
+        elo: opp.elo ?? 1200,
+        record: opp.record ?? { games: 0, wins: 0, losses: 0, draws: 0 },
+        mood: 'calm',
+      };
+    }
     return {
       name: opp.persona.name || 'Unnamed mind',
       title: opp.profile?.title ?? '',
@@ -244,11 +273,16 @@ export class GameEngine {
     const mood = this.moods[side].mood;
     let situation: string;
     if (kind === 'opening') {
-      const white = this.botFor('w');
-      const black = this.botFor('b');
-      situation = `White: ${white.persona.name} (Elo ${white.elo ?? 1200}) vs Black: ${black.persona.name} (Elo ${black.elo ?? 1200}). No moves yet. ${
-        side === 'w' ? 'You speak first.' : `${white.persona.name} just spoke. Answer them.`
-      }`;
+      if (this.humanSide) {
+        const ps = otherSide(this.humanSide);
+        situation = `You play ${ps === 'w' ? 'White' : 'Black'} against a human player. No moves yet. You speak first.`;
+      } else {
+        const white = this.botFor('w');
+        const black = this.botFor('b');
+        situation = `White: ${white.persona.name} (Elo ${white.elo ?? 1200}) vs Black: ${black.persona.name} (Elo ${black.elo ?? 1200}). No moves yet. ${
+          side === 'w' ? 'You speak first.' : `${white.persona.name} just spoke. Answer them.`
+        }`;
+      }
     } else {
       situation = `${this.result ?? 'Game over.'} ${this.records.length} moves were played. ${
         this.winner === side ? 'You won.' : this.winner ? 'You lost.' : 'It is a draw.'
@@ -275,6 +309,10 @@ export class GameEngine {
   /** Which side still has to give its opening line, or null when the opening is done. */
   nextOpeningSide(): Side | null {
     if (!this.fullTalk) return null;
+    if (this.humanSide) {
+      const personaSide = otherSide(this.humanSide);
+      return this.openingSpoken.includes(personaSide) ? null : personaSide;
+    }
     if (!this.openingSpoken.includes('w')) return 'w';
     if (!this.openingSpoken.includes('b')) return 'b';
     return null;
@@ -284,6 +322,8 @@ export class GameEngine {
   nextClosingSide(): Side | null {
     if (!this.fullTalk) return null;
     if (this.status !== 'over') return null;
+    // A human game ends with a result reaction in chat, not a closing talk turn.
+    if (this.humanSide) return null;
     const order: Side[] = this.winner ? [otherSide(this.winner), this.winner] : ['w', 'b'];
     return order.find((side) => !this.closingSpoken.includes(side)) ?? null;
   }
@@ -295,6 +335,7 @@ export class GameEngine {
     mood: Mood,
     ply: number | null,
     san: string | null,
+    speaker?: 'mind' | 'human',
   ): TalkLine {
     const previous = this.lines[this.lines.length - 1] ?? null;
     const line: TalkLine = {
@@ -306,10 +347,49 @@ export class GameEngine {
       ply,
       san,
       replyTo: previous && previous.side !== side ? previous.id : null,
+      ...(speaker === 'human' ? { speaker: 'human' as const } : {}),
     };
     this.talkSeq += 1;
     this.lines.push(line);
     return line;
+  }
+
+  /** Real board and eval facts for a chat reply or a reaction. */
+  private boardSituation(side: Side): string {
+    const fen = this.chess.fen();
+    const material = materialFromFen(fen);
+    const own = material[side];
+    const theirs = material[otherSide(side)];
+    const diff = own - theirs;
+    const score = evaluateFen(fen) * (side === 'w' ? 1 : -1);
+    const ply = this.chess.history().length;
+    const last = this.records[this.records.length - 1];
+    const result = this.result ? ` ${this.result}` : '';
+    return `Move ${ply} played.${last ? ` Last move: ${last.san}.` : ''} FEN: ${fen}. Your material: ${own}, opponent: ${theirs} (${diff === 0 ? 'even' : diff > 0 ? `${diff} points up` : `${-diff} points down`}). Local evaluation for you: ${formatEval(score)} pawns.${result}`;
+  }
+
+  private buildChatRequest(
+    side: Side,
+    kind: 'chat' | 'reaction',
+    extra: { humanMessage?: string; trigger?: ReactionTrigger },
+  ): TalkRequest {
+    const bot = this.botFor(side);
+    const opponent = this.opponentSummary(side);
+    const mood = this.moods[side].mood;
+    return {
+      side,
+      kind,
+      persona: bot.persona,
+      profile: bot.profile,
+      opponent,
+      mood,
+      temperature: effectiveTemperature(bot.difficulty, mood, bot.temperature),
+      conversation: this.lines.slice(-10),
+      situation: this.boardSituation(side),
+      humanMessage: extra.humanMessage,
+      trigger: extra.trigger,
+      human: this.humanSide !== null,
+    };
   }
 
   /** Opening line for the next side. One talk call, with a local fallback line. */
@@ -590,6 +670,88 @@ export class GameEngine {
     });
   }
 
+  /**
+   * Play one move for the human side. No model call. The move must be legal
+   * and it must be the human's turn.
+   */
+  playHumanMove(uci: string): TurnResult {
+    if (this.status === 'over') {
+      return { done: true, record: null, snapshot: this.snapshot() };
+    }
+    if (!this.humanSide) {
+      return { done: false, record: null, snapshot: this.snapshot(), error: 'This is not a human game.' };
+    }
+    if ((this.chess.turn() as Side) !== this.humanSide) {
+      return { done: false, record: null, snapshot: this.snapshot(), error: 'It is not your turn.' };
+    }
+    return this.playManualMove(uci);
+  }
+
+  /** Add one chat line the human typed. Saved with the rest of the conversation. */
+  pushHumanChat(text: string): TalkLine | null {
+    if (!this.humanSide) return null;
+    const clean = text.replace(/\s+/g, ' ').trim().slice(0, 400);
+    if (!clean) return null;
+    const side = this.humanSide;
+    const previous = this.lines[this.lines.length - 1] ?? null;
+    const line: TalkLine = {
+      id: `t${this.talkSeq}`,
+      side,
+      phase: 'chat',
+      text: clean,
+      mood: this.moods[side].mood,
+      ply: this.chess.history().length || null,
+      san: null,
+      replyTo: previous && previous.side !== side ? previous.id : null,
+      speaker: 'human',
+    };
+    this.talkSeq += 1;
+    this.lines.push(line);
+    return line;
+  }
+
+  private async runTextTalk(
+    client: MoveClient | null,
+    side: Side,
+    kind: 'chat' | 'reaction',
+    request: TalkRequest,
+  ): Promise<TalkTurnResult> {
+    let text = '';
+    let calls = 0;
+    let error: string | undefined;
+    if (client?.talk) {
+      calls = 1;
+      this.callCount += 1;
+      try {
+        const raw = await client.talk(buildTalkMessages(request), request);
+        text = parseTalkLine(raw);
+        if (!text) error = 'The model reply was empty.';
+      } catch (err) {
+        error = err instanceof Error ? err.message : 'The talk call failed.';
+      }
+    }
+    if (!text) text = fallbackTalkLine(request);
+    const line = this.pushLine(side, kind, text, request.mood, this.chess.history().length || null, null);
+    return { line, calls, error };
+  }
+
+  /** The persona answers the last chat line the human typed. One talk call at most. */
+  async playChatReply(client: MoveClient | null): Promise<TalkTurnResult> {
+    if (!this.humanSide) return { line: null, calls: 0 };
+    const personaSide = otherSide(this.humanSide);
+    const lastHuman = [...this.lines].reverse().find((line) => line.phase === 'chat' && line.speaker === 'human');
+    const request = this.buildChatRequest(personaSide, 'chat', { humanMessage: lastHuman?.text ?? '' });
+    return this.runTextTalk(client, personaSide, 'chat', request);
+  }
+
+  /** A short in-character reaction to a real event. One talk call at most. */
+  async playReaction(client: MoveClient | null, trigger: ReactionTrigger): Promise<TalkTurnResult> {
+    if (!this.humanSide) return { line: null, calls: 0 };
+    const personaSide = otherSide(this.humanSide);
+    const request = this.buildChatRequest(personaSide, 'reaction', { trigger });
+    return this.runTextTalk(client, personaSide, 'reaction', request);
+  }
+
   /** Count model calls made outside the engine (for example a profile self-update). */
   noteCalls(count: number): void {
     if (count > 0) this.callCount += Math.round(count);
@@ -621,6 +783,7 @@ export class GameEngine {
       },
       fen: this.chess.fen(),
       orientation: this.orientation,
+      humanSide: this.humanSide,
     };
   }
 
@@ -652,17 +815,22 @@ export class GameEngine {
     this.fullTalk = state.fullTalk;
     this.startedAt = state.startedAt;
     this.orientation = state.orientation;
+    this.humanSide = state.humanSide ?? null;
     this.talkSeq = this.lines.length + 1;
   }
 
   /** Build an engine from a saved state. */
-  static fromState(state: EngineState, options: { rng?: () => number; speedMs?: number; fullTalk?: boolean } = {}): GameEngine {
+  static fromState(
+    state: EngineState,
+    options: { rng?: () => number; speedMs?: number; fullTalk?: boolean; humanSide?: Side | null } = {},
+  ): GameEngine {
     return new GameEngine(state.bots, {
       rng: options.rng,
       speedMs: options.speedMs ?? state.speedMs,
       fullTalk: options.fullTalk ?? state.fullTalk,
       startedAt: state.startedAt,
       state,
+      humanSide: options.humanSide ?? state.humanSide ?? null,
     });
   }
 }
