@@ -10,6 +10,7 @@ import { sideLabel } from '../types/bot';
 import { SHEET_HELP, SHEET_PROMPT } from '../prompts/sheetPrompt';
 import { parsePersonaSheet, type SheetParse } from '../logic/sheet';
 import { difficultyFor } from '../logic/difficulty';
+import { mergeProfilePatch } from '../logic/profile';
 import { createMind, setSlot, upsertMind } from '../state/minds';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
@@ -69,6 +70,7 @@ export default function ChestScreen() {
       avatar: { kind: 'monogram', color: side === 'w' ? 'blue' : 'rose' },
       difficulty,
       temperature: difficulty.temperature,
+      profile: mergeProfilePatch(undefined, parsed.persona, parsed.profile ?? {}),
     });
     upsertMind(mind);
     setSlot(side, mind.id);
@@ -165,7 +167,7 @@ export default function ChestScreen() {
                         {parsed.persona.name}
                       </Text>
                       <Text style={styles.previewTagline} numberOfLines={2}>
-                        {parsed.persona.tagline}
+                        {parsed.profile?.title || parsed.persona.tagline}
                       </Text>
                       <Text style={styles.previewMeta}>
                         Risk {parsed.persona.risk} of 5

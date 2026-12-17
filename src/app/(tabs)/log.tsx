@@ -1,18 +1,35 @@
-import { useCallback, useState } from 'react';
-import { Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from 'react';
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
+import { Chess } from 'chess.js';
 import type { GameArchive } from '../../types/archive';
+import type { Side } from '../../types/bot';
 import type { MoveRecord } from '../../types/game';
 import { buildLogText, logTitle } from '../../logic/gameLog';
+import { kingSquare } from '../../logic/chessView';
+import { formatEloChange } from '../../logic/elo';
+import { BOARD_START_FEN } from '../../logic/engine';
 import { getArchive } from '../../state/lastGame';
+import { getSettings } from '../../state/settings';
 import { useColors, useStyles } from '../../state/theme';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
+import { Board } from '../../board/Board';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
-import { MoodTag, SideTag } from '../../ui/Controls';
+import { Chip, MoodTag, SideTag } from '../../ui/Controls';
+import { EvalBar, EVAL_BAR_SPACE } from '../../ui/EvalBar';
 import { Icon } from '../../ui/Icons';
 
 const SOURCE_LABEL: Record<MoveRecord['source'], string> = {
@@ -24,19 +41,70 @@ const SOURCE_LABEL: Record<MoveRecord['source'], string> = {
   manual: 'played by hand',
 };
 
+interface ReplayPosition {
+  fen: string;
+  lastMove: { from: string; to: string } | null;
+  checkSquare: string | null;
+}
+
+/** Rebuild the exact board after `ply` moves by replaying them from the start. */
+function replayPosition(moves: MoveRecord[], ply: number | null): ReplayPosition {
+  const chess = new Chess();
+  const upto = ply === null ? 0 : Math.min(ply, moves.length);
+  for (let index = 0; index < upto; index += 1) {
+    const move = moves[index];
+    const promotion = move.uci.length > 4 ? move.uci.slice(4, 5) : undefined;
+    try {
+      chess.move({
+        from: move.uci.slice(0, 2),
+        to: move.uci.slice(2, 4),
+        promotion,
+      } as unknown as Parameters<Chess['move']>[0]);
+    } catch {
+      break;
+    }
+  }
+  const fen = chess.fen();
+  const turn = chess.turn() as Side;
+  const last = upto > 0 ? moves[upto - 1] : null;
+  return {
+    fen,
+    lastMove: last ? { from: last.uci.slice(0, 2), to: last.uci.slice(2, 4) } : null,
+    checkSquare: chess.isCheck() ? kingSquare(fen, turn) : null,
+  };
+}
+
 export default function LogScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const { width } = useWindowDimensions();
   const [archive, setArchive] = useState<GameArchive | null>(() => getArchive());
   const [selectedPly, setSelectedPly] = useState<number | null>(null);
+  const [flipped, setFlipped] = useState(false);
+  const [evalOn, setEvalOn] = useState(() => getSettings().showEvalBar);
   const [note, setNote] = useState<string | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       setArchive(getArchive());
+      setEvalOn(getSettings().showEvalBar);
     }, []),
   );
+
+  const position = useMemo<ReplayPosition>(
+    () =>
+      archive
+        ? replayPosition(archive.moves, selectedPly)
+        : { fen: BOARD_START_FEN, lastMove: null, checkSquare: null },
+    [archive, selectedPly],
+  );
+
+  const boardSize = useMemo(() => {
+    const usable = width - S.lg * 4 - (evalOn ? EVAL_BAR_SPACE + 6 : 0);
+    const raw = Math.min(usable, 360);
+    return Math.max(200, Math.floor(raw / 8) * 8);
+  }, [width, evalOn]);
 
   const share = async () => {
     if (!archive) return;
@@ -96,6 +164,13 @@ export default function LogScreen() {
     });
   }
 
+  const selectedMove =
+    selectedPly === null ? null : archive.moves.find((move) => move.ply === selectedPly) ?? null;
+  const replayLabel = selectedMove
+    ? `After move ${Math.ceil(selectedMove.ply / 2)}${selectedMove.side === 'w' ? '' : '…'} · ${selectedMove.san}`
+    : 'Start position';
+  const conversation = archive.conversation ?? [];
+
   const detail = (record: MoveRecord | undefined) => {
     if (!record || selectedPly !== record.ply) return null;
     const mind = record.side === 'w' ? white : black;
@@ -122,6 +197,12 @@ export default function LogScreen() {
     );
   };
 
+  const phaseLabel = (phase: string, san: string | null): string => {
+    if (phase === 'opening') return 'opening';
+    if (phase === 'closing') return 'after the game';
+    return san ?? '';
+  };
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -134,10 +215,67 @@ export default function LogScreen() {
             {logTitle(archive)}
           </Text>
           <Text style={styles.resultLine}>{archive.result ?? 'Still playing.'}</Text>
+          {archive.tournamentName ? (
+            <Text style={styles.resultMeta}>Tournament: {archive.tournamentName}</Text>
+          ) : null}
+          {archive.elo ? (
+            <>
+              <Text style={styles.resultMeta}>
+                {white.persona.name}: {formatEloChange(archive.elo.whiteBefore, archive.elo.whiteAfter)}
+              </Text>
+              <Text style={styles.resultMeta}>
+                {black.persona.name}: {formatEloChange(archive.elo.blackBefore, archive.elo.blackAfter)}
+              </Text>
+            </>
+          ) : null}
           <Text style={styles.resultMeta}>
             {archive.moves.length} {archive.moves.length === 1 ? 'move' : 'moves'} ·{' '}
             {archive.callCount === 1 ? '1 model call' : `${archive.callCount} model calls`}
           </Text>
+        </Card>
+
+        <Card>
+          <SectionTitle>Board replay</SectionTitle>
+          <Text style={styles.replayLabel}>{replayLabel}</Text>
+          <View style={styles.boardWrap}>
+            <View style={styles.boardRow}>
+              {evalOn ? (
+                <EvalBar fen={position.fen} height={boardSize} orientation={flipped ? 'b' : 'w'} />
+              ) : null}
+              <Board
+                fen={position.fen}
+                size={boardSize}
+                lastMove={position.lastMove}
+                checkSquare={position.checkSquare}
+                moves={[]}
+                interactive={false}
+                orientation={flipped ? 'b' : 'w'}
+              />
+            </View>
+          </View>
+          <View style={styles.replayControls}>
+            <Chip
+              label={flipped ? 'Black view' : 'White view'}
+              small
+              active={flipped}
+              onPress={() => setFlipped((value) => !value)}
+            />
+            <Chip
+              label="Start"
+              small
+              active={selectedPly === null}
+              onPress={() => setSelectedPly(null)}
+            />
+            <Chip
+              label="Last move"
+              small
+              onPress={() => setSelectedPly(archive.moves[archive.moves.length - 1]?.ply ?? null)}
+            />
+          </View>
+          <Hint>
+            Tap a move below to see the board at that point. The board is rebuilt from the start
+            with the same rules as the game.
+          </Hint>
         </Card>
 
         <View style={styles.buttonRow}>
@@ -185,7 +323,27 @@ export default function LogScreen() {
           ))}
         </Card>
 
-        {archive.postGame ? (
+        {conversation.length > 0 ? (
+          <Card>
+            <SectionTitle>Conversation</SectionTitle>
+            {conversation.map((line) => {
+              const mind = line.side === 'w' ? white : black;
+              const tag = phaseLabel(line.phase, line.san);
+              return (
+                <View key={line.id} style={styles.talkRow}>
+                  <Monogram avatar={mind.avatar} name={mind.persona.name} size={28} />
+                  <View style={styles.talkBody}>
+                    <Text style={styles.talkName} numberOfLines={1}>
+                      {mind.persona.name}
+                      {tag ? ` · ${tag}` : ''}
+                    </Text>
+                    <Text style={styles.talkText}>“{line.text}”</Text>
+                  </View>
+                </View>
+              );
+            })}
+          </Card>
+        ) : archive.postGame ? (
           <Card>
             <SectionTitle>After the game</SectionTitle>
             <View style={styles.postRow}>
@@ -237,6 +395,10 @@ const makeStyles = (colors: Palette) =>
     resultTitle: { ...TYPE.headline, color: colors.text },
     resultLine: { ...TYPE.body, color: colors.accent },
     resultMeta: { ...TYPE.caption, color: colors.textMuted },
+    replayLabel: { ...TYPE.label, color: colors.textMuted },
+    boardWrap: { alignItems: 'center', paddingVertical: S.xs },
+    boardRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+    replayControls: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     buttonRow: { flexDirection: 'row', gap: S.sm },
     flex: { flex: 1 },
     note: { ...TYPE.caption, color: colors.accent },
@@ -268,6 +430,10 @@ const makeStyles = (colors: Palette) =>
     detailSay: { ...TYPE.body, color: colors.text, fontStyle: 'italic' },
     detailReason: { ...TYPE.caption, color: colors.textMuted, lineHeight: 17 },
     detailSource: { ...TYPE.caption, color: colors.textFaint },
+    talkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: S.sm, paddingVertical: S.xs },
+    talkBody: { flex: 1, gap: 2 },
+    talkName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
+    talkText: { ...TYPE.body, color: colors.text, fontSize: 14 },
     postRow: { flexDirection: 'row', alignItems: 'flex-start', gap: S.md },
     postBody: { flex: 1, gap: 2 },
     postName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
