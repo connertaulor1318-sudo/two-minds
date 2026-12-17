@@ -168,7 +168,7 @@ export const PALETTES: Record<ThemeMode, Palette> = { dark, light };
 export const S = {
   xxs: 2,
   xs: 4,
-  s: 8,
+  sm: 8,
   md: 12,
   lg: 16,
   xl: 20,
@@ -205,7 +205,7 @@ export const TYPE = {
 export const MOOD_COLORS: Record<Mood, string> = {
   calm: '#5ED1A4',
   confident: '#5B9DFF',
-  cocky: '#B58CF7',
+  cocky: '#B58CFF',
   tilted: '#FF7A6B',
   desperate: '#FFC46B',
   resigned: '#8B94A3',
