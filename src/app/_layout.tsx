@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -42,6 +42,10 @@ function RootNavigator() {
 function Boot() {
   const colors = useColors();
   const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') void import('../ui/burn/webPreload');
+  }, []);
 
   useEffect(() => {
     let alive = true;
