@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * Everything that survives a restart, except keys.
  * Keys stay in the system secure storage (see src/providers/keys.ts).
  * v2 uses its own namespace. The v1 namespace is read once for settings, then removed.
- * v3 adds paused games, tournaments and game history. Old v2 data stays where it is.
+ * v3 adds paused games, tournaments, game history and archived minds. Old v2 mind data stays where it is.
  */
 export const STORAGE_KEYS = {
   minds: 'twominds.v2.minds',
@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
   paused: 'twominds.v3.paused',
   tournaments: 'twominds.v3.tournaments',
   history: 'twominds.v3.history',
+  archived: 'twominds.v3.archived',
 } as const;
 
 /** The v1 keys. They held the removed pre-made characters and old screens. */
@@ -50,10 +51,11 @@ export async function removeStored(key: string): Promise<void> {
   }
 }
 
-/** Clear the saved minds, table, last game, paused games, tournaments and history. Settings and keys stay. */
+/** Clear the saved minds, archive, table, last game, paused games, tournaments and history. Settings and keys stay. */
 export async function clearSavedData(): Promise<void> {
   await Promise.all([
     removeStored(STORAGE_KEYS.minds),
+    removeStored(STORAGE_KEYS.archived),
     removeStored(STORAGE_KEYS.table),
     removeStored(STORAGE_KEYS.lastGame),
     removeStored(STORAGE_KEYS.paused),
@@ -93,6 +95,11 @@ export const loadTournaments = (): Promise<unknown | null> => readStored(STORAGE
 export const saveHistory = (value: unknown): Promise<void> =>
   writeStored(STORAGE_KEYS.history, value);
 export const loadHistory = (): Promise<unknown | null> => readStored(STORAGE_KEYS.history);
+
+export const saveArchivedMinds = (value: unknown): Promise<void> =>
+  writeStored(STORAGE_KEYS.archived, value);
+export const loadArchivedMinds = (): Promise<unknown | null> =>
+  readStored(STORAGE_KEYS.archived);
 
 export const loadLegacySettings = (): Promise<unknown | null> =>
   readStored(LEGACY_KEYS.settings);

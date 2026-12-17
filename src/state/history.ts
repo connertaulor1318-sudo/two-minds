@@ -16,6 +16,12 @@ export function setHistoryState(next: GameSummary[]): void {
   history = next.slice(0, HISTORY_LIMIT);
 }
 
+/** Tests call this to start with an empty history. */
+export function resetHistoryForTests(): void {
+  history = [];
+  notify();
+}
+
 /** Add one finished game. Keeps the newest 100. */
 export function addHistory(summary: GameSummary): void {
   history = [summary, ...history].slice(0, HISTORY_LIMIT);
@@ -25,6 +31,15 @@ export function addHistory(summary: GameSummary): void {
 
 export function clearHistory(): void {
   history = [];
+  void saveHistory(history);
+  notify();
+}
+
+/** Remove every finished game where this mind played. Used when a mind is burned. */
+export function removeHistoryForMind(mindId: string): void {
+  const next = history.filter((game) => game.whiteId !== mindId && game.blackId !== mindId);
+  if (next.length === history.length) return;
+  history = next;
   void saveHistory(history);
   notify();
 }

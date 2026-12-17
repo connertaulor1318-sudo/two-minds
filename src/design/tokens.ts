@@ -36,6 +36,14 @@ export interface Palette {
   boardRing: string;
   boardCheckGlow: string;
   boardEdge: string;
+  archivePaper: string;
+  archivePaperRaised: string;
+  archiveInk: string;
+  archiveInkMuted: string;
+  archiveShelf: string;
+  archiveEdge: string;
+  ember: string;
+  ash: string;
 }
 
 const dark: Palette = {
@@ -65,6 +73,14 @@ const dark: Palette = {
   boardRing: 'rgba(18, 22, 28, 0.26)',
   boardCheckGlow: '#FF3B30',
   boardEdge: '#8B6A4B',
+  archivePaper: '#241F18',
+  archivePaperRaised: '#2C261D',
+  archiveInk: '#E8DCC3',
+  archiveInkMuted: '#B3A586',
+  archiveShelf: '#3A3125',
+  archiveEdge: '#4A3D2C',
+  ember: '#FF8A3D',
+  ash: '#3A342E',
 };
 
 const light: Palette = {
@@ -94,6 +110,14 @@ const light: Palette = {
   boardRing: 'rgba(18, 22, 28, 0.28)',
   boardCheckGlow: '#FF3B30',
   boardEdge: '#8B6A4B',
+  archivePaper: '#F2E9D6',
+  archivePaperRaised: '#EADFC8',
+  archiveInk: '#33291B',
+  archiveInkMuted: '#6B5B43',
+  archiveShelf: '#D9C9A8',
+  archiveEdge: '#C3AE87',
+  ember: '#C2571A',
+  ash: '#3B342C',
 };
 
 export const PALETTES: Record<ThemeMode, Palette> = { dark, light };

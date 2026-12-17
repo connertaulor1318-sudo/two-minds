@@ -1,10 +1,12 @@
 import { setMindsState, setTableState, validTable } from './minds';
+import { setArchivedState } from './archived';
 import { setArchive } from './lastGame';
 import { setHistoryState } from './history';
 import { setPausedState } from './paused';
 import { setTournamentsState } from './tournaments';
 import {
   sanitizeArchive,
+  sanitizeArchivedMinds,
   sanitizeHistory,
   sanitizeMinds,
   sanitizePausedGames,
@@ -15,6 +17,7 @@ import {
 import { setSettings } from './settings';
 import {
   clearLegacyData,
+  loadArchivedMinds,
   loadHistory,
   loadLastGame,
   loadLegacySettings,
@@ -46,6 +49,7 @@ export async function hydrateAppState(): Promise<void> {
       savedPaused,
       savedTournaments,
       savedHistory,
+      savedArchived,
     ] = await Promise.all([
       loadSettings(),
       loadLegacySettings(),
@@ -55,6 +59,7 @@ export async function hydrateAppState(): Promise<void> {
       loadPaused(),
       loadTournaments(),
       loadHistory(),
+      loadArchivedMinds(),
     ]);
 
     if (savedSettings) setSettings(sanitizeSettings(savedSettings));
@@ -62,6 +67,9 @@ export async function hydrateAppState(): Promise<void> {
 
     const minds = sanitizeMinds(savedMinds);
     setMindsState(minds);
+    // A mind can only live in one list. The active library wins.
+    const activeIds = new Set(minds.map((mind) => mind.id));
+    setArchivedState(sanitizeArchivedMinds(savedArchived).filter((mind) => !activeIds.has(mind.id)));
     setTableState(validTable(sanitizeTable(savedTable), minds));
     setArchive(sanitizeArchive(savedGame));
     const paused = sanitizePausedGames(savedPaused);

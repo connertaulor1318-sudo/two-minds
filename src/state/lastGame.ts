@@ -1,5 +1,5 @@
 import type { GameArchive } from '../types/archive';
-import { saveLastGame } from './storage';
+import { removeStored, saveLastGame, STORAGE_KEYS } from './storage';
 
 /** The game on the table right now, or the last one that ended. */
 let archive: GameArchive | null = null;
@@ -15,4 +15,5 @@ export function setArchive(next: GameArchive | null): void {
 
 export function clearArchive(): void {
   archive = null;
+  void removeStored(STORAGE_KEYS.lastGame);
 }
