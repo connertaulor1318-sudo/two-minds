@@ -1,4 +1,5 @@
 import type { Persona } from './persona';
+import type { CharacterProfile } from './profile';
 
 export type Side = 'w' | 'b';
 
@@ -49,6 +50,14 @@ export type AvatarChoice =
   | { kind: 'monogram'; color: MonogramColor }
   | { kind: 'photo'; uri: string };
 
+/** The playing record of one mind. */
+export interface MindRecord {
+  games: number;
+  wins: number;
+  losses: number;
+  draws: number;
+}
+
 /** One mind: the player-made bot, ready to sit on White or Black. */
 export interface Bot {
   id: string;
@@ -62,7 +71,11 @@ export interface Bot {
   temperature: number;
   /** Custom OpenAI-compatible base url. Only used when provider is "custom". */
   baseUrl?: string;
-  record: { games: number; wins: number };
+  record: MindRecord;
+  /** Elo rating. Starts at 1200 and changes after finished games against other minds. */
+  elo: number;
+  /** The local character profile page. */
+  profile: CharacterProfile;
 }
 
 export const sideLabel = (side: Side): string => (side === 'w' ? 'White' : 'Black');

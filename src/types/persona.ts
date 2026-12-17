@@ -13,6 +13,16 @@ export interface Persona {
   tagline: string;
   /** Voice and speech style. */
   voice: string;
+  /** Pace, slang, favourite words, formality. */
+  speechStyle: string;
+  /** Warm, cold, chaotic, proud… */
+  temperament: string;
+  /** What the mind finds funny, or how dry it is. */
+  humour: string;
+  /** What the mind is afraid of or hates in a game. */
+  fears: string;
+  /** How the character likes to play: gambits, quiet builds, attacks, trades. */
+  chessStyle: string;
   catchphrases: string[];
   risk: Risk;
   angryTriggers: string;
@@ -30,6 +40,11 @@ export const PERSONA_LIMITS = {
   name: 28,
   tagline: 60,
   voice: 200,
+  speechStyle: 200,
+  temperament: 120,
+  humour: 120,
+  fears: 120,
+  chessStyle: 200,
   catchphrases: 3,
   catchphraseLength: 40,
   field: 200,
@@ -43,6 +58,11 @@ export function blankPersona(): Persona {
     name: '',
     tagline: '',
     voice: '',
+    speechStyle: '',
+    temperament: '',
+    humour: '',
+    fears: '',
+    chessStyle: '',
     catchphrases: [],
     risk: 3,
     angryTriggers: '',
@@ -64,6 +84,11 @@ export const PERSONA_SHEET_FIELDS: readonly { label: string; key: keyof Persona 
   { label: 'NAME', key: 'name' },
   { label: 'TAGLINE', key: 'tagline' },
   { label: 'VOICE', key: 'voice' },
+  { label: 'SPEECH_STYLE', key: 'speechStyle' },
+  { label: 'TEMPERAMENT', key: 'temperament' },
+  { label: 'HUMOUR', key: 'humour' },
+  { label: 'FEARS', key: 'fears' },
+  { label: 'CHESS_STYLE', key: 'chessStyle' },
   { label: 'CATCHPHRASES', key: 'catchphrases' },
   { label: 'RISK', key: 'risk' },
   { label: 'ANGRY_TRIGGERS', key: 'angryTriggers' },

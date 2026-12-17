@@ -1,5 +1,7 @@
-import type { Mood, Side } from './bot';
+import type { Bot, MindRecord, Mood, Side } from './bot';
 import type { Persona } from './persona';
+import type { CharacterProfile } from './profile';
+import type { MoodState } from '../logic/mood';
 
 /** What one model call is given. The prompt builder turns this into messages. */
 export interface LegalMove {
@@ -11,6 +13,51 @@ export interface LegalMove {
   promotion: boolean;
   /** Material points of the captured piece, 0 if it is not a capture. */
   capturedValue: number;
+}
+
+/** One line of table talk between the two minds. */
+export type TalkPhase = 'opening' | 'move' | 'closing';
+
+export interface TalkLine {
+  id: string;
+  side: Side;
+  phase: TalkPhase;
+  text: string;
+  mood: Mood;
+  /** Move number this line belongs to, if any. */
+  ply: number | null;
+  /** SAN of the move this line belongs to, if any. */
+  san: string | null;
+  /** Id of the line this one answers, if any. */
+  replyTo: string | null;
+}
+
+/** What a mind can see about the opponent before it speaks or moves. */
+export interface OpponentSummary {
+  name: string;
+  title: string;
+  bio: string;
+  chessStyle: string;
+  temperament: string;
+  elo: number;
+  record: MindRecord;
+  /** The other mind's mood right now. */
+  mood: Mood;
+}
+
+/** A plain talk call: opening or closing line. */
+export interface TalkRequest {
+  side: Side;
+  kind: 'opening' | 'closing';
+  persona: Persona;
+  profile: CharacterProfile;
+  opponent: OpponentSummary;
+  mood: Mood;
+  temperature: number;
+  conversation: TalkLine[];
+  /** Short notes about the board or the result. */
+  situation: string;
+  retryNote?: string;
 }
 
 export interface MoveRequest {
@@ -26,8 +73,13 @@ export interface MoveRequest {
   hintLevel: number;
   persona: Persona;
   temperature: number;
-  /** Table talk so far this game, newest last. */
+  /** Table talk so far this game, newest last. Kept for older callers. */
   tableTalk: { name: string; say: string }[];
+  /** The conversation so far, oldest first. */
+  conversation: TalkLine[];
+  /** Public facts about the opponent. */
+  opponent?: OpponentSummary;
+  opponentName?: string;
   /** Set on the single retry: what was wrong with the first reply. */
   retryNote?: string;
 }
@@ -54,6 +106,10 @@ export interface ChatMessage {
 export interface MoveClient {
   id: string;
   complete(messages: ChatMessage[], request: MoveRequest): Promise<string>;
+  /** Optional: a plain talk call (opening or closing line). */
+  talk?(messages: ChatMessage[], request: TalkRequest): Promise<string>;
+  /** Optional: a plain text call with its own temperature, used for profiles. */
+  completeText?(messages: ChatMessage[], temperature: number): Promise<string>;
 }
 
 export type MoveSource = 'model' | 'retry' | 'blunder' | 'fallback' | 'resign' | 'manual';
@@ -99,6 +155,12 @@ export interface GameSnapshot {
   resigned: Side | null;
   /** Winning side, null for a draw or a running game. */
   winner: Side | null;
+  /** Every talk line this game, oldest first. */
+  conversation: TalkLine[];
+  /** True when the opening exchange is done (or talk is set to moves only). */
+  openingDone: boolean;
+  /** True when the closing exchange is done (or talk is set to moves only). */
+  closingDone: boolean;
 }
 
 export interface TurnResult {
@@ -108,4 +170,36 @@ export interface TurnResult {
   error?: string;
   /** A problem the app cannot fix by retrying. The screen stops the game. */
   fatal?: string;
+}
+
+/** The full serializable state of one game, used for pause and resume. */
+export interface EngineState {
+  status: GameStatus;
+  result: string | null;
+  resigned: Side | null;
+  winner: Side | null;
+  callCount: number;
+  speedMs: number;
+  fullTalk: boolean;
+  startedAt: number;
+  /** Move records in order. Replaying their UCI moves rebuilds the exact FEN. */
+  moves: MoveRecord[];
+  moods: { w: MoodState; b: MoodState };
+  conversation: TalkLine[];
+  openingSpoken: Side[];
+  closingSpoken: Side[];
+  bots: { white: Bot; black: Bot };
+  /** FEN at save time. Used as a check on restore. */
+  fen: string;
+  /** Side the human wants at the bottom, if any. */
+  orientation?: Side;
+}
+
+/** A game can be resumed exactly when this state is loaded. */
+export interface EngineOptions {
+  rng?: () => number;
+  speedMs?: number;
+  fullTalk?: boolean;
+  startedAt?: number;
+  state?: EngineState;
 }
