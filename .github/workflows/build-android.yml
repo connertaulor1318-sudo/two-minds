@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   android:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -43,16 +43,18 @@ jobs:
       - name: Generate the Android project
         run: npx expo prebuild --platform android --clean --no-install
 
-      # Skia compiles C++ for each ABI. Keep the build small and steady so it
-      # fits in the runner memory: two phone ABIs, two workers, capped heap.
-      # Only edit existing lines: the Expo gradle.properties has no final newline.
+      # Skia compiles C++ with the NDK for each ABI. Keep the build small and
+      # steady so it fits in the runner memory: one phone ABI, one worker,
+      # capped heap and a small Kotlin daemon. Only edit existing lines: the
+      # Expo gradle.properties has no final newline.
       - name: Tune Gradle for the build
         working-directory: android
         run: |
-          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m/' gradle.properties
-          sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=armeabi-v7a,arm64-v8a/' gradle.properties
+          sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx2g -XX:MaxMetaspaceSize=512m/' gradle.properties
+          sed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' gradle.properties
           sed -i 's/^org.gradle.parallel=.*/org.gradle.parallel=false/' gradle.properties
-          grep -E '^(org.gradle.jvmargs|reactNativeArchitectures|org.gradle.parallel)=' gradle.properties
+          printf '\nkotlin.daemon.jvmargs=-Xmx1g\norg.gradle.workers.max=1\n' >> gradle.properties
+          grep -E '^(org.gradle.jvmargs|reactNativeArchitectures|org.gradle.parallel|kotlin.daemon.jvmargs|org.gradle.workers.max)=' gradle.properties
 
       # The native C++ compile can peak over the runner RAM. Swap keeps the
       # build alive instead of letting the system kill the runner process.
@@ -68,10 +70,10 @@ jobs:
       - name: Build the release APK
         working-directory: android
         env:
-          CMAKE_BUILD_PARALLEL_LEVEL: '2'
+          CMAKE_BUILD_PARALLEL_LEVEL: '1'
         run: |
           set -o pipefail
-          ./gradlew assembleRelease --no-daemon --max-workers=2 2>&1 | tee /tmp/gradle.log
+          ./gradlew assembleRelease --no-daemon --max-workers=1 2>&1 | tee /tmp/gradle.log
 
       - name: Collect the build log on failure
         if: failure()
