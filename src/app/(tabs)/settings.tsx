@@ -13,6 +13,7 @@ import {
   updateMind,
 } from '../../state/minds';
 import { clearArchive } from '../../state/lastGame';
+import { resetArchived } from '../../state/archived';
 import { resetPaused } from '../../state/paused';
 import { resetTournaments } from '../../state/tournaments';
 import { clearHistory } from '../../state/history';
@@ -22,6 +23,7 @@ import { useColors, useStyles } from '../../state/theme';
 import type { ThemePreference } from '../../design/tokens';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { ProviderFields } from '../../components/ProviderFields';
+import { ArchivePanel } from '../../components/ArchivePanel';
 import { Button } from '../../ui/Button';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
 import { Chip, Segmented } from '../../ui/Controls';
@@ -51,12 +53,20 @@ const TALK_MODES = [
   { value: 'moves', label: 'Moves only' },
 ] as const;
 
+const SECTIONS = [
+  { value: 'general', label: 'General' },
+  { value: 'archive', label: 'Archive' },
+] as const;
+
+type Section = (typeof SECTIONS)[number]['value'];
+
 export default function SettingsScreen() {
   const colors = useColors();
   const styles = useStyles(makeStyles);
   const router = useRouter();
   const [table, setTable] = useState(() => getTableBots());
   const [settings, setLocalSettings] = useState(() => getSettings());
+  const [section, setSection] = useState<Section>('general');
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmKeys, setConfirmKeys] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -104,6 +114,7 @@ export default function SettingsScreen() {
 
   const resetData = async () => {
     resetMinds();
+    resetArchived();
     resetPaused();
     resetTournaments();
     clearHistory();
@@ -127,6 +138,12 @@ export default function SettingsScreen() {
           <Text style={styles.title}>Settings</Text>
         </View>
 
+        <Segmented options={SECTIONS} value={section} onChange={setSection} />
+
+        {section === 'archive' ? (
+          <ArchivePanel />
+        ) : (
+          <>
         <Card>
           <SectionTitle>Appearance</SectionTitle>
           <Segmented
@@ -254,8 +271,8 @@ export default function SettingsScreen() {
           <SectionTitle>Data</SectionTitle>
           <Hint>
             {getMinds().length} {getMinds().length === 1 ? 'mind' : 'minds'} saved on this device.
-            Clearing removes the minds, the table, the last game, ongoing games, tournaments and
-            history. Settings and keys stay.
+            Clearing removes the minds, the archive, the table, the last game, ongoing games,
+            tournaments and history. Settings and keys stay.
           </Hint>
           <Button label="Clear saved minds and games" onPress={() => setConfirmClear(true)} />
           <Button
@@ -268,7 +285,7 @@ export default function SettingsScreen() {
 
         <Card>
           <SectionTitle>About</SectionTitle>
-          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '3.0.0'}</Text>
+          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '3.0.1'}</Text>
           <Text style={styles.aboutText}>
             Two AI minds play each other on one board. They talk before, during and after the game,
             and both can misplay when their mood turns. Host tournaments for 3 to 8 minds, pause
@@ -284,6 +301,8 @@ export default function SettingsScreen() {
             appear in the game log or a saved mind.
           </Text>
         </Card>
+          </>
+        )}
       </ScrollView>
 
       <Dialog
