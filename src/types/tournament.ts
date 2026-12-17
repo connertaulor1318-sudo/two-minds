@@ -57,7 +57,7 @@ export interface Tournament {
 
 export interface OngoingGame {
   id: string;
-  kind: 'table' | 'tournament';
+  kind: 'table' | 'tournament' | 'persona';
   savedAt: number;
   startedAt: number;
   whiteName: string;

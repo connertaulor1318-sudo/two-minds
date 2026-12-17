@@ -61,7 +61,7 @@ export interface MindRecord {
 /** One mind: the player-made bot, ready to sit on White or Black. */
 export interface Bot {
   id: string;
-  /** The side this copy plays. A saved mind keeps 'w'; the table copy gets its slot side. */
+  /** The side this copy plays. Side is 'w' for a saved mind; table copies get their slot side. */
   side: Side;
   persona: Persona;
   avatar: AvatarChoice;
@@ -77,6 +77,9 @@ export interface Bot {
   /** The local character profile page. */
   profile: CharacterProfile;
 }
+
+/** The id of the human player in a human vs persona game. Not a mind in the library. */
+export const HUMAN_ID = 'human-player';
 
 export const sideLabel = (side: Side): string => (side === 'w' ? 'White' : 'Black');
 
