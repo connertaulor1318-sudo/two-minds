@@ -3,6 +3,7 @@ import type { Bot, Mood, Side } from '../types/bot';
 import { otherSide } from '../types/bot';
 import type {
   ChatMessage,
+  EngineState,
   GameSnapshot,
   GameStatus,
   LegalMove,
@@ -11,9 +12,14 @@ import type {
   MoveRecord,
   MoveRequest,
   MoveSource,
+  OpponentSummary,
+  TalkLine,
+  TalkPhase,
+  TalkRequest,
   TurnResult,
 } from '../types/game';
 import { buildMessages } from '../prompts/move';
+import { buildTalkMessages, fallbackTalkLine, parseTalkLine } from '../prompts/talk';
 import { PIECE_VALUES, isPawnPush, kingSquare, materialFromFen, splitUci } from './chessView';
 import { effectiveBlunderChance, effectiveTemperature } from './difficulty';
 import { advanceMood, createMoodState, looksLikeTaunt, type MoodEvent, type MoodState } from './mood';
@@ -21,11 +27,9 @@ import { parseMoveReply } from './reply';
 import { ProviderError } from '../providers/errors';
 import { blunderLine, fallbackLine, pickBlunderMove, pickFallbackMove } from './fallback';
 import { createRng } from './random';
+import type { EngineOptions } from '../types/game';
 
-export interface EngineOptions {
-  rng?: () => number;
-  speedMs?: number;
-}
+export type { EngineOptions };
 
 export interface BotsBySide {
   white: Bot;
@@ -54,9 +58,16 @@ export interface TableLine {
   san: string;
 }
 
+export interface TalkTurnResult {
+  line: TalkLine | null;
+  calls: number;
+  error?: string;
+}
+
 /**
  * The whole game, without React. One `playTurn` call makes one model call
  * (plus at most one retry) and applies exactly one legal move.
+ * `playOpening` and `playClosing` make the two minds talk before and after the game.
  * `playManualMove` applies a move a person made by hand in Step mode.
  */
 export class GameEngine {
@@ -64,6 +75,10 @@ export class GameEngine {
   private bots: BotsBySide;
   private moods: Record<Side, MoodState> = { w: createMoodState(), b: createMoodState() };
   private records: MoveRecord[] = [];
+  private lines: TalkLine[] = [];
+  private talkSeq = 1;
+  private openingSpoken: Side[] = [];
+  private closingSpoken: Side[] = [];
   private status: GameStatus = 'playing';
   private result: string | null = null;
   private resigned: Side | null = null;
@@ -71,11 +86,17 @@ export class GameEngine {
   private callCount = 0;
   private speedMs: number;
   private rng: () => number;
+  private fullTalk: boolean;
+  private startedAt: number;
+  private orientation?: Side;
 
   constructor(bots: BotsBySide, options: EngineOptions = {}) {
     this.bots = { white: { ...bots.white }, black: { ...bots.black } };
     this.rng = options.rng ?? createRng(Date.now());
     this.speedMs = options.speedMs ?? 900;
+    this.fullTalk = options.fullTalk ?? true;
+    this.startedAt = options.startedAt ?? Date.now();
+    if (options.state) this.restore(options.state);
   }
 
   botFor(side: Side): Bot {
@@ -111,7 +132,7 @@ export class GameEngine {
     this.winner = otherSide(side);
   }
 
-  /** Table talk, oldest first. */
+  /** Table talk, oldest first. One line per move that had something said. */
   talk(): TableLine[] {
     return this.records.map((record) => ({
       ply: record.ply,
@@ -143,6 +164,9 @@ export class GameEngine {
       speedMs: this.speedMs,
       resigned: this.resigned,
       winner: this.winner,
+      conversation: [...this.lines],
+      openingDone: !this.fullTalk || (this.openingSpoken.includes('w') && this.openingSpoken.includes('b')),
+      closingDone: !this.fullTalk || (this.closingSpoken.includes('w') && this.closingSpoken.includes('b')),
     };
   }
 
@@ -172,11 +196,26 @@ export class GameEngine {
     return history.slice(history.length - window);
   }
 
+  private opponentSummary(side: Side): OpponentSummary {
+    const opp = this.botFor(otherSide(side));
+    return {
+      name: opp.persona.name || 'Unnamed mind',
+      title: opp.profile?.title ?? '',
+      bio: opp.profile?.bio ?? '',
+      chessStyle: opp.persona.chessStyle ?? '',
+      temperament: opp.persona.temperament ?? '',
+      elo: opp.elo ?? 1200,
+      record: opp.record ?? { games: 0, wins: 0, losses: 0, draws: 0 },
+      mood: this.moods[otherSide(side)].mood,
+    };
+  }
+
   private buildRequest(side: Side, legal: LegalMove[], retryNote?: string): MoveRequest {
     const bot = this.botFor(side);
     const fen = this.chess.fen();
     const material = materialFromFen(fen);
     const mood = this.moods[side].mood;
+    const opponent = this.opponentSummary(side);
     return {
       side,
       ply: this.chess.history().length + 1,
@@ -188,16 +227,129 @@ export class GameEngine {
       hintLevel: bot.difficulty.hintLevel,
       persona: bot.persona,
       temperature: effectiveTemperature(bot.difficulty, mood, bot.temperature),
-      tableTalk: this.records
-        .slice(-6)
-        .map((record) => ({ name: this.botFor(record.side).persona.name, say: record.say })),
+      tableTalk: this.lines.slice(-6).map((line) => ({
+        name: this.botFor(line.side).persona.name,
+        say: line.text,
+      })),
+      conversation: this.lines.slice(-8),
+      opponent,
+      opponentName: opponent.name,
       retryNote,
+    };
+  }
+
+  private buildTalkRequest(side: Side, kind: 'opening' | 'closing'): TalkRequest {
+    const bot = this.botFor(side);
+    const opponent = this.opponentSummary(side);
+    const mood = this.moods[side].mood;
+    let situation: string;
+    if (kind === 'opening') {
+      const white = this.botFor('w');
+      const black = this.botFor('b');
+      situation = `White: ${white.persona.name} (Elo ${white.elo ?? 1200}) vs Black: ${black.persona.name} (Elo ${black.elo ?? 1200}). No moves yet. ${
+        side === 'w' ? 'You speak first.' : `${white.persona.name} just spoke. Answer them.`
+      }`;
+    } else {
+      situation = `${this.result ?? 'Game over.'} ${this.records.length} moves were played. ${
+        this.winner === side ? 'You won.' : this.winner ? 'You lost.' : 'It is a draw.'
+      }`;
+    }
+    return {
+      side,
+      kind,
+      persona: bot.persona,
+      profile: bot.profile,
+      opponent,
+      mood,
+      temperature: effectiveTemperature(bot.difficulty, mood, bot.temperature),
+      conversation: kind === 'closing' ? this.lines.slice(-10) : [...this.lines],
+      situation,
     };
   }
 
   /** The messages one turn sends. Built here, so every provider sees the same prompt. */
   messagesFor(request: MoveRequest): ChatMessage[] {
     return buildMessages(request, this.botFor(request.side).difficulty);
+  }
+
+  /** Which side still has to give its opening line, or null when the opening is done. */
+  nextOpeningSide(): Side | null {
+    if (!this.fullTalk) return null;
+    if (!this.openingSpoken.includes('w')) return 'w';
+    if (!this.openingSpoken.includes('b')) return 'b';
+    return null;
+  }
+
+  /** Which side still has to give its closing line, or null when the closing is done. */
+  nextClosingSide(): Side | null {
+    if (!this.fullTalk) return null;
+    if (this.status !== 'over') return null;
+    const order: Side[] = this.winner ? [otherSide(this.winner), this.winner] : ['w', 'b'];
+    return order.find((side) => !this.closingSpoken.includes(side)) ?? null;
+  }
+
+  private pushLine(
+    side: Side,
+    phase: TalkPhase,
+    text: string,
+    mood: Mood,
+    ply: number | null,
+    san: string | null,
+  ): TalkLine {
+    const previous = this.lines[this.lines.length - 1] ?? null;
+    const line: TalkLine = {
+      id: `t${this.talkSeq}`,
+      side,
+      phase,
+      text: text.trim().slice(0, 260),
+      mood,
+      ply,
+      san,
+      replyTo: previous && previous.side !== side ? previous.id : null,
+    };
+    this.talkSeq += 1;
+    this.lines.push(line);
+    return line;
+  }
+
+  /** Opening line for the next side. One talk call, with a local fallback line. */
+  async playOpening(client: MoveClient): Promise<TalkTurnResult> {
+    const side = this.nextOpeningSide();
+    if (!side) return { line: null, calls: 0 };
+    return this.runTalk(client, side, 'opening');
+  }
+
+  /** Closing line for the next side. The loser speaks first, then the winner. */
+  async playClosing(client: MoveClient): Promise<TalkTurnResult> {
+    const side = this.nextClosingSide();
+    if (!side) return { line: null, calls: 0 };
+    return this.runTalk(client, side, 'closing');
+  }
+
+  private async runTalk(client: MoveClient, side: Side, kind: 'opening' | 'closing'): Promise<TalkTurnResult> {
+    const request = this.buildTalkRequest(side, kind);
+    let text = '';
+    let calls = 0;
+    let error: string | undefined;
+    if (client.talk) {
+      calls = 1;
+      this.callCount += 1;
+      try {
+        const raw = await client.talk(buildTalkMessages(request), request);
+        text = parseTalkLine(raw);
+        if (!text) error = 'The model reply was empty.';
+      } catch (err) {
+        error = err instanceof Error ? err.message : 'The talk call failed.';
+      }
+    }
+    if (!text) text = fallbackTalkLine(request);
+    const line = this.pushLine(side, kind, text, request.mood, null, null);
+    if (kind === 'opening') {
+      if (!this.openingSpoken.includes(side)) this.openingSpoken.push(side);
+    } else if (!this.closingSpoken.includes(side)) {
+      this.closingSpoken.push(side);
+    }
+    return { line, calls, error };
   }
 
   /**
@@ -303,6 +455,10 @@ export class GameEngine {
       fromModel: meta.source === 'model' || meta.source === 'retry',
     };
     this.records.push(record);
+
+    if (meta.say.trim().length > 0) {
+      this.pushLine(side, 'move', meta.say, moodAfter, ply, applied.san);
+    }
 
     if (this.chess.isGameOver()) {
       this.status = 'over';
@@ -431,6 +587,82 @@ export class GameEngine {
       reason: 'played by hand',
       source: 'manual',
       calls: 0,
+    });
+  }
+
+  /** Count model calls made outside the engine (for example a profile self-update). */
+  noteCalls(count: number): void {
+    if (count > 0) this.callCount += Math.round(count);
+  }
+
+  setOrientation(side: Side | undefined): void {
+    this.orientation = side;
+  }
+
+  /** Full serializable state. Restoring it gives the same board, moods and talk. */
+  exportState(): EngineState {
+    return {
+      status: this.status,
+      result: this.result,
+      resigned: this.resigned,
+      winner: this.winner,
+      callCount: this.callCount,
+      speedMs: this.speedMs,
+      fullTalk: this.fullTalk,
+      startedAt: this.startedAt,
+      moves: this.records.map((record) => ({ ...record, material: { ...record.material } })),
+      moods: { w: { ...this.moods.w }, b: { ...this.moods.b } },
+      conversation: this.lines.map((line) => ({ ...line })),
+      openingSpoken: [...this.openingSpoken],
+      closingSpoken: [...this.closingSpoken],
+      bots: {
+        white: JSON.parse(JSON.stringify(this.bots.white)) as Bot,
+        black: JSON.parse(JSON.stringify(this.bots.black)) as Bot,
+      },
+      fen: this.chess.fen(),
+      orientation: this.orientation,
+    };
+  }
+
+  /** Restore every field from a saved state. Moves are replayed to rebuild the board. */
+  private restore(state: EngineState): void {
+    this.chess = new Chess();
+    const valid: MoveRecord[] = [];
+    for (const record of state.moves) {
+      try {
+        if (record.uci.length >= 4) {
+          this.applyUci(record.uci);
+          valid.push({ ...record, material: { ...record.material } });
+        }
+      } catch {
+        break;
+      }
+    }
+    this.records = valid;
+    this.moods = { w: { ...state.moods.w }, b: { ...state.moods.b } };
+    this.lines = state.conversation.map((line) => ({ ...line }));
+    this.openingSpoken = [...state.openingSpoken];
+    this.closingSpoken = [...state.closingSpoken];
+    this.status = state.status;
+    this.result = state.result;
+    this.resigned = state.resigned;
+    this.winner = state.winner;
+    this.callCount = state.callCount;
+    this.speedMs = state.speedMs;
+    this.fullTalk = state.fullTalk;
+    this.startedAt = state.startedAt;
+    this.orientation = state.orientation;
+    this.talkSeq = this.lines.length + 1;
+  }
+
+  /** Build an engine from a saved state. */
+  static fromState(state: EngineState, options: { rng?: () => number; speedMs?: number; fullTalk?: boolean } = {}): GameEngine {
+    return new GameEngine(state.bots, {
+      rng: options.rng,
+      speedMs: options.speedMs ?? state.speedMs,
+      fullTalk: options.fullTalk ?? state.fullTalk,
+      startedAt: state.startedAt,
+      state,
     });
   }
 }
