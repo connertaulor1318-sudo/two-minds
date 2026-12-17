@@ -280,7 +280,10 @@ export function sanitizeTalkLines(raw: unknown): TalkLine[] {
     const body = text(data.text, 280);
     if (!side || !body) continue;
     const phaseRaw = String(data.phase);
-    const phase = phaseRaw === 'opening' || phaseRaw === 'closing' ? phaseRaw : 'move';
+    const phase =
+      phaseRaw === 'opening' || phaseRaw === 'closing' || phaseRaw === 'chat' || phaseRaw === 'reaction'
+        ? phaseRaw
+        : 'move';
     lines.push({
       id: text(data.id, 20) || `t${lines.length + 1}`,
       side,
@@ -290,6 +293,7 @@ export function sanitizeTalkLines(raw: unknown): TalkLine[] {
       ply: typeof data.ply === 'number' ? count(data.ply, 1, 10000, 1) : null,
       san: typeof data.san === 'string' ? text(data.san, 12) || null : null,
       replyTo: typeof data.replyTo === 'string' ? text(data.replyTo, 20) || null : null,
+      ...(data.speaker === 'human' ? { speaker: 'human' as const } : {}),
     });
     if (lines.length >= 400) break;
   }
@@ -385,6 +389,7 @@ export function sanitizeEngineState(raw: unknown): EngineState | null {
     bots,
     fen: text(data.fen, 120, 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'),
     orientation: sideOf(data.orientation) ?? undefined,
+    humanSide: sideOf(data.humanSide) ?? null,
   };
 }
 
@@ -400,7 +405,8 @@ export function sanitizePausedGames(raw: unknown): PausedGame[] {
     const id = text(data.id, 80);
     if (!id || seen.has(id)) continue;
     seen.add(id);
-    const kind = data.kind === 'tournament' ? 'tournament' : 'table';
+    const kind =
+      data.kind === 'tournament' ? 'tournament' : data.kind === 'persona' ? 'persona' : 'table';
     list.push({
       id,
       kind,

@@ -1,4 +1,4 @@
-import type { Bot, MindRecord, Side } from '../types/bot';
+import { HUMAN_ID, type Bot, type MindRecord, type Side } from '../types/bot';
 import { blankProfile } from '../types/profile';
 import { blankPersona, PERSONA_LIMITS } from '../types/persona';
 import { DEFAULT_TEMPERATURE, difficultyFor } from '../logic/difficulty';
@@ -184,6 +184,9 @@ export interface GameRecordInput {
   result: string;
   tournamentId?: string | null;
   tournamentName?: string | null;
+  /** Names for history, used when one side is the human player. */
+  whiteName?: string;
+  blackName?: string;
   /** Skip history when a caller records a table result only. */
   addToHistory?: boolean;
 }
@@ -203,17 +206,23 @@ export interface GameRecordResult {
  * Returns null when one of the minds no longer exists. Nothing is changed then.
  */
 export function recordGameResult(input: GameRecordInput): GameRecordResult | null {
-  const white = getMind(input.whiteId);
-  const black = getMind(input.blackId);
-  if (!white || !black) return null;
-  const change = eloForGame(white.elo ?? START_ELO, black.elo ?? START_ELO, input.winner);
+  // The human player is not a mind in the library. It plays at the starting Elo.
+  const white = input.whiteId === HUMAN_ID ? null : getMind(input.whiteId);
+  const black = input.blackId === HUMAN_ID ? null : getMind(input.blackId);
+  if ((input.whiteId !== HUMAN_ID && !white) || (input.blackId !== HUMAN_ID && !black)) return null;
+  if (!white && !black) return null;
+  const change = eloForGame(
+    white?.elo ?? START_ELO,
+    black?.elo ?? START_ELO,
+    input.winner,
+  );
   const whiteOutcome = input.winner === 'w' ? 'win' : input.winner === 'b' ? 'loss' : 'draw';
   const blackOutcome = input.winner === 'b' ? 'win' : input.winner === 'w' ? 'loss' : 'draw';
-  const whiteNext = withOutcome(white, whiteOutcome, change.whiteAfter);
-  const blackNext = withOutcome(black, blackOutcome, change.blackAfter);
+  const whiteNext = white ? withOutcome(white, whiteOutcome, change.whiteAfter) : null;
+  const blackNext = black ? withOutcome(black, blackOutcome, change.blackAfter) : null;
   minds = minds.map((mind) => {
-    if (mind.id === white.id) return whiteNext;
-    if (mind.id === black.id) return blackNext;
+    if (whiteNext && mind.id === white?.id) return whiteNext;
+    if (blackNext && mind.id === black?.id) return blackNext;
     return mind;
   });
   void saveMinds(minds);
@@ -223,10 +232,10 @@ export function recordGameResult(input: GameRecordInput): GameRecordResult | nul
     summary = {
       id: `game-${Date.now().toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`,
       at: Date.now(),
-      whiteId: white.id,
-      blackId: black.id,
-      whiteName: white.persona.name,
-      blackName: black.persona.name,
+      whiteId: input.whiteId,
+      blackId: input.blackId,
+      whiteName: input.whiteName ?? white?.persona.name ?? 'You',
+      blackName: input.blackName ?? black?.persona.name ?? 'You',
       winner: input.winner,
       result: input.result,
       whiteEloBefore: change.whiteBefore,
