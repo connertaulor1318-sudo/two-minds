@@ -13,6 +13,9 @@ import {
   updateMind,
 } from '../../state/minds';
 import { clearArchive } from '../../state/lastGame';
+import { resetPaused } from '../../state/paused';
+import { resetTournaments } from '../../state/tournaments';
+import { clearHistory } from '../../state/history';
 import { getSettings, updateSettings } from '../../state/settings';
 import { clearSavedData } from '../../state/storage';
 import { useColors, useStyles } from '../../state/theme';
@@ -37,6 +40,16 @@ const THEMES: { value: ThemePreference; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'system', label: 'System' },
 ];
+
+const ON_OFF = [
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' },
+] as const;
+
+const TALK_MODES = [
+  { value: 'full', label: 'Full' },
+  { value: 'moves', label: 'Moves only' },
+] as const;
 
 export default function SettingsScreen() {
   const colors = useColors();
@@ -91,6 +104,9 @@ export default function SettingsScreen() {
 
   const resetData = async () => {
     resetMinds();
+    resetPaused();
+    resetTournaments();
+    clearHistory();
     clearArchive();
     await clearSavedData();
     setConfirmClear(false);
@@ -122,6 +138,19 @@ export default function SettingsScreen() {
             }}
           />
           <Hint>Dark is the default. The theme changes at once, on every screen.</Hint>
+          <Text style={styles.fieldLabel}>Eval bar next to the board</Text>
+          <Segmented
+            options={ON_OFF}
+            value={settings.showEvalBar ? 'on' : 'off'}
+            onChange={(value) => {
+              updateSettings({ showEvalBar: value === 'on' });
+              setLocalSettings(getSettings());
+            }}
+          />
+          <Hint>
+            The bar is light for White and dark for Black. It shows a score like +1.2 and works
+            offline, in games, Step mode, saved games, tournaments and the log replay.
+          </Hint>
         </Card>
 
         <Card>
@@ -154,6 +183,32 @@ export default function SettingsScreen() {
             {settings.costCap === 0
               ? 'No cap. The game runs until it ends.'
               : `The game pauses at ${settings.costCap} calls and asks before it continues.`}
+          </Hint>
+          <Text style={styles.fieldLabel}>Conversation</Text>
+          <Segmented
+            options={TALK_MODES}
+            value={settings.talkMode}
+            onChange={(value) => {
+              updateSettings({ talkMode: value });
+              setLocalSettings(getSettings());
+            }}
+          />
+          <Hint>
+            Full adds a short opening before the first move and a closing after the game. Moves
+            only keeps the talk on moves. This applies to new games.
+          </Hint>
+          <Text style={styles.fieldLabel}>Minds update their own profiles after games</Text>
+          <Segmented
+            options={ON_OFF}
+            value={settings.profileUpdates ? 'on' : 'off'}
+            onChange={(value) => {
+              updateSettings({ profileUpdates: value === 'on' });
+              setLocalSettings(getSettings());
+            }}
+          />
+          <Hint>
+            After a table game each mind can add a line to its own profile. In a tournament, only
+            the champion does. With Mock or no key this is free and stays on the phone.
           </Hint>
         </Card>
 
@@ -199,9 +254,10 @@ export default function SettingsScreen() {
           <SectionTitle>Data</SectionTitle>
           <Hint>
             {getMinds().length} {getMinds().length === 1 ? 'mind' : 'minds'} saved on this device.
-            Clearing removes the minds, the table and the last game. Settings and keys stay.
+            Clearing removes the minds, the table, the last game, ongoing games, tournaments and
+            history. Settings and keys stay.
           </Hint>
-          <Button label="Clear saved minds and last game" onPress={() => setConfirmClear(true)} />
+          <Button label="Clear saved minds and games" onPress={() => setConfirmClear(true)} />
           <Button
             label="Remove all keys from this device"
             variant="danger"
@@ -212,10 +268,11 @@ export default function SettingsScreen() {
 
         <Card>
           <SectionTitle>About</SectionTitle>
-          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '2.0.2'}</Text>
+          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '3.0.0'}</Text>
           <Text style={styles.aboutText}>
-            Two AI minds play each other on one board. Both sides are written by the player, and
-            both can misplay when their mood turns. This app does not scrape or automate any chess
+            Two AI minds play each other on one board. They talk before, during and after the game,
+            and both can misplay when their mood turns. Host tournaments for 3 to 8 minds, pause
+            and resume games, and watch Elo change. This app does not scrape or automate any chess
             site.
           </Text>
           <Text style={styles.aboutText}>
@@ -231,12 +288,13 @@ export default function SettingsScreen() {
 
       <Dialog
         visible={confirmClear}
-        title="Clear saved minds?"
+        title="Clear saved minds and games?"
         onClose={() => setConfirmClear(false)}
       >
         <Text style={styles.dialogText}>
-          This deletes every mind, the two table slots and the last game on this device. Your keys
-          and settings stay. You will start again with two new minds.
+          This deletes every mind, the two table slots, the last game, ongoing games, tournaments
+          and history on this device. Your keys and settings stay. You will start again with two
+          new minds.
         </Text>
         <View style={styles.dialogButtons}>
           <Button label="Yes, clear it" variant="danger" onPress={() => void resetData()} style={styles.flex} />

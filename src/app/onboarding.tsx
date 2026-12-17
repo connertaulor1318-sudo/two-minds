@@ -5,6 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import type { DifficultyId, Side } from '../types/bot';
 import { blankPersona, PERSONA_LIMITS, type Risk } from '../types/persona';
 import { DIFFICULTY_LABELS, difficultyFor } from '../logic/difficulty';
+import { autoProfile } from '../logic/profile';
 import { createMind, getMinds, getTableSlots, setSlot, upsertMind } from '../state/minds';
 import { useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
@@ -31,17 +32,19 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
   const create = () => {
     if (!canCreate) return;
     const difficulty = difficultyFor(preset);
+    const persona = {
+      ...blankPersona(),
+      name: name.trim().slice(0, PERSONA_LIMITS.name),
+      tagline: tagline.trim().slice(0, PERSONA_LIMITS.tagline),
+      voice: voice.trim().slice(0, PERSONA_LIMITS.voice),
+      risk: risk as Risk,
+    };
     const mind = createMind({
-      persona: {
-        ...blankPersona(),
-        name: name.trim().slice(0, PERSONA_LIMITS.name),
-        tagline: tagline.trim().slice(0, PERSONA_LIMITS.tagline),
-        voice: voice.trim().slice(0, PERSONA_LIMITS.voice),
-        risk: risk as Risk,
-      },
+      persona,
       difficulty,
       temperature: difficulty.temperature,
       avatar: { kind: 'monogram', color },
+      profile: autoProfile(persona),
     });
     upsertMind(mind);
     setSlot(side, mind.id);
