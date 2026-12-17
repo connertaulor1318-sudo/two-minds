@@ -1,6 +1,10 @@
-import type { Bot, Side } from '../types/bot';
+import type { Bot, MindRecord, Side } from '../types/bot';
+import { blankProfile } from '../types/profile';
 import { blankPersona, PERSONA_LIMITS } from '../types/persona';
-import { difficultyFor } from '../logic/difficulty';
+import { DEFAULT_TEMPERATURE, difficultyFor } from '../logic/difficulty';
+import { START_ELO, eloForGame } from '../logic/elo';
+import type { GameSummary } from '../types/archive';
+import { addHistory } from './history';
 import { saveMinds, saveTable } from './storage';
 
 /**
@@ -61,6 +65,10 @@ export function newMindId(name: string): string {
   return `mind-${slug}-${stamp}${salt}`;
 }
 
+export function emptyRecord(): MindRecord {
+  return { games: 0, wins: 0, losses: 0, draws: 0 };
+}
+
 /** A fresh mind with neutral settings. Names and styles come from the player. */
 export function createMind(overrides: Partial<Bot> = {}): Bot {
   const persona = { ...blankPersona(), ...(overrides.persona ?? {}) };
@@ -72,8 +80,10 @@ export function createMind(overrides: Partial<Bot> = {}): Bot {
     difficulty: difficultyFor('club'),
     provider: 'mock',
     model: 'mock-1',
-    temperature: 0.7,
-    record: { games: 0, wins: 0 },
+    temperature: DEFAULT_TEMPERATURE,
+    record: emptyRecord(),
+    elo: START_ELO,
+    profile: blankProfile(),
   };
   return {
     ...base,
@@ -82,6 +92,7 @@ export function createMind(overrides: Partial<Bot> = {}): Bot {
     avatar: overrides.avatar ?? base.avatar,
     difficulty: overrides.difficulty ?? base.difficulty,
     record: overrides.record ?? base.record,
+    profile: overrides.profile ?? base.profile,
   };
 }
 
@@ -126,7 +137,9 @@ export function duplicateMind(id: string): Bot | null {
     model: source.model,
     temperature: source.temperature,
     baseUrl: source.baseUrl,
-    record: { games: 0, wins: 0 },
+    record: emptyRecord(),
+    elo: START_ELO,
+    profile: { ...(source.profile ?? blankProfile()), updatedAt: Date.now(), updatedBy: 'player' },
   });
   upsertMind(copy);
   return copy;
@@ -151,34 +164,93 @@ export function getTableBots(): { white: Bot; black: Bot } | null {
   return { white: { ...white, side: 'w' }, black: { ...black, side: 'b' } };
 }
 
-/** Add one game to both table minds, and one win to the winner. */
-export function recordTableResult(winner: Side | null): void {
-  const bump = (id: string | null, side: Side): Bot | null => {
-    const mind = getMind(id);
-    if (!mind) return null;
-    return {
-      ...mind,
-      record: {
-        games: mind.record.games + 1,
-        wins: mind.record.wins + (winner && winner === side ? 1 : 0),
-      },
-    };
+function withOutcome(mind: Bot, outcome: 'win' | 'loss' | 'draw', newElo: number): Bot {
+  return {
+    ...mind,
+    elo: newElo,
+    record: {
+      games: (mind.record?.games ?? 0) + 1,
+      wins: (mind.record?.wins ?? 0) + (outcome === 'win' ? 1 : 0),
+      losses: (mind.record?.losses ?? 0) + (outcome === 'loss' ? 1 : 0),
+      draws: (mind.record?.draws ?? 0) + (outcome === 'draw' ? 1 : 0),
+    },
   };
-  const white = bump(table.white, 'w');
-  const black = bump(table.black, 'b');
-  let changed = false;
+}
+
+export interface GameRecordInput {
+  whiteId: string;
+  blackId: string;
+  winner: Side | null;
+  result: string;
+  tournamentId?: string | null;
+  tournamentName?: string | null;
+  /** Skip history when a caller records a table result only. */
+  addToHistory?: boolean;
+}
+
+export interface GameRecordResult {
+  whiteBefore: number;
+  blackBefore: number;
+  whiteAfter: number;
+  blackAfter: number;
+  whiteDelta: number;
+  blackDelta: number;
+  summary: GameSummary | null;
+}
+
+/**
+ * Apply one finished game: Elo and record for both minds, and one history entry.
+ * Returns null when one of the minds no longer exists. Nothing is changed then.
+ */
+export function recordGameResult(input: GameRecordInput): GameRecordResult | null {
+  const white = getMind(input.whiteId);
+  const black = getMind(input.blackId);
+  if (!white || !black) return null;
+  const change = eloForGame(white.elo ?? START_ELO, black.elo ?? START_ELO, input.winner);
+  const whiteOutcome = input.winner === 'w' ? 'win' : input.winner === 'b' ? 'loss' : 'draw';
+  const blackOutcome = input.winner === 'b' ? 'win' : input.winner === 'w' ? 'loss' : 'draw';
+  const whiteNext = withOutcome(white, whiteOutcome, change.whiteAfter);
+  const blackNext = withOutcome(black, blackOutcome, change.blackAfter);
   minds = minds.map((mind) => {
-    if (white && mind.id === white.id) {
-      changed = true;
-      return white;
-    }
-    if (black && mind.id === black.id) {
-      changed = true;
-      return black;
-    }
+    if (mind.id === white.id) return whiteNext;
+    if (mind.id === black.id) return blackNext;
     return mind;
   });
-  if (changed) void saveMinds(minds);
+  void saveMinds(minds);
+
+  let summary: GameSummary | null = null;
+  if (input.addToHistory !== false) {
+    summary = {
+      id: `game-${Date.now().toString(36)}-${Math.floor(Math.random() * 46656).toString(36)}`,
+      at: Date.now(),
+      whiteId: white.id,
+      blackId: black.id,
+      whiteName: white.persona.name,
+      blackName: black.persona.name,
+      winner: input.winner,
+      result: input.result,
+      whiteEloBefore: change.whiteBefore,
+      blackEloBefore: change.blackBefore,
+      whiteEloAfter: change.whiteAfter,
+      blackEloAfter: change.blackAfter,
+      tournamentId: input.tournamentId ?? null,
+      tournamentName: input.tournamentName ?? null,
+    };
+    addHistory(summary);
+  }
+  return { ...change, summary };
+}
+
+/** Add one game to both table minds, with Elo and the record. */
+export function recordTableResult(winner: Side | null): GameRecordResult | null {
+  if (!table.white || !table.black) return null;
+  return recordGameResult({
+    whiteId: table.white,
+    blackId: table.black,
+    winner,
+    result: '',
+    addToHistory: false,
+  });
 }
 
 /** Forget the library and the table in memory. Used by data reset and tests. */

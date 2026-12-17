@@ -4,12 +4,16 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * Everything that survives a restart, except keys.
  * Keys stay in the system secure storage (see src/providers/keys.ts).
  * v2 uses its own namespace. The v1 namespace is read once for settings, then removed.
+ * v3 adds paused games, tournaments and game history. Old v2 data stays where it is.
  */
 export const STORAGE_KEYS = {
   minds: 'twominds.v2.minds',
   table: 'twominds.v2.table',
   settings: 'twominds.v2.settings',
   lastGame: 'twominds.v2.lastgame',
+  paused: 'twominds.v3.paused',
+  tournaments: 'twominds.v3.tournaments',
+  history: 'twominds.v3.history',
 } as const;
 
 /** The v1 keys. They held the removed pre-made characters and old screens. */
@@ -46,12 +50,15 @@ export async function removeStored(key: string): Promise<void> {
   }
 }
 
-/** Clear the saved minds, the table and the last game. Settings and keys are not touched. */
+/** Clear the saved minds, table, last game, paused games, tournaments and history. Settings and keys stay. */
 export async function clearSavedData(): Promise<void> {
   await Promise.all([
     removeStored(STORAGE_KEYS.minds),
     removeStored(STORAGE_KEYS.table),
     removeStored(STORAGE_KEYS.lastGame),
+    removeStored(STORAGE_KEYS.paused),
+    removeStored(STORAGE_KEYS.tournaments),
+    removeStored(STORAGE_KEYS.history),
   ]);
 }
 
@@ -75,6 +82,17 @@ export const loadSettings = (): Promise<unknown | null> => readStored(STORAGE_KE
 export const saveLastGame = (value: unknown): Promise<void> =>
   writeStored(STORAGE_KEYS.lastGame, value);
 export const loadLastGame = (): Promise<unknown | null> => readStored(STORAGE_KEYS.lastGame);
+
+export const savePaused = (value: unknown): Promise<void> => writeStored(STORAGE_KEYS.paused, value);
+export const loadPaused = (): Promise<unknown | null> => readStored(STORAGE_KEYS.paused);
+
+export const saveTournaments = (value: unknown): Promise<void> =>
+  writeStored(STORAGE_KEYS.tournaments, value);
+export const loadTournaments = (): Promise<unknown | null> => readStored(STORAGE_KEYS.tournaments);
+
+export const saveHistory = (value: unknown): Promise<void> =>
+  writeStored(STORAGE_KEYS.history, value);
+export const loadHistory = (): Promise<unknown | null> => readStored(STORAGE_KEYS.history);
 
 export const loadLegacySettings = (): Promise<unknown | null> =>
   readStored(LEGACY_KEYS.settings);
