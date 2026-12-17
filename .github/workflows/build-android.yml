@@ -54,6 +54,17 @@ jobs:
           sed -i 's/^org.gradle.parallel=.*/org.gradle.parallel=false/' gradle.properties
           grep -E '^(org.gradle.jvmargs|reactNativeArchitectures|org.gradle.parallel)=' gradle.properties
 
+      # The native C++ compile can peak over the runner RAM. Swap keeps the
+      # build alive instead of letting the system kill the runner process.
+      - name: Add swap space
+        run: |
+          sudo fallocate -l 8G /mnt/swapfile || sudo dd if=/dev/zero of=/mnt/swapfile bs=1M count=8192
+          sudo chmod 600 /mnt/swapfile
+          sudo mkswap /mnt/swapfile
+          sudo swapon /mnt/swapfile
+          free -m
+          df -h /
+
       - name: Build the release APK
         working-directory: android
         env:
