@@ -17,7 +17,9 @@ function engineWith(options: {
     white: makeBot({ id: 'white-mind', side: 'w', ...options.white }),
     black: makeBot({ id: 'black-mind', side: 'b', ...options.black }),
   };
-  return new GameEngine(bots, { rng: options.rng });
+  // Always seed the engine: an unseeded rng lets the random blunder roll
+  // change a move or a line between runs and makes these tests flaky.
+  return new GameEngine(bots, { rng: options.rng ?? createRng(1) });
 }
 
 const alwaysBad: MoveClient = {
@@ -85,7 +87,9 @@ describe('GameEngine with the Mock provider', () => {
   });
 
   it('sends the prompt built from the persona and the board', async () => {
-    const engine = engineWith();
+    // A high rng value keeps the random blunder roll off, so the line the
+    // spy sends is always the line the move keeps.
+    const engine = engineWith({ rng: () => 0.999 });
     const seen: ChatMessage[][] = [];
     const spy: MoveClient = {
       id: 'spy',
