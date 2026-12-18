@@ -16,8 +16,9 @@ import { autoProfile } from '../logic/profile';
 import { generateProfile } from '../logic/profileAI';
 import { createMind, getMind, getMinds, newMindId, upsertMind } from '../state/minds';
 import { useColors, useStyles } from '../state/theme';
-import { MONOGRAM_FILL, R, S, TYPE, type Palette } from '../design/tokens';
+import { MONOGRAM_FILL, S, TYPE, type Palette } from '../design/tokens';
 import { ProviderFields } from '../components/ProviderFields';
+import { SheetAI } from '../components/SheetAI';
 import { Monogram } from '../ui/Avatar';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
@@ -198,6 +199,28 @@ export default function EditorScreen() {
                 {draft.persona.tagline.trim() || 'No tagline yet.'}
               </Text>
             </View>
+
+            <SheetAI
+              bot={draft}
+              persona={draft.persona}
+              profile={draft.profile}
+              onApply={({ persona, profile }) => {
+                setDraft((current) =>
+                  current
+                    ? {
+                        ...current,
+                        persona: { ...current.persona, ...persona },
+                        profile: {
+                          ...current.profile,
+                          ...profile,
+                          updatedAt: Date.now(),
+                          updatedBy: 'player',
+                        },
+                      }
+                    : current,
+                );
+              }}
+            />
 
             <Card>
               <SectionTitle>Name and tagline</SectionTitle>
