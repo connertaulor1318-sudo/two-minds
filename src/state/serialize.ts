@@ -94,11 +94,12 @@ export function sanitizePersona(raw: unknown): Persona {
 }
 
 export function sanitizeProfile(raw: unknown): CharacterProfile {
-  const data = asObject(raw) ?? {};
-  const bannerRaw = text(data.banner, 20);
+  const data = asObject(raw);
+  const bannerRaw = text(data?.banner, 20);
   const banner: BannerStyle = (BANNER_IDS as readonly string[]).includes(bannerRaw)
     ? (bannerRaw as BannerStyle)
     : 'dusk';
+  if (!data) return blankProfile();
   const updatedBy = data.updatedBy === 'ai' || data.updatedBy === 'player' ? data.updatedBy : '';
   return {
     title: text(data.title, PROFILE_LIMITS.title),
@@ -224,6 +225,12 @@ export function sanitizeSettings(raw: unknown): AppSettings {
     showEvalBar: flag(data.showEvalBar, true),
     talkMode: data.talkMode === 'moves' ? 'moves' : 'full',
     profileUpdates: flag(data.profileUpdates, true),
+    useDefaultModel: flag(data.useDefaultModel),
+    defaultProvider: (PROVIDER_ORDER as readonly string[]).includes(String(data.defaultProvider))
+      ? (data.defaultProvider as ProviderId)
+      : DEFAULT_SETTINGS.defaultProvider,
+    defaultModel: text(data.defaultModel, 120, DEFAULT_SETTINGS.defaultModel),
+    defaultBaseUrl: text(data.defaultBaseUrl, 300) || undefined,
   };
 }
 
