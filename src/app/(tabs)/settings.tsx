@@ -418,7 +418,7 @@ export default function SettingsScreen() {
 
         <Card>
           <SectionTitle>About</SectionTitle>
-          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '3.2.1'}</Text>
+          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '3.3.0'}</Text>
           <Text style={styles.aboutText}>
             Two AI minds play each other on one board. They talk before, during and after the game,
             and both can misplay when their mood turns. Host tournaments for 3 to 8 minds, pause
