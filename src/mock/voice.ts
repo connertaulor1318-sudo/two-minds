@@ -36,16 +36,16 @@ const REPLY_OPENERS = [
 
 const QUIET_LINES = [
   'Your move gave me something to chew on.',
-  'I have an answer for that.',
+  'You have my attention.',
   'Let us see where this goes.',
-  'The centre is starting to smell like mine.',
+  'Something feels good today.',
   'Careful now.',
 ];
 
 const CAPTURE_LINES = [
   'That piece was standing in the wrong place.',
   'Thank you for leaving that one out.',
-  'I will take that as a gift.',
+  'A gift. How kind.',
   'That one is mine now.',
 ];
 
@@ -129,7 +129,7 @@ export function mockTalkLine(request: TalkRequest, rng: () => number): string {
     const own = request.persona;
     const asksQuestion = msg.includes('?');
     const reply = asksQuestion
-      ? pick(['Good question. I will answer on the board.', 'Ask me again after my next move.'], rng)
+      ? pick(['Good question. Ask me again after the dust settles.', 'Good question. I am still thinking about that one.'], rng)
       : pick(['I hear you.', 'You talk while you play. I respect that.', 'Keep talking. I am listening.'], rng);
     const voice = cleanName(own.whenWinning || own.onCapture || own.tagline || own.voice);
     const tail = voice && rng() < 0.5 ? ` ${voice}` : '';
@@ -152,7 +152,7 @@ export function mockTalkLine(request: TalkRequest, rng: () => number): string {
       return `${opp}, ${pick(
         [
           'big words. The board will answer.',
-          'I heard you. I will still take your queen.',
+          'I heard you. I am still not impressed.',
           'keep talking. I like an opponent with noise.',
         ],
         rng,

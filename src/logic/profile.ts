@@ -140,6 +140,7 @@ export function buildProfileMessages(input: ProfilePromptInput): ChatMessage[] {
     '',
     'RULES',
     '- Sound like the mind, not like a chess engine. No numbers except the record above.',
+    '- Write about feelings, habits and the game like a person. Do not describe moves or plans. Do not copy the labels above into the profile.',
     '- The bio is public, in third person. The notes are the mind\'s own diary, in first person.',
     '- Keep every field short enough for a phone card.',
     '- banner must be one of: dusk, marble, checker, flame, frost, laurel.',
