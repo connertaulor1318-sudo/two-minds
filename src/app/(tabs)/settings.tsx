@@ -1,11 +1,11 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import type { Bot, Side } from '../../types/bot';
-import { PROVIDER_ORDER } from '../../providers';
-import { removeAllKeys } from '../../providers/keys';
+import { PROVIDER_ORDER, PROVIDERS, defaultModelFor } from '../../providers';
+import { hasProviderKey, removeAllKeys, removeProviderKey, saveProviderKey } from '../../providers/keys';
 import {
   getMinds,
   getTableBots,
@@ -17,7 +17,7 @@ import { resetArchived } from '../../state/archived';
 import { resetPaused } from '../../state/paused';
 import { resetTournaments } from '../../state/tournaments';
 import { clearHistory } from '../../state/history';
-import { getSettings, updateSettings } from '../../state/settings';
+import { getSettings, updateSettings, type AppSettings } from '../../state/settings';
 import { clearSavedData } from '../../state/storage';
 import { useColors, useStyles } from '../../state/theme';
 import type { ThemePreference } from '../../design/tokens';
@@ -28,6 +28,7 @@ import { Button } from '../../ui/Button';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
 import { Chip, Segmented } from '../../ui/Controls';
 import { Dialog } from '../../ui/Overlay';
+import { TextField } from '../../ui/TextField';
 
 const SPEEDS = [
   { value: '1800', label: 'Slow' },
@@ -70,6 +71,8 @@ export default function SettingsScreen() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [confirmKeys, setConfirmKeys] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [defaultKeyText, setDefaultKeyText] = useState('');
+  const [defaultKeySaved, setDefaultKeySaved] = useState(false);
 
   const refresh = useCallback(() => {
     setTable(getTableBots());
@@ -96,6 +99,35 @@ export default function SettingsScreen() {
       });
     }
     refresh();
+  };
+
+  const patchDefault = (patch: Partial<AppSettings>) => {
+    updateSettings(patch);
+    setLocalSettings(getSettings());
+  };
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const has = await hasProviderKey(settings.defaultProvider);
+      if (alive) setDefaultKeySaved(has);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, [settings.defaultProvider]);
+
+  const saveDefaultKey = async () => {
+    const value = defaultKeyText.trim();
+    if (value.length === 0) return;
+    await saveProviderKey(settings.defaultProvider, value);
+    setDefaultKeyText('');
+    setDefaultKeySaved(true);
+  };
+
+  const clearDefaultKey = async () => {
+    await removeProviderKey(settings.defaultProvider);
+    setDefaultKeySaved(false);
   };
 
   const toggleSame = (value: boolean) => {
@@ -268,6 +300,107 @@ export default function SettingsScreen() {
         </Card>
 
         <Card>
+          <SectionTitle>Default model</SectionTitle>
+          <View style={styles.switchRow}>
+            <Text style={styles.switchLabel}>Use one model for every character</Text>
+            <Switch
+              value={settings.useDefaultModel}
+              onValueChange={(value) => patchDefault({ useDefaultModel: value })}
+              trackColor={{ false: colors.lineStrong, true: colors.accent }}
+              thumbColor={colors.surface}
+            />
+          </View>
+          <Hint>
+            When on, every character uses this provider and model in games, old and new.
+            Each character keeps its own model for when this is off.
+          </Hint>
+          {settings.useDefaultModel ? (
+            <>
+              <Text style={styles.fieldLabel}>Provider</Text>
+              <View style={styles.chips}>
+                {PROVIDER_ORDER.map((provider) => (
+                  <Chip
+                    key={provider}
+                    label={PROVIDERS[provider].label}
+                    active={settings.defaultProvider === provider}
+                    onPress={() =>
+                      patchDefault({
+                        defaultProvider: provider,
+                        defaultModel: defaultModelFor(provider),
+                        defaultBaseUrl: provider === 'custom' ? settings.defaultBaseUrl : undefined,
+                      })
+                    }
+                    small
+                  />
+                ))}
+              </View>
+              {settings.defaultProvider === 'custom' ? (
+                <TextField
+                  label="Base URL"
+                  value={settings.defaultBaseUrl ?? ''}
+                  onChangeText={(text) => patchDefault({ defaultBaseUrl: text.trim() })}
+                  placeholder="https://my-gateway.example/v1"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+              ) : null}
+              <TextField
+                label="Model"
+                value={settings.defaultModel}
+                onChangeText={(text) => patchDefault({ defaultModel: text })}
+                placeholder={settings.defaultProvider === 'mock' ? 'mock-1' : 'model id'}
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+              {PROVIDERS[settings.defaultProvider].models.length > 0 ? (
+                <View style={styles.chips}>
+                  {PROVIDERS[settings.defaultProvider].models.map((model) => (
+                    <Chip
+                      key={model}
+                      label={model}
+                      active={settings.defaultModel === model}
+                      onPress={() => patchDefault({ defaultModel: model })}
+                      small
+                    />
+                  ))}
+                </View>
+              ) : null}
+              {settings.defaultProvider !== 'mock' ? (
+                <View style={styles.keyBlock}>
+                  <TextField
+                    label="Key"
+                    value={defaultKeyText}
+                    onChangeText={setDefaultKeyText}
+                    placeholder={defaultKeySaved ? 'Saved' : 'Paste a key here'}
+                    secureTextEntry
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <View style={styles.keyRow}>
+                    <Button
+                      label="Save key"
+                      size="sm"
+                      onPress={() => void saveDefaultKey()}
+                      disabled={defaultKeyText.trim().length === 0}
+                      style={styles.flex}
+                    />
+                    {defaultKeySaved ? (
+                      <Button label="Remove key" size="sm" variant="quiet" onPress={() => void clearDefaultKey()} />
+                    ) : null}
+                  </View>
+                  <Text style={styles.keyState}>
+                    {defaultKeySaved
+                      ? 'Key saved on this device.'
+                      : 'No key saved for this provider yet.'}
+                  </Text>
+                </View>
+              ) : null}
+              <Hint>The key is shared by every character and stays on this device.</Hint>
+            </>
+          ) : null}
+        </Card>
+
+        <Card>
           <SectionTitle>Data</SectionTitle>
           <Hint>
             {getMinds().length} {getMinds().length === 1 ? 'mind' : 'minds'} saved on this device.
@@ -285,7 +418,7 @@ export default function SettingsScreen() {
 
         <Card>
           <SectionTitle>About</SectionTitle>
-          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '3.0.2'}</Text>
+          <Text style={styles.aboutLine}>Two Minds {Constants.expoConfig?.version ?? '3.2.0'}</Text>
           <Text style={styles.aboutText}>
             Two AI minds play each other on one board. They talk before, during and after the game,
             and both can misplay when their mood turns. Host tournaments for 3 to 8 minds, pause
@@ -357,6 +490,11 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surface,
     },
     sameLabel: { ...TYPE.label, color: colors.text, flex: 1 },
+    switchRow: { flexDirection: 'row', alignItems: 'center', gap: S.md },
+    switchLabel: { ...TYPE.label, color: colors.text, flex: 1 },
+    keyBlock: { gap: S.sm },
+    keyRow: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
+    keyState: { ...TYPE.caption, color: colors.textMuted },
     note: { ...TYPE.caption, color: colors.success },
     aboutLine: { ...TYPE.bodyStrong, color: colors.text },
     aboutText: { ...TYPE.caption, color: colors.textMuted, lineHeight: 17 },
