@@ -5,13 +5,15 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
-import type { Side } from '../types/bot';
+import type { Bot, Side } from '../types/bot';
 import { sideLabel } from '../types/bot';
 import { SHEET_HELP, SHEET_PROMPT } from '../prompts/sheetPrompt';
 import { parsePersonaSheet, type SheetParse } from '../logic/sheet';
+import { sheetTextFrom } from '../logic/sheetAI';
 import { difficultyFor } from '../logic/difficulty';
 import { mergeProfilePatch } from '../logic/profile';
-import { createMind, setSlot, upsertMind } from '../state/minds';
+import { createMind, getTableBots, setSlot, upsertMind } from '../state/minds';
+import { SheetAI } from '../components/SheetAI';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Monogram } from '../ui/Avatar';
@@ -34,6 +36,8 @@ export default function ChestScreen() {
   const [sheetText, setSheetText] = useState('');
   const [parsed, setParsed] = useState<SheetParse | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
+  // Helpers use the default model when it is on, else the White mind's model.
+  const [assistBot] = useState<Bot>(() => getTableBots()?.white ?? createMind());
 
   const openChest = () => {
     if (opened) return;
@@ -192,6 +196,19 @@ export default function ChestScreen() {
                       Not in the sheet: {parsed.missing.join(', ')}. You can fill them in the editor.
                     </Hint>
                   ) : null}
+
+                  <SheetAI
+                    bot={assistBot}
+                    persona={parsed.persona}
+                    profile={parsed.profile}
+                    onApply={({ persona, profile }) => {
+                      const nextProfile = { ...(parsed.profile ?? {}), ...profile };
+                      const nextText = sheetTextFrom(persona, nextProfile);
+                      setSheetText(nextText);
+                      setParsed(parsePersonaSheet(nextText));
+                      setApplied(null);
+                    }}
+                  />
 
                   {slot ? (
                     <Button
