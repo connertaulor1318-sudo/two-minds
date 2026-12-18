@@ -68,4 +68,32 @@ describe('parseMoveReply', () => {
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.reply.move).toBe('e2e4');
   });
+
+  it('cleans a chess-plan say so it never reaches the player', () => {
+    const result = parseMoveReply(
+      JSON.stringify({
+        move: 'e2e4',
+        say: "A bold opening note, You... um, I'll answer with a steady beat and keep the center graceful.",
+        mood: 'calm',
+        reason: 'quiet opening',
+      }),
+      legal,
+      'calm',
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.reply.say).toBe('');
+      expect(result.reply.move).toBe('e2e4');
+    }
+  });
+
+  it('cleans labels and quotes from a natural say', () => {
+    const result = parseMoveReply(
+      JSON.stringify({ move: 'g1f3', say: 'Dusk: "Oh, you are trouble today."', mood: 'calm', reason: 'x' }),
+      legal,
+      'calm',
+    );
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.reply.say).toBe('Oh, you are trouble today.');
+  });
 });

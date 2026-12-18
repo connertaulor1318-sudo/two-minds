@@ -47,8 +47,16 @@ export function blunderLine(bot: Bot, rng: () => number): string {
 
 /** The line for when two model calls failed and a rule picked the move. */
 export function fallbackLine(bot: Bot, rng: () => number): string {
-  if (bot.persona.voice.trim().length > 0 && rng() < 0.2) {
-    return pickOne(NEUTRAL_VOICE.fallback, rng) ?? 'I lost track of the position.';
+  if (bot.persona.catchphrases.length > 0 && rng() < 0.25) {
+    return pickOne(bot.persona.catchphrases, rng) ?? NEUTRAL_VOICE.fallback[0];
   }
-  return pickOne(NEUTRAL_VOICE.fallback, rng) ?? 'I lost track of the position.';
+  return pickOne(NEUTRAL_VOICE.fallback, rng) ?? 'Not what I meant to do.';
+}
+
+/** A plain, natural line when a model gave a chess-plan line instead of talk. */
+export function safeTalkLine(bot: Bot, rng: () => number): string {
+  if (bot.persona.catchphrases.length > 0 && rng() < 0.3) {
+    return pickOne(bot.persona.catchphrases, rng) ?? NEUTRAL_VOICE.plain[0];
+  }
+  return pickOne(NEUTRAL_VOICE.plain, rng) ?? 'Well then.';
 }

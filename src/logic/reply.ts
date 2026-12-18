@@ -1,5 +1,6 @@
 import { MOODS, type Mood } from '../types/bot';
 import type { ModelReply } from '../types/game';
+import { cleanTalkLine } from './talkClean';
 
 export type ParseResult =
   | { ok: true; reply: ModelReply }
@@ -51,7 +52,10 @@ export function parseMoveReply(
   const moodRaw = asText(data.mood).toLowerCase();
   const mood = (MOODS as readonly string[]).includes(moodRaw) ? (moodRaw as Mood) : currentMood;
 
-  const say = asText(data.say) || 'No comment.';
+  const rawSay = asText(data.say);
+  // A missing say gets a plain line. A reply that narrates a chess plan is
+  // cleaned to nothing, so the engine can use a natural fallback line.
+  const say = rawSay.length === 0 ? 'No comment.' : cleanTalkLine(rawSay);
   const reason = asText(data.reason) || 'No reason given.';
 
   return { ok: true, reply: { move, say, mood, reason } };
@@ -62,4 +66,4 @@ export function parseMoveReply(
  * retry note, so both always agree.
  */
 export const REPLY_SHAPE =
-  '{"move":"e2e4","say":"one or two sentences in character","mood":"calm","reason":"one short clause"}';
+  '{"move":"e2e4","say":"short table talk only, never a chess plan","mood":"calm","reason":"private note for the move list"}';
