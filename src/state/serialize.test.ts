@@ -132,6 +132,25 @@ describe('sanitizeSettings', () => {
     expect(sanitizeSettings({ theme: 'system' }).theme).toBe('system');
     expect(sanitizeSettings({ theme: 'neon' }).theme).toBe('dark');
   });
+
+  it('keeps the default model settings and repairs junk', () => {
+    const saved = sanitizeSettings({
+      useDefaultModel: true,
+      defaultProvider: 'openai',
+      defaultModel: 'gpt-4o-mini',
+      defaultBaseUrl: 'https://gateway.example/v1',
+    });
+    expect(saved.useDefaultModel).toBe(true);
+    expect(saved.defaultProvider).toBe('openai');
+    expect(saved.defaultModel).toBe('gpt-4o-mini');
+    expect(saved.defaultBaseUrl).toBe('https://gateway.example/v1');
+
+    const broken = sanitizeSettings({ useDefaultModel: 'yes', defaultProvider: 'nope', defaultModel: 42 });
+    expect(broken.useDefaultModel).toBe(false);
+    expect(broken.defaultProvider).toBe('openrouter');
+    expect(broken.defaultModel).toBe('openai/gpt-4.1-mini');
+    expect(broken.defaultBaseUrl).toBeUndefined();
+  });
 });
 
 describe('sanitizeArchive', () => {
