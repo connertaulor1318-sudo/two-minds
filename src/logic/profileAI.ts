@@ -9,6 +9,8 @@ import {
   type SelfUpdateContext,
 } from './profile';
 import { buildClient, loadProviderKey } from '../providers';
+import { getSettings } from '../state/settings';
+import { resolveModel } from './defaultModel';
 
 export interface ProfileUpdateResult {
   profile: CharacterProfile;
@@ -20,17 +22,18 @@ export interface ProfileUpdateResult {
 }
 
 async function callProfileModel(bot: Bot, mode: 'generate' | 'self', context?: string): Promise<string | null> {
-  if (bot.provider === 'mock') return null;
-  if (bot.model.trim().length === 0) return null;
-  const key = await loadProviderKey(bot.provider, bot.side);
+  const model = resolveModel(bot, getSettings());
+  if (model.provider === 'mock') return null;
+  if (model.model.trim().length === 0) return null;
+  const key = await loadProviderKey(model.provider, model.fromDefault ? undefined : bot.side);
   if (!key) return null;
   try {
     const client = buildClient({
-      provider: bot.provider,
-      model: bot.model.trim(),
+      provider: model.provider,
+      model: model.model.trim(),
       temperature: DEFAULT_TEMPERATURE,
       apiKey: key,
-      baseUrl: bot.baseUrl,
+      baseUrl: model.baseUrl,
     });
     if (!client.completeText) return null;
     const messages = buildProfileMessages({ bot, mode, context });
@@ -42,6 +45,7 @@ async function callProfileModel(bot: Bot, mode: 'generate' | 'self', context?: s
 
 /** Make or refresh a profile from the persona, with the mind's own model when it has one. */
 export async function generateProfile(bot: Bot, current?: CharacterProfile): Promise<ProfileUpdateResult> {
+  const model = resolveModel(bot, getSettings());
   const raw = await callProfileModel(bot, 'generate');
   const base = current ?? autoProfile(bot.persona);
   if (raw) {
@@ -72,7 +76,7 @@ export async function generateProfile(bot: Bot, current?: CharacterProfile): Pro
     profile: { ...autoProfile(bot.persona), ...(current ?? {}), updatedAt: Date.now(), updatedBy: 'ai' },
     calls: 0,
     usedModel: false,
-    note: bot.provider === 'mock' ? 'A local profile was written from the character sheet.' : 'A local profile was written. Add a key and model to use AI.',
+    note: model.provider === 'mock' ? 'A local profile was written from the character sheet.' : 'A local profile was written. Add a key and model to use AI.',
   };
 }
 

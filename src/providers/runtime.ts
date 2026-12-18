@@ -1,6 +1,8 @@
 import { Platform } from 'react-native';
 import type { Bot, ProviderId, Side } from '../types/bot';
 import { getTableBots } from '../state/minds';
+import { getSettings } from '../state/settings';
+import { resolveModel } from '../logic/defaultModel';
 import { loadProviderKey } from './keys';
 import { buildClient } from './registry';
 import type { ProviderClient } from './types';
@@ -23,36 +25,49 @@ export async function prepareClient(
   loadKey: KeyLoader = loadProviderKey,
   browser: boolean = Platform.OS === 'web',
 ): Promise<Prepared> {
-  const provider = bot.provider;
+  const settings = getSettings();
+  const model = resolveModel(bot, settings);
+  const provider = model.provider;
   const isMock = provider === 'mock';
 
-  if (!isMock && trim(bot.model).length === 0) {
+  if (!isMock && trim(model.model).length === 0) {
     return {
       ok: false,
-      message: `Add a model id for ${bot.persona.name || 'this mind'} in Settings → White mind.`,
+      message: model.fromDefault
+        ? 'Add a model id for the default model in Settings → Default model.'
+        : `Add a model id for ${bot.persona.name || 'this mind'} in Settings → White mind.`,
     };
   }
 
-  if (provider === 'custom' && trim(bot.baseUrl).length === 0) {
+  if (provider === 'custom' && trim(model.baseUrl).length === 0) {
     return {
       ok: false,
-      message: 'Add the base URL for the custom provider in Settings → White mind.',
+      message: model.fromDefault
+        ? 'Add the base URL for the default model in Settings → Default model.'
+        : 'Add the base URL for the custom provider in Settings → White mind.',
     };
   }
 
   let apiKey: string | undefined;
   if (!isMock) {
-    const key = (await loadKey(provider, bot.side)) ?? undefined;
-    if (!key) return { ok: false, message: 'Add a key in Settings → White mind.' };
+    const key = (await loadKey(provider, model.fromDefault ? undefined : bot.side)) ?? undefined;
+    if (!key) {
+      return {
+        ok: false,
+        message: model.fromDefault
+          ? 'Add a key for the default model in Settings → Default model.'
+          : 'Add a key in Settings → White mind.',
+      };
+    }
     apiKey = key;
   }
 
   const client = buildClient({
     provider,
-    model: trim(bot.model),
+    model: trim(model.model),
     temperature: bot.temperature,
     apiKey,
-    baseUrl: bot.baseUrl,
+    baseUrl: model.baseUrl,
     browser,
     rng,
   });

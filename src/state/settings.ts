@@ -1,4 +1,5 @@
 import type { ThemePreference } from '../design/tokens';
+import type { ProviderId } from '../types/bot';
 import { saveSettings } from './storage';
 
 export type TalkMode = 'full' | 'moves';
@@ -18,6 +19,12 @@ export interface AppSettings {
   talkMode: TalkMode;
   /** Let the AI update its own profile after games. Tournaments update the champion only. */
   profileUpdates: boolean;
+  /** Every character uses one default provider and model in games. Own choices are kept. */
+  useDefaultModel: boolean;
+  defaultProvider: ProviderId;
+  defaultModel: string;
+  /** Custom gateway base URL for the default model. */
+  defaultBaseUrl?: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -28,6 +35,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showEvalBar: true,
   talkMode: 'full',
   profileUpdates: true,
+  useDefaultModel: false,
+  defaultProvider: 'openrouter',
+  defaultModel: 'openai/gpt-4.1-mini',
 };
 
 let settings: AppSettings = { ...DEFAULT_SETTINGS };
