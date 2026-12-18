@@ -94,12 +94,11 @@ export function sanitizePersona(raw: unknown): Persona {
 }
 
 export function sanitizeProfile(raw: unknown): CharacterProfile {
-  const data = asObject(raw);
-  const bannerRaw = text(data?.banner, 20);
+  const data = asObject(raw) ?? {};
+  const bannerRaw = text(data.banner, 20);
   const banner: BannerStyle = (BANNER_IDS as readonly string[]).includes(bannerRaw)
     ? (bannerRaw as BannerStyle)
     : 'dusk';
-  if (!data) return blankProfile();
   const updatedBy = data.updatedBy === 'ai' || data.updatedBy === 'player' ? data.updatedBy : '';
   return {
     title: text(data.title, PROFILE_LIMITS.title),
