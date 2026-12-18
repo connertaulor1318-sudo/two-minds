@@ -84,6 +84,8 @@ describe('parsePersonaSheet is forgiving', () => {
     expect(result.persona.name).toBe('Kite');
     expect(result.persona.risk).toBe(5);
     expect(result.persona.catchphrases).toEqual(['Faster.', 'Too slow.']);
+    expect(result.persona.angryTriggers).toBe('Slow play');
+    expect(result.persona.whenLosing).toBe('Gets louder');
   });
 
   it('straightens curly quotes and apostrophes', () => {

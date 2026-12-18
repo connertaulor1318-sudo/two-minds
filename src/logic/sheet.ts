@@ -116,6 +116,7 @@ const clean = (value: string): string =>
 
 const normaliseLabel = (label: string): string =>
   label
+    .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
     .toUpperCase()
     .replace(/[^A-Z0-9]+/g, '_')
     .replace(/^_+|_+$/g, '');
