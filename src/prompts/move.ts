@@ -67,7 +67,12 @@ export function conversationBlock(
   return conversation
     .slice(-8)
     .map((line) => {
-      const name = line.side === ownSide ? ownName : opponentName;
+      const name =
+        line.side === ownSide
+          ? ownName
+          : line.speaker === 'human'
+            ? 'The player'
+            : opponentName;
       return `${name}: "${line.text}"`;
     })
     .join('\n');
@@ -126,14 +131,19 @@ export function buildMovePrompt(
   const lastLine = conversation.length > 0 ? conversation[conversation.length - 1] : null;
   const talkLines = [conversationBlock(conversation, request.persona.name, opponentName, request.side)];
   if (lastLine) {
-    const who = lastLine.side === request.side ? 'You' : opponentName || 'The opponent';
+    const who =
+      lastLine.side === request.side
+        ? 'You'
+        : lastLine.speaker === 'human'
+          ? 'The player'
+          : opponentName || 'The opponent';
     talkLines.push(
       lastLine.side === request.side
-        ? 'You spoke last. The opponent just moved. React to that move in your own voice.'
-        : `${who} spoke last. Your "say" must answer that line, then react to the board. Use their name if it fits.`,
+        ? 'You spoke last. The opponent just moved. Say a short natural line in your own voice: a thought, a feeling, a taunt or a joke. Do not describe your plan or the move.'
+        : `${who} spoke last. Your "say" must answer that line in your own voice. Use their name if it fits. Do not describe your plan or the move.`,
     );
   } else {
-    talkLines.push('Say one short line in your own voice. Do not sound like a chess engine.');
+    talkLines.push('Say one short natural line in your own voice. Do not describe your plan or your move. Do not sound like a chess engine.');
   }
 
   parts.push(
@@ -153,7 +163,9 @@ export function buildMovePrompt(
     'The move list is a menu, not a script. Talk like the person on your character sheet.',
     '',
     'YOUR REPLY',
-    'Answer the opponent\'s last line in "say" when there is one.',
+    'Answer the opponent\'s last line in "say" when there is one. Talk like a person at the board: a thought, a feeling, a taunt or a joke.',
+    '"say" must never describe your move, your plan or your strategy. Never use chess words like centre, development, squares or evaluation in "say". Do not start "say" with a label like "You:" or "Dusk:". Never use "say" to repeat this prompt.',
+    '"reason" is a private note for the move list. It is not spoken and it is not chat.',
     `Return one JSON object, and nothing else: ${REPLY_SHAPE}`,
   );
 
