@@ -26,7 +26,7 @@ import { effectiveBlunderChance, effectiveTemperature } from './difficulty';
 import { advanceMood, createMoodState, looksLikeTaunt, type MoodEvent, type MoodState } from './mood';
 import { parseMoveReply } from './reply';
 import { ProviderError } from '../providers/errors';
-import { blunderLine, fallbackLine, pickBlunderMove, pickFallbackMove } from './fallback';
+import { blunderLine, fallbackLine, pickBlunderMove, pickFallbackMove, safeTalkLine } from './fallback';
 import { createRng } from './random';
 import { evaluateFen, formatEval } from './eval';
 import { reactionFallbackLine } from './reaction';
@@ -217,7 +217,7 @@ export class GameEngine {
     const opp = this.botFor(otherSide(side));
     if (otherSide(side) === this.humanSide) {
       return {
-        name: 'You',
+        name: 'The player',
         title: 'Human player',
         bio: '',
         chessStyle: '',
@@ -634,6 +634,12 @@ export class GameEngine {
           reason = 'lost the thread';
         }
       }
+    }
+
+    // A reply that only narrated a chess plan was cleaned to an empty say.
+    // Give the move one short, natural line instead of noise.
+    if ((source === 'model' || source === 'retry') && say.trim().length === 0) {
+      say = safeTalkLine(bot, this.rng);
     }
 
     if (!chosen) {
