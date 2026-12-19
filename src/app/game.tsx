@@ -128,6 +128,7 @@ function GameTable({
   const rngRef = useRef(createRng(Date.now() % 1000000007));
   const startedAtRef = useRef(paused ? Date.now() - paused.elapsedMs : Date.now());
   const busyRef = useRef(false);
+  const runRef = useRef(0);
   const recordedRef = useRef(false);
   const profileDoneRef = useRef(false);
 
@@ -201,6 +202,8 @@ function GameTable({
   /** One step: one opening line, one move, or one closing line. One model call at most. */
   const playOneStep = useCallback(async () => {
     if (busyRef.current) return;
+    const run = runRef.current;
+    const current = () => runRef.current === run;
     const before = engine.snapshot();
     const over = before.status === 'over';
     const closingSide = over ? engine.nextClosingSide() : null;
@@ -219,6 +222,7 @@ function GameTable({
     try {
       const bot = engine.botFor(side);
       const prepared = await prepareClient(bot, rngRef.current);
+      if (!current()) return;
       if (!prepared.ok) {
         if (!over) engine.pause();
         setMode('step');
@@ -232,12 +236,14 @@ function GameTable({
         await engine.playOpening(prepared.client);
       } else {
         const result = await engine.playTurn(prepared.client);
-        if (result.fatal) {
+        if (result.fatal && current()) {
           engine.pause();
           setMode('step');
           setProblem({ side, message: result.fatal });
         }
       }
+      // A rematch or swap started while this step was waiting: drop its result.
+      if (!current()) return;
       setSnap(engine.snapshot());
     } finally {
       busyRef.current = false;
@@ -353,10 +359,13 @@ function GameTable({
   const closingLines = snap.conversation.filter((line) => line.phase === 'closing');
   const closingW = closingLines.filter((line) => line.side === 'w').slice(-1)[0]?.text;
   const closingB = closingLines.filter((line) => line.side === 'b').slice(-1)[0]?.text;
-  const postGame =
-    closingW || closingB || fallbackPost
-      ? { w: closingW ?? fallbackPost?.w ?? '', b: closingB ?? fallbackPost?.b ?? '' }
-      : null;
+  const postGame = useMemo(
+    () =>
+      closingW || closingB || fallbackPost
+        ? { w: closingW ?? fallbackPost?.w ?? '', b: closingB ?? fallbackPost?.b ?? '' }
+        : null,
+    [closingW, closingB, fallbackPost],
+  );
 
   // Keep the last game, so the log screen still has it.
   useEffect(() => {
@@ -389,6 +398,7 @@ function GameTable({
   const refresh = () => setSnap(engine.snapshot());
 
   const startFresh = () => {
+    runRef.current += 1;
     deletePausedGame(gameId);
     const nextBots =
       getTableBots() ?? { white: engine.botFor('w'), black: engine.botFor('b') };
@@ -437,20 +447,24 @@ function GameTable({
 
   const onStep = async () => {
     if (snap.status === 'over' || busyRef.current || problem) return;
+    const run = runRef.current;
     engine.resume();
     setMode('step');
     await playOneStep();
+    if (runRef.current !== run) return;
     engine.pause();
     refresh();
   };
 
   const onBoardMove = (from: string, to: string, promotion?: PromotionPiece) => {
-    if (mode !== 'step' || snap.status === 'over' || problem) return;
+    if (mode !== 'step' || snap.status === 'over' || problem || busyRef.current) return;
     engine.playManualMove(`${from}${to}${promotion ?? ''}`);
     setSnap(engine.snapshot());
   };
 
   const onResign = (side: Side) => {
+    // Wait for the move in flight, so a resignation never lands between a model reply and its move.
+    if (busyRef.current) return;
     engine.resign(side);
     setSheet(null);
     refresh();
@@ -509,7 +523,7 @@ function GameTable({
   const blackBot = engine.botFor('b');
   const capReached = cap > 0 && !capBypass && snap.callCount >= cap && snap.status !== 'over';
   const showCapDialog = snap.status !== 'over' && (capHit || (capReached && !capDismissed));
-  const interactive = mode === 'step' && snap.status !== 'over' && !problem;
+  const interactive = mode === 'step' && snap.status !== 'over' && !problem && !busy;
   const playing = snap.status === 'playing' && mode === 'auto';
   const orientation = flipped ? 'b' : 'w';
   const sheetTitle = sheet === 'menu' ? 'Game menu' : sheet === 'moves' ? 'Moves' : 'Conversation';
