@@ -1,4 +1,4 @@
-# Two Minds Android release build (v3.4.0)
+# Two Minds Android release build (v3.4.6)
 name: Build Android APK
 
 on:
@@ -7,7 +7,7 @@ on:
       tag:
         description: Release tag to create (must match the app version, or leave empty for a build only)
         required: false
-        default: v3.4.0
+        default: v3.4.6
         type: string
 
 permissions:
@@ -194,7 +194,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Two Minds ${{ inputs.tag }}
           body: |
-            Two Minds 3.4.0 brings an editorial chess refresh: warm paper and ink palettes, tournament-inspired board presentation, and a striking red accent in both light and dark themes.
+            Two Minds 3.4.6 is a bug-sweep release: safer active games and tournaments, better photo and AI profile handling, and fixes for saved data, the log and the burn animation.
 
             This release preserves your existing minds, games, and saved data.
           draft: false

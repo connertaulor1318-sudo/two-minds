@@ -146,7 +146,10 @@ export function createTournament(input: NewTournamentInput): Tournament | null {
     bracket,
     status: 'running',
     championId: null,
-    callBudget: Math.max(0, Math.round(input.callBudget ?? 0)),
+    callBudget:
+      typeof input.callBudget === 'number' && Number.isFinite(input.callBudget)
+        ? Math.max(0, Math.round(input.callBudget))
+        : 0,
     currentGameId: null,
   };
 }
@@ -169,11 +172,30 @@ export function tournamentCalls(tournament: Tournament, liveCalls = 0): number {
   return saved + liveCalls;
 }
 
+/**
+ * Who goes through from a finished knockout game. A draw still sends one mind on:
+ * the higher seed advances (higher Elo, then the order in the players list).
+ * Without this a drawn knockout game leaves the bracket stuck with no champion.
+ */
+export function knockoutAdvancer(tournament: Tournament, game: TournamentGame): string | null {
+  if (game.status !== 'over') return null;
+  if (game.winner === 'w') return game.whiteId;
+  if (game.winner === 'b') return game.blackId;
+  const seeded = tournament.players
+    .map((player, index) => ({ id: player.id, elo: player.elo, index }))
+    .sort((a, b) => b.elo - a.elo || a.index - b.index);
+  const rank = (id: string): number => {
+    const found = seeded.findIndex((player) => player.id === id);
+    return found === -1 ? Number.MAX_SAFE_INTEGER : found;
+  };
+  return rank(game.whiteId) <= rank(game.blackId) ? game.whiteId : game.blackId;
+}
+
 function winnerOfEntry(tournament: Tournament, entry: KnockoutEntry): string | null {
   if (entry.kind === 'bye') return entry.mindId;
   const game = tournament.games.find((item) => item.id === entry.gameId);
-  if (!game || game.status !== 'over') return null;
-  return game.winner === 'w' ? game.whiteId : game.winner === 'b' ? game.blackId : null;
+  if (!game) return null;
+  return knockoutAdvancer(tournament, game);
 }
 
 /**
@@ -254,6 +276,21 @@ export interface StandingRow {
   elo: number;
   /** Tiny tiebreak number shown on the table (Sonneborn-style). */
   tiebreak: number;
+}
+
+/**
+ * Each player's Elo after the tournament games played so far, taken from the
+ * recorded game results. Falls back to the Elo the player started with.
+ */
+export function currentElos(tournament: Tournament): Record<string, number> {
+  const elos: Record<string, number> = {};
+  for (const player of tournament.players) elos[player.id] = player.elo;
+  for (const game of tournament.games) {
+    if (game.status !== 'over' || !game.elo) continue;
+    if (game.whiteId in elos) elos[game.whiteId] = game.elo.whiteAfter;
+    if (game.blackId in elos) elos[game.blackId] = game.elo.blackAfter;
+  }
+  return elos;
 }
 
 /** Round robin standings: points, then head-to-head, then Elo. */
@@ -368,7 +405,7 @@ export function recordTournamentGame(
 
   // Round robin: all games done -> the table leader is champion.
   if (allGamesDone(updated)) {
-    const table = standings(updated);
+    const table = standings(updated, currentElos(updated));
     return { ...updated, championId: table[0]?.mindId ?? null, status: 'over' };
   }
   return updated;

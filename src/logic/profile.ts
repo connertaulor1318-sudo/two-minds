@@ -64,6 +64,27 @@ export function clipProfilePatch(raw: Partial<CharacterProfile>): Partial<Charac
 }
 
 /** Read a profile JSON reply from a model. Never throws. */
+/** Merge a manual edit into a profile and mark it as written by the player. */
+export function withPlayerEdit(
+  profile: CharacterProfile | undefined,
+  patch: Partial<CharacterProfile>,
+): CharacterProfile {
+  return {
+    ...blankProfile(),
+    ...(profile ?? {}),
+    ...patch,
+    updatedAt: Date.now(),
+    updatedBy: 'player',
+  };
+}
+
+/** Keep the profile as written by the player or a model; only a blank profile falls back to autoProfile. */
+export function profileForSave(profile: CharacterProfile | undefined, persona: Persona): CharacterProfile {
+  if (profile && profile.updatedBy !== '') return profile;
+  return autoProfile(persona);
+}
+
+/** Read a profile JSON reply from a model. Never throws. */
 export function parseProfileReply(raw: string): Partial<CharacterProfile> {
   const text = raw.replace(/```[a-zA-Z]*\n?/g, '').trim();
   const start = text.indexOf('{');
@@ -179,7 +200,7 @@ export function offlineSelfUpdate(
     context.outcome === 'win'
       ? `Beat ${context.opponentName}${where} after ${context.moves} moves. ${persona.whenWinning || 'The work paid off.'}`
       : context.outcome === 'draw'
-        ? `Drew with ${context.opponentName}${where} after ${context.moves} moves. ${persona.whenLosing || 'A fair split.'}`
+        ? `Drew with ${context.opponentName}${where} after ${context.moves} moves. A fair split.`
         : `Lost to ${context.opponentName}${where} after ${context.moves} moves. ${persona.whenLosing || 'I will be back.'}`;
   const diary = clean(line).slice(0, 160);
   const notes = `${diary} [${stamp}]${profile.notes.trim().length > 0 ? `\n${profile.notes.trim()}` : ''}`.slice(
