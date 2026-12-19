@@ -61,7 +61,7 @@ export interface MindRecord {
 /** One mind: the player-made bot, ready to sit on White or Black. */
 export interface Bot {
   id: string;
-  /** The side this copy plays. Side is 'w' for a saved mind; table copies get their slot side. */
+  /** The side this copy plays. A saved mind keeps 'w'; the table copy gets its slot side. */
   side: Side;
   persona: Persona;
   avatar: AvatarChoice;

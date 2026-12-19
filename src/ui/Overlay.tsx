@@ -59,6 +59,7 @@ interface DialogProps {
   onRequestClose?: () => void;
 }
 
+/** A centred dialog that fades in over the screen. */
 export function Dialog({ visible, title, children, onClose, onRequestClose }: DialogProps) {
   const colors = useColors();
   const styles = useStyles(makeStyles);

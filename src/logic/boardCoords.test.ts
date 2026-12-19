@@ -47,8 +47,8 @@ describe('board setup and coordinates, White at the bottom', () => {
   it('paints the screen cells with the right colours', () => {
     // White's view: bottom-left (a1) is dark.
     expect(isDisplayCellDark(0, 7, 'w')).toBe(true);
-    // White's view: top-left (a8) is light.
-    expect(isDisplayCellDark(0, 0, 'w')).toBe(false);
+    // Black's view: bottom-left is h8, which is dark too; top-left h1 is light.
+    expect(isDisplayCellDark(0, 0, 'b')).toBe(false);
     for (const orientation of ['w', 'b'] as Orientation[]) {
       for (let col = 0; col < 8; col += 1) {
         for (let row = 0; row < 8; row += 1) {
