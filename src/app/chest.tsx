@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -36,8 +36,17 @@ export default function ChestScreen() {
   const [sheetText, setSheetText] = useState('');
   const [parsed, setParsed] = useState<SheetParse | null>(null);
   const [applied, setApplied] = useState<string | null>(null);
+  const [usedSides, setUsedSides] = useState<Side[]>([]);
+  const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Helpers use the default model when it is on, else the White mind's model.
   const [assistBot] = useState<Bot>(() => getTableBots()?.white ?? createMind());
+
+  useEffect(
+    () => () => {
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+    },
+    [],
+  );
 
   const openChest = () => {
     if (opened) return;
@@ -55,7 +64,8 @@ export default function ChestScreen() {
     try {
       await Clipboard.setStringAsync(SHEET_PROMPT);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
+      if (copyTimer.current) clearTimeout(copyTimer.current);
+      copyTimer.current = setTimeout(() => setCopied(false), 2200);
     } catch {
       setCopied(false);
     }
@@ -63,11 +73,13 @@ export default function ChestScreen() {
 
   const readSheet = () => {
     setApplied(null);
+    setUsedSides([]);
     setParsed(parsePersonaSheet(sheetText));
   };
 
-  const useFor = (side: Side) => {
-    if (!parsed) return;
+  const applyFor = (side: Side) => {
+    if (!parsed || usedSides.includes(side)) return;
+    setUsedSides(sides => (sides.includes(side) ? sides : [...sides, side]));
     const difficulty = difficultyFor('club');
     const mind = createMind({
       persona: parsed.persona,
@@ -207,6 +219,7 @@ export default function ChestScreen() {
                       setSheetText(nextText);
                       setParsed(parsePersonaSheet(nextText));
                       setApplied(null);
+                      setUsedSides([]);
                     }}
                   />
 
@@ -214,17 +227,24 @@ export default function ChestScreen() {
                     <Button
                       label={`Create the ${sideLabel(slot)} mind`}
                       variant="primary"
-                      onPress={() => useFor(slot)}
+                      onPress={() => applyFor(slot)}
+                      disabled={usedSides.includes(slot)}
                     />
                   ) : (
                     <View style={styles.useRow}>
                       <Button
                         label="Use for White"
                         variant="primary"
-                        onPress={() => useFor('w')}
+                        onPress={() => applyFor('w')}
+                        disabled={usedSides.includes('w')}
                         style={styles.flex}
                       />
-                      <Button label="Use for Black" onPress={() => useFor('b')} style={styles.flex} />
+                      <Button
+                        label="Use for Black"
+                        onPress={() => applyFor('b')}
+                        disabled={usedSides.includes('b')}
+                        style={styles.flex}
+                      />
                     </View>
                   )}
                   {applied ? <Text style={styles.applied}>{applied}</Text> : null}

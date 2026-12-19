@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -8,7 +8,7 @@ import { DIFFICULTY_LABELS, difficultyFor } from '../logic/difficulty';
 import { autoProfile } from '../logic/profile';
 import { createMind, getMinds, getTableSlots, setSlot, upsertMind } from '../state/minds';
 import { useStyles } from '../state/theme';
-import { R, S, TYPE, type Palette } from '../design/tokens';
+import { S, TYPE, type Palette } from '../design/tokens';
 import { Monogram } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
@@ -25,12 +25,14 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
   const [voice, setVoice] = useState('');
   const [preset, setPreset] = useState<DifficultyId>('club');
   const [risk, setRisk] = useState(3);
+  const creating = useRef(false);
 
   const color = side === 'w' ? 'blue' : 'rose';
   const canCreate = name.trim().length > 0;
 
   const create = () => {
-    if (!canCreate) return;
+    if (!canCreate || creating.current) return;
+    creating.current = true;
     const difficulty = difficultyFor(preset);
     const persona = {
       ...blankPersona(),

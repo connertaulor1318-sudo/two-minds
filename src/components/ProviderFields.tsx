@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { Bot, ProviderId, Side } from '../types/bot';
 import {
@@ -14,7 +14,7 @@ import {
   saveProviderKey,
 } from '../providers';
 import { useColors, useStyles } from '../state/theme';
-import { R, S, TYPE, type Palette } from '../design/tokens';
+import { S, TYPE, type Palette } from '../design/tokens';
 import { Button } from '../ui/Button';
 import { Chip, Stepper } from '../ui/Controls';
 import { TextField } from '../ui/TextField';
@@ -40,6 +40,14 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
   const [test, setTest] = useState<{ running: boolean; message?: string; ok?: boolean }>({
     running: false,
   });
+  const testRun = useRef(0);
+
+  useEffect(
+    () => () => {
+      testRun.current += 1;
+    },
+    [],
+  );
 
   useEffect(() => {
     let alive = true;
@@ -56,6 +64,9 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
   const isMock = bot.provider === 'mock';
 
   const chooseProvider = (provider: ProviderId) => {
+    if (provider === bot.provider) return;
+    testRun.current += 1;
+    setKeyText('');
     onPatch({
       provider,
       model: defaultModelFor(provider),
@@ -78,18 +89,27 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
   };
 
   const runTest = async () => {
+    const run = testRun.current + 1;
+    testRun.current = run;
+    const finish = (next: { running: boolean; message?: string; ok?: boolean }) => {
+      if (testRun.current === run) setTest(next);
+    };
     setTest({ running: true });
     if (isMock) {
-      setTest({ running: false, ok: true, message: 'The offline provider is ready. No key needed.' });
+      finish({ running: false, ok: true, message: 'The offline provider is ready. No key needed.' });
       return;
     }
     if (bot.model.trim().length === 0) {
-      setTest({ running: false, ok: false, message: 'Add a model id first.' });
+      finish({ running: false, ok: false, message: 'Add a model id first.' });
       return;
     }
-    const key = await loadProviderKey(bot.provider, keySlot);
+    if (bot.provider === 'custom' && (bot.baseUrl ?? '').trim().length === 0) {
+      finish({ running: false, ok: false, message: 'Add a base URL first.' });
+      return;
+    }
+    const key = await loadProviderKey(bot.provider, keySlot).catch(() => null);
     if (!key) {
-      setTest({ running: false, ok: false, message: 'Add a key first.' });
+      finish({ running: false, ok: false, message: 'Add a key first.' });
       return;
     }
     try {
@@ -101,9 +121,9 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
         baseUrl: bot.baseUrl,
       });
       const result = await client.testConnection();
-      setTest({ running: false, ok: result.ok, message: result.message });
+      finish({ running: false, ok: result.ok, message: result.message });
     } catch {
-      setTest({ running: false, ok: false, message: 'The request could not be sent.' });
+      finish({ running: false, ok: false, message: 'The request could not be sent.' });
     }
   };
 

@@ -1,7 +1,13 @@
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { PROVIDERS, PROVIDER_ORDER, defaultModelFor } from '../providers/catalog';
-import { loadHelper, saveHelper, type HelperAction, type HelperModel } from '../state/helperModels';
+import {
+  chooseHelperProvider,
+  loadHelper,
+  saveHelper,
+  type HelperAction,
+  type HelperModel,
+} from '../state/helperModels';
 import { Button } from '../ui/Button';
 import { Chip } from '../ui/Controls';
 import { Hint } from '../ui/Card';
@@ -14,6 +20,7 @@ interface Props {
 
 export function HelperPicker({ action, onRun }: Props) {
   const [choice, setChoice] = useState<HelperModel | null>();
+  const [running, setRunning] = useState(false);
   useEffect(() => {
     let active = true;
     void loadHelper(action).then(value => { if (active) setChoice(value); });
@@ -23,7 +30,8 @@ export function HelperPicker({ action, onRun }: Props) {
   if (choice === undefined) return <Hint>Loading models…</Hint>;
   const row = { flexDirection: 'row', flexWrap: 'wrap', gap: 10 } as const;
   const run = () => {
-    if (!choice) return;
+    if (!choice || running) return;
+    setRunning(true);
     const model = { ...choice, model: choice.model.trim(), baseUrl: choice.baseUrl?.trim() };
     void saveHelper(action, model);
     onRun(model);
@@ -34,7 +42,9 @@ export function HelperPicker({ action, onRun }: Props) {
       <View style={row}>
         {PROVIDER_ORDER.map(provider => (
           <Chip key={provider} label={PROVIDERS[provider].label} active={choice?.provider === provider}
-            onPress={() => setChoice({ provider, model: defaultModelFor(provider) })} />
+            onPress={() =>
+              setChoice(current => chooseHelperProvider(current ?? null, provider, defaultModelFor(provider)))}
+          />
         ))}
       </View>
       {choice?.provider === 'custom' && (
@@ -53,8 +63,8 @@ export function HelperPicker({ action, onRun }: Props) {
             onChangeText={model => setChoice({ ...choice, model })} />
         </>
       )}
-      <Button label="Save and run" variant="primary" onPress={run}
-        disabled={!choice?.model.trim() || (choice.provider === 'custom' && !choice.baseUrl?.trim())} />
+      <Button label={running ? 'Running…' : 'Save and run'} variant="primary" onPress={run}
+        disabled={running || !choice?.model.trim() || (choice.provider === 'custom' && !choice.baseUrl?.trim())} />
     </View>
   );
 }

@@ -66,10 +66,13 @@ export default function ProfileEditScreen() {
   const regenerate = async () => {
     if (busy) return;
     setBusy(true);
-    const result = await generateProfile({ ...mind, profile: draft }, draft);
-    setDraft(result.profile);
-    setNote(result.note);
-    setBusy(false);
+    try {
+      const result = await generateProfile({ ...mind, profile: draft }, draft);
+      setDraft(result.profile);
+      setNote(result.note);
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -109,7 +112,12 @@ export default function ProfileEditScreen() {
           <SectionTitle>Appearance</SectionTitle>
           <View style={styles.chips}>
             <Chip label="Choose picture" onPress={() => void photo(false)} />
-            <Chip label="Use initials" onPress={() => setAvatar({ kind: 'monogram', color: 'blue' })} />
+            <Chip
+              label="Use initials"
+              onPress={() =>
+                setAvatar({ kind: 'monogram', color: avatar.kind === 'monogram' ? avatar.color : 'blue' })
+              }
+            />
             <Chip label="Choose banner photo" onPress={() => void photo(true)} />
           </View>
           <SectionTitle>Accent colour</SectionTitle>
