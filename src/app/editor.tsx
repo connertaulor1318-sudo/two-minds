@@ -12,7 +12,7 @@ import {
   difficultyFor,
 } from '../logic/difficulty';
 import { BANNERS, PROFILE_LIMITS, type BannerStyle, type CharacterProfile } from '../types/profile';
-import { autoProfile } from '../logic/profile';
+import { profileForSave, withPlayerEdit } from '../logic/profile';
 import { generateProfile } from '../logic/profileAI';
 import { createMind, getMind, getMinds, newMindId, upsertMind } from '../state/minds';
 import { useColors, useStyles } from '../state/theme';
@@ -101,7 +101,7 @@ export default function EditorScreen() {
   };
   const patchProfile = (next: Partial<CharacterProfile>) => {
     setDraft((current) =>
-      current ? { ...current, profile: { ...current.profile, ...next } } : current,
+      current ? { ...current, profile: withPlayerEdit(current.profile, next) } : current,
     );
   };
 
@@ -109,10 +109,13 @@ export default function EditorScreen() {
     const current = draft;
     if (!current || profileBusy) return;
     setProfileBusy(true);
-    const result = await generateProfile(current);
-    patch({ profile: result.profile });
-    setProfileNote(result.note);
-    setProfileBusy(false);
+    try {
+      const result = await generateProfile(current);
+      patch({ profile: result.profile });
+      setProfileNote(result.note);
+    } finally {
+      setProfileBusy(false);
+    }
   };
 
   const isNew = id === 'new';
@@ -127,10 +130,7 @@ export default function EditorScreen() {
       ...current,
       id: current.id || newMindId(name),
       persona,
-      profile:
-        current.profile && current.profile.updatedBy !== ''
-          ? current.profile
-          : autoProfile(persona),
+      profile: profileForSave(current.profile, persona),
     });
     router.back();
   };
@@ -263,7 +263,14 @@ export default function EditorScreen() {
                     label="Use initials"
                     size="sm"
                     variant="quiet"
-                    onPress={() => patch({ avatar: { kind: 'monogram', color: 'blue' } })}
+                    onPress={() =>
+                      patch({
+                        avatar: {
+                          kind: 'monogram',
+                          color: draft.avatar.kind === 'monogram' ? draft.avatar.color : 'blue',
+                        },
+                      })
+                    }
                   />
                 ) : null}
               </View>
