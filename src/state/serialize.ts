@@ -101,6 +101,10 @@ export function sanitizeProfile(raw: unknown): CharacterProfile {
     : 'dusk';
   const updatedBy = data.updatedBy === 'ai' || data.updatedBy === 'player' ? data.updatedBy : '';
   return {
+    handle: text(data.handle, 24) || undefined,
+    gender: text(data.gender, 48) || undefined,
+    accent: typeof data.accent === 'string' && /^#[0-9a-f]{6}$/i.test(data.accent) ? data.accent : undefined,
+    bannerPhoto: text(data.bannerPhoto, 2000) || undefined,
     title: text(data.title, PROFILE_LIMITS.title),
     bio: text(data.bio, PROFILE_LIMITS.bio),
     motto: text(data.motto, PROFILE_LIMITS.motto),
@@ -133,7 +137,7 @@ function sanitizeDifficulty(raw: unknown): Difficulty {
   };
 }
 
-function sanitizeAvatar(raw: unknown): AvatarChoice {
+export function sanitizeAvatar(raw: unknown): AvatarChoice {
   const data = asObject(raw);
   if (!data) return { kind: 'monogram', color: 'blue' };
   if (data.kind === 'photo') {
