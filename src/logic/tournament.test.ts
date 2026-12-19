@@ -1,7 +1,9 @@
 import {
   advanceKnockout,
   createTournament,
+  currentElos,
   estimateMinimumCalls,
+  knockoutAdvancer,
   pendingGame,
   recordTournamentGame,
   roundRobinPairs,
@@ -181,5 +183,92 @@ describe('round robin results and standings', () => {
     const result = advanceKnockout(tournament);
     expect(result.games).toHaveLength(2);
     expect(result.championId).toBeNull();
+  });
+});
+
+describe('knockout draws', () => {
+  it('sends the higher seed through when a knockout game is drawn', () => {
+    const tournament = createTournament({ name: 'Cup', format: 'knockout', players: players(4) })!;
+    const game = tournament.games[0];
+    // The first semi is seed 1 (m1, highest Elo) against seed 4 (m4).
+    expect(game.whiteId).toBe('m1');
+    expect(knockoutAdvancer(tournament, { ...game, status: 'over', winner: null })).toBe('m1');
+    // The second semi is seed 2 (m2) against seed 3 (m3): a draw favours m2.
+    const other = tournament.games[1];
+    expect(other.whiteId).toBe('m2');
+    expect(knockoutAdvancer(tournament, { ...other, status: 'over', winner: null })).toBe('m2');
+  });
+
+  it('still crowns a champion when every knockout game is a draw', () => {
+    const tournament = createTournament({ name: 'Cup', format: 'knockout', players: players(4) })!;
+    const done = finishAll(tournament, () => null);
+    expect(done.status).toBe('over');
+    expect(done.games).toHaveLength(3);
+    expect(done.championId).toBe('m1');
+    expect(pendingGame(done)).toBeNull();
+  });
+
+  it('does not leave an odd bye for a drawn game in a 5-mind knockout', () => {
+    const tournament = createTournament({ name: 'Cup 5', format: 'knockout', players: players(5) })!;
+    const done = finishAll(tournament, () => null);
+    expect(done.status).toBe('over');
+    expect(done.games).toHaveLength(4);
+    expect(done.championId).toBe('m1');
+  });
+});
+
+describe('live Elo in tournament results', () => {
+  it('tracks each player Elo from the recorded game results', () => {
+    const tournament = createTournament({ name: 'League', format: 'roundRobin', players: players(3) })!;
+    const game = tournament.games[0];
+    const updated = recordTournamentGame(tournament, game.id, {
+      winner: 'w',
+      result: 'White wins.',
+      calls: 5,
+      elo: { whiteBefore: 1220, blackBefore: 1210, whiteAfter: 1235, blackAfter: 1195 },
+    });
+    const elos = currentElos(updated);
+    expect(elos[game.whiteId]).toBe(1235);
+    expect(elos[game.blackId]).toBe(1195);
+    const untouched = updated.players.find((p) => p.id !== game.whiteId && p.id !== game.blackId)!;
+    expect(elos[untouched.id]).toBe(untouched.elo);
+  });
+
+  it('breaks a round-robin tie with the Elo the minds have now, not the starting Elo', () => {
+    const tournament = createTournament({ name: 'League', format: 'roundRobin', players: players(3) })!;
+    // Order of play: m2 vs m3, then m1 vs m3, then m1 vs m2.
+    // m1 and m2 both beat m3 and draw each other: level on points, head-to-head and tiebreak.
+    let current: Tournament = tournament;
+    const first = pendingGame(current)!;
+    expect([first.whiteId, first.blackId].sort()).toEqual(['m2', 'm3']);
+    const m2White = first.whiteId === 'm2';
+    current = recordTournamentGame(current, first.id, {
+      winner: m2White ? 'w' : 'b',
+      result: 'm2 wins.',
+      calls: 5,
+      // m2 gains a big Elo jump, so it should win the Elo tiebreak.
+      elo: m2White
+        ? { whiteBefore: 1220, blackBefore: 1210, whiteAfter: 1300, blackAfter: 1150 }
+        : { whiteBefore: 1210, blackBefore: 1220, whiteAfter: 1150, blackAfter: 1300 },
+    });
+    const second = pendingGame(current)!;
+    expect([second.whiteId, second.blackId].sort()).toEqual(['m1', 'm3']);
+    current = recordTournamentGame(current, second.id, {
+      winner: second.whiteId === 'm1' ? 'w' : 'b',
+      result: 'm1 wins.',
+      calls: 5,
+    });
+    const third = pendingGame(current)!;
+    expect([third.whiteId, third.blackId].sort()).toEqual(['m1', 'm2']);
+    current = recordTournamentGame(current, third.id, {
+      winner: null,
+      result: 'Draw.',
+      calls: 5,
+    });
+    expect(current.status).toBe('over');
+    const table = standings(current, currentElos(current));
+    expect(table.map((row) => row.points)).toEqual([1.5, 1.5, 0]);
+    expect(table[0].mindId).toBe('m2');
+    expect(current.championId).toBe('m2');
   });
 });

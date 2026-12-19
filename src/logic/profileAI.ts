@@ -1,5 +1,5 @@
 import type { Bot } from '../types/bot';
-import type { CharacterProfile } from '../types/profile';
+import { blankProfile, type CharacterProfile } from '../types/profile';
 import { DEFAULT_TEMPERATURE } from './difficulty';
 import {
   autoProfile,
@@ -48,7 +48,7 @@ export async function generateProfile(bot: Bot, current?: CharacterProfile): Pro
   const model = await chooseProfileModel();
   if (!model) return { profile: current ?? bot.profile, calls: 0, usedModel: false, note: '' };
   const raw = await callProfileModel(bot, { ...model, fromDefault: false }, 'generate');
-  const { handle, gender, accent, bannerPhoto } = bot.profile;
+  const { handle, gender, accent, bannerPhoto } = bot.profile ?? blankProfile();
   const base = current ?? { ...autoProfile(bot.persona), handle, gender, accent, bannerPhoto };
   if (raw) {
     const patch = parseProfileReply(raw);

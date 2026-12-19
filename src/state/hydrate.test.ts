@@ -96,6 +96,17 @@ describe('hydrateAppState', () => {
     expect(await AsyncStorage.getItem(LEGACY_KEYS.presets)).toBeNull();
     expect(await AsyncStorage.getItem(LEGACY_KEYS.lastGame)).toBeNull();
     expect(await AsyncStorage.getItem(LEGACY_KEYS.settings)).toBeNull();
+    // The migrated settings are saved so they survive a restart after v1 keys are gone.
+    expect(JSON.parse((await AsyncStorage.getItem(STORAGE_KEYS.settings)) ?? 'null')).toMatchObject({
+      theme: 'light',
+      speedMs: 1800,
+      costCap: 40,
+    });
+    resetHydrationForTests();
+    resetSettings();
+    await hydrateAppState();
+    expect(getSettings().theme).toBe('light');
+    expect(getSettings().costCap).toBe(40);
   });
 
   it('prefers saved v2 settings over legacy ones', async () => {

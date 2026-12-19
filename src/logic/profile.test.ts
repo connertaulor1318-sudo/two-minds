@@ -5,6 +5,8 @@ import {
   mergeProfilePatch,
   offlineSelfUpdate,
   parseProfileReply,
+  profileForSave,
+  withPlayerEdit,
 } from './profile';
 import { blankProfile } from '../types/profile';
 import { TEST_PERSONA } from '../testing/fixtures';
@@ -48,6 +50,15 @@ describe('profile replies', () => {
     expect(profile.banner).toBe('laurel');
     expect(profile.bio.length).toBeGreaterThan(0);
   });
+
+  it('keeps manual profile edits on save and only auto-writes a blank profile', () => {
+    const edited = withPlayerEdit(blankProfile(), { title: 'My own title', banner: 'frost' });
+    expect(edited.updatedBy).toBe('player');
+    const saved = profileForSave(edited, TEST_PERSONA);
+    expect(saved.title).toBe('My own title');
+    expect(saved.banner).toBe('frost');
+    expect(profileForSave(undefined, TEST_PERSONA).bio.length).toBeGreaterThan(0);
+  });
 });
 
 describe('profile self-update', () => {
@@ -63,6 +74,17 @@ describe('profile self-update', () => {
     expect(after.moodNote.length).toBeGreaterThan(0);
     expect(after.updatedBy).toBe('ai');
     expect(after.banner).toBe(before.banner);
+  });
+
+  it('writes a neutral diary line after a draw, not the losing reaction', () => {
+    const after = offlineSelfUpdate(blankProfile(), TEST_PERSONA, {
+      outcome: 'draw',
+      opponentName: 'Dusk',
+      result: 'Draw.',
+      moves: 40,
+    });
+    expect(after.notes).toContain('Drew with Dusk after 40 moves. A fair split.');
+    expect(after.notes).not.toContain(TEST_PERSONA.whenLosing);
   });
 
   it('keeps old notes under the new line and stays inside the limit', () => {

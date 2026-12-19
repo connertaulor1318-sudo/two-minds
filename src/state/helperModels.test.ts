@@ -2,7 +2,7 @@ import { makeBot } from '../testing/fixtures';
 import { generateProfile } from '../logic/profileAI';
 import { runSelectedSheet } from '../logic/selectedSheet';
 import { buildClient, loadProviderKey } from '../providers';
-import { loadHelper, saveHelper } from './helperModels';
+import { chooseHelperProvider, loadHelper, saveHelper } from './helperModels';
 import { currentPicker } from './profilePicker';
 import * as settings from './settings';
 
@@ -47,6 +47,20 @@ test.each(['format', 'improve', 'regenerate'] as const)('%s ignores character se
   expect(read).not.toHaveBeenCalled();
   expect(loadProviderKey).toHaveBeenCalledWith('custom', bot.side);
   expect(buildClient).toHaveBeenCalledWith(expect.objectContaining(custom));
+});
+
+test('picking the same helper provider keeps the typed model and base URL; a new provider resets the model', () => {
+  expect(chooseHelperProvider(custom, 'custom', 'gpt-4o-mini')).toBe(custom);
+  expect(chooseHelperProvider(custom, 'openai', 'gpt-4o-mini')).toEqual({
+    provider: 'openai',
+    model: 'gpt-4o-mini',
+  });
+});
+
+test('a missing key for the selected helper provider gives a key message, not a model error', async () => {
+  (loadProviderKey as jest.Mock).mockResolvedValueOnce(null);
+  const result = await runSelectedSheet(bot, 'format', { persona: bot.persona }, custom);
+  expect(result).toEqual({ ok: false, error: 'Add a key for the selected provider in Settings.' });
 });
 
 test('cancelling regeneration keeps the profile and skips the provider', async () => {

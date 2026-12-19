@@ -76,6 +76,14 @@ describe('buildLogText', () => {
     expect(text).toContain('not finished yet');
   });
 
+  it('prints only the post-game line that is present', () => {
+    const text = buildLogText({ ...archive, postGame: { w: 'Curtain.', b: '' } });
+    expect(text).toContain('Curtain.');
+    expect(text).not.toContain('Night Shift: \n');
+    const lines = text.split('\n');
+    expect(lines[lines.length - 1]).toBe('First Light: Curtain.');
+  });
+
   it('says one call, not one calls', () => {
     expect(buildLogText({ ...archive, callCount: 1 })).toContain('This game made 1 model call.');
   });

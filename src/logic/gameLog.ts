@@ -53,8 +53,12 @@ export function buildLogText(archive: GameArchive): string {
   if (archive.postGame) {
     lines.push('');
     lines.push('After the game');
-    lines.push(`${white.persona.name}: ${archive.postGame.w}`);
-    lines.push(`${black.persona.name}: ${archive.postGame.b}`);
+    if (archive.postGame.w.trim().length > 0) {
+      lines.push(`${white.persona.name}: ${archive.postGame.w}`);
+    }
+    if (archive.postGame.b.trim().length > 0) {
+      lines.push(`${black.persona.name}: ${archive.postGame.b}`);
+    }
   }
 
   return lines.join('\n');
