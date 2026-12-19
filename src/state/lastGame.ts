@@ -1,3 +1,4 @@
+import { currentPlayers } from '../logic/human';
 import type { GameArchive } from '../types/archive';
 import { removeStored, saveLastGame, STORAGE_KEYS } from './storage';
 
@@ -5,7 +6,7 @@ import { removeStored, saveLastGame, STORAGE_KEYS } from './storage';
 let archive: GameArchive | null = null;
 
 export function getArchive(): GameArchive | null {
-  return archive;
+  return archive ? { ...archive, bots: currentPlayers(archive.bots) } : null;
 }
 
 export function setArchive(next: GameArchive | null): void {
