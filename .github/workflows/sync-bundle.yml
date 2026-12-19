@@ -5,10 +5,6 @@ on:
       url:
         description: Bundle download URL
         required: true
-      src_branch:
-        description: Branch inside bundle
-        default: freebuff/75160493827b0f02f22af5d7
-        required: true
 permissions:
   contents: write
 jobs:
@@ -22,15 +18,16 @@ jobs:
       - name: Import tree
         env:
           BUNDLE_URL: ${{ inputs.url }}
-          SRC_BRANCH: ${{ inputs.src_branch }}
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 -o /tmp/x.bundle "$BUNDLE_URL"
+          curl -fsSL -A 'Mozilla/5.0' --retry 3 -o /tmp/x.bundle "$BUNDLE_URL"
           ls -la /tmp/x.bundle
-          git fetch /tmp/x.bundle "refs/heads/${SRC_BRANCH}:refs/remotes/bundle-src"
-          git config user.name "Two Minds Sync"
-          git config user.email "actions@github.com"
+          sha256sum /tmp/x.bundle
+          git fetch /tmp/x.bundle 'HEAD:refs/remotes/bundle-src'
+          git config user.name 'Two Minds Sync'
+          git config user.email 'actions@github.com'
           TREE=$(git rev-parse 'refs/remotes/bundle-src^{tree}')
-          NEW=$(git commit-tree "$TREE" -p HEAD -m "Complete Two Minds 3.4.0 editorial chess revamp")
+          echo "tree=$TREE"
+          NEW=$(git commit-tree "$TREE" -p HEAD -m 'Complete Two Minds 3.4.0 editorial chess revamp')
           git push origin "$NEW:refs/heads/main"
-          echo "Synced tree $TREE as $NEW"
+          echo "Pushed $NEW"
