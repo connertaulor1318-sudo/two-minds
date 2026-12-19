@@ -134,7 +134,7 @@ export interface ChatMessage {
 export interface MoveClient {
   id: string;
   complete(messages: ChatMessage[], request: MoveRequest): Promise<string>;
-  /** Optional: a plain talk call (opening, closing, chat or reaction line). */
+  /** Optional: a plain talk call (opening or closing line). */
   talk?(messages: ChatMessage[], request: TalkRequest): Promise<string>;
   /** Optional: a plain text call with its own temperature, used for profiles. */
   completeText?(messages: ChatMessage[], temperature: number): Promise<string>;

@@ -1,0 +1,1331 @@
+﻿2026-12-17T16:17:11.6211908Z Current runner version: '2.338.2'
+2026-12-17T16:17:11.6247883Z ##[group]Runner Image Provisioner
+2026-12-17T16:17:11.6249245Z Hosted Compute Agent
+2026-12-17T16:17:11.6250186Z Version: 20261111.635
+2026-12-17T16:17:11.6251177Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-17T16:17:11.6252766Z Build Date: 2026-11-11T01:49:01Z
+2026-12-17T16:17:11.6253942Z Worker ID: {a41ce866-970c-4a16-9901-96234501f26d}
+2026-12-17T16:17:11.6255156Z Region: westus2
+2026-12-17T16:17:11.6256042Z Cloud: Azure
+2026-12-17T16:17:11.6256866Z ##[endgroup]
+2026-12-17T16:17:11.6259933Z ##[group]Operating System
+2026-12-17T16:17:11.6261007Z Ubuntu
+2026-12-17T16:17:11.6262917Z 24.04.5
+2026-12-17T16:17:11.6263976Z LTS
+2026-12-17T16:17:11.6264841Z ##[endgroup]
+2026-12-17T16:17:11.6265909Z ##[group]Runner Image
+2026-12-17T16:17:11.6266946Z Image: ubuntu-24.04
+2026-12-17T16:17:11.6268015Z Version: 20261129.29.1
+2026-12-17T16:17:11.6270246Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-17T16:17:11.6273444Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-17T16:17:11.6275233Z ##[endgroup]
+2026-12-17T16:17:11.6277430Z ##[group]GITHUB_TOKEN Permissions
+2026-12-17T16:17:11.6280493Z Contents: write
+2026-12-17T16:17:11.6281494Z Metadata: read
+2026-12-17T16:17:11.6282830Z ##[endgroup]
+2026-12-17T16:17:11.6286221Z Secret source: Actions
+2026-12-17T16:17:11.6287995Z Cache mode: write
+2026-12-17T16:17:11.6289646Z Prepare workflow directory
+2026-12-17T16:17:11.6646771Z Prepare all required actions
+2026-12-17T16:17:11.6716990Z Getting action download info
+2026-12-17T16:17:12.1595723Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-12-17T16:17:12.2984956Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-17T16:17:12.3987231Z Download action repository 'actions/setup-java@v4' (SHA:cf277c60eb25467037889841efdb72551f06f6c3)
+2026-12-17T16:17:12.7684324Z Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-17T16:17:13.0124732Z Download action repository 'softprops/action-gh-release@v2' (SHA:3bb12739c298aeb8a4eeaf626c5b8d85266b0e65)
+2026-12-17T16:17:13.3290112Z Complete job name: android
+2026-12-17T16:17:13.4427341Z ##[group]Run actions/checkout@v4
+2026-12-17T16:17:13.4428539Z with:
+2026-12-17T16:17:13.4429278Z   repository: connertaulor1318-sudo/two-minds
+2026-12-17T16:17:13.4433617Z   token: ***
+2026-12-17T16:17:13.4434287Z   ssh-strict: true
+2026-12-17T16:17:13.4434945Z   ssh-user: git
+2026-12-17T16:17:13.4435620Z   persist-credentials: true
+2026-12-17T16:17:13.4436331Z   clean: true
+2026-12-17T16:17:13.4436996Z   sparse-checkout-cone-mode: true
+2026-12-17T16:17:13.4437732Z   fetch-depth: 1
+2026-12-17T16:17:13.4438377Z   fetch-tags: false
+2026-12-17T16:17:13.4439036Z   show-progress: true
+2026-12-17T16:17:13.4439712Z   lfs: false
+2026-12-17T16:17:13.4440348Z   submodules: false
+2026-12-17T16:17:13.4441067Z   set-safe-directory: true
+2026-12-17T16:17:13.4441797Z   allow-unsafe-pr-checkout: false
+2026-12-17T16:17:13.4442980Z ##[endgroup]
+2026-12-17T16:17:13.8143264Z Syncing repository: connertaulor1318-sudo/two-minds
+2026-12-17T16:17:13.8170009Z ##[group]Getting Git version info
+2026-12-17T16:17:13.8171793Z Working directory is '/home/runner/work/two-minds/two-minds'
+2026-12-17T16:17:13.8174350Z [command]/usr/bin/git version
+2026-12-17T16:17:13.8344153Z git version 2.56.1
+2026-12-17T16:17:13.8385947Z ##[endgroup]
+2026-12-17T16:17:13.8398947Z Temporarily overriding HOME='/home/runner/work/_temp/a8f14c9c-2000-41f3-9823-d86ca3c143e0' before making global git config changes
+2026-12-17T16:17:13.8402366Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-17T16:17:13.8405149Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/two-minds/two-minds
+2026-12-17T16:17:13.8501847Z Deleting the contents of '/home/runner/work/two-minds/two-minds'
+2026-12-17T16:17:13.8506030Z ##[group]Initializing the repository
+2026-12-17T16:17:13.8508688Z [command]/usr/bin/git init /home/runner/work/two-minds/two-minds
+2026-12-17T16:17:13.8713155Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-17T16:17:13.8744447Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-17T16:17:13.8746979Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-17T16:17:13.8752053Z hint: call:
+2026-12-17T16:17:13.8793419Z hint:
+2026-12-17T16:17:13.8811274Z hint: 	git config --global init.defaultBranch <name>
+2026-12-17T16:17:13.8813295Z hint:
+2026-12-17T16:17:13.8814979Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-17T16:17:13.8817137Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-17T16:17:13.8819133Z hint:
+2026-12-17T16:17:13.8820415Z hint: 	git branch -m <name>
+2026-12-17T16:17:13.8821966Z hint:
+2026-12-17T16:17:13.8824249Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-17T16:17:13.8826713Z Initialized empty Git repository in /home/runner/work/two-minds/two-minds/.git/
+2026-12-17T16:17:13.8831857Z [command]/usr/bin/git remote add origin https://github.com/connertaulor1318-sudo/two-minds
+2026-12-17T16:17:13.8954096Z ##[endgroup]
+2026-12-17T16:17:13.8971038Z ##[group]Disabling automatic garbage collection
+2026-12-17T16:17:13.8973518Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-17T16:17:13.8977697Z ##[endgroup]
+2026-12-17T16:17:13.8979645Z ##[group]Setting up auth
+2026-12-17T16:17:13.8986166Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-17T16:17:13.9086828Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-17T16:17:13.9744366Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-17T16:17:13.9789464Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-17T16:17:14.0062988Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-17T16:17:14.0117979Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-17T16:17:14.0587261Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-17T16:17:14.0589760Z ##[endgroup]
+2026-12-17T16:17:14.0590829Z ##[group]Fetching the repository
+2026-12-17T16:17:14.0592649Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b9ef00b6fd946c9e47060dc81d3f9b006be81b2a:refs/remotes/origin/main
+2026-12-17T16:17:14.4310894Z From https://github.com/connertaulor1318-sudo/two-minds
+2026-12-17T16:17:14.4313134Z  * [new ref]         b9ef00b6fd946c9e47060dc81d3f9b006be81b2a -> origin/main
+2026-12-17T16:17:14.4316692Z ##[endgroup]
+2026-12-17T16:17:14.4317873Z ##[group]Determining the checkout info
+2026-12-17T16:17:14.4319353Z ##[endgroup]
+2026-12-17T16:17:14.4320157Z [command]/usr/bin/git sparse-checkout disable
+2026-12-17T16:17:14.4323293Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-17T16:17:14.4361609Z ##[group]Checking out the ref
+2026-12-17T16:17:14.4366599Z [command]/usr/bin/git checkout --progress --force -B main refs/remotes/origin/main
+2026-12-17T16:17:14.4538999Z Switched to a new branch 'main'
+2026-12-17T16:17:14.4547348Z branch 'main' set up to track 'origin/main'.
+2026-12-17T16:17:14.4560366Z ##[endgroup]
+2026-12-17T16:17:14.4610815Z [command]/usr/bin/git log -1 --format=%H
+2026-12-17T16:17:14.4650181Z b9ef00b6fd946c9e47060dc81d3f9b006be81b2a
+2026-12-17T16:17:14.5044214Z ##[group]Run actions/setup-node@v4
+2026-12-17T16:17:14.5045024Z with:
+2026-12-17T16:17:14.5045468Z   node-version: 20
+2026-12-17T16:17:14.5046029Z   always-auth: false
+2026-12-17T16:17:14.5046595Z   check-latest: false
+2026-12-17T16:17:14.5055914Z   token: ***
+2026-12-17T16:17:14.5056404Z ##[endgroup]
+2026-12-17T16:17:14.6941425Z Attempting to download 20...
+2026-12-17T16:17:14.7128831Z (node:2535) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T16:17:14.7134772Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T16:17:15.8464364Z Acquiring 20.20.2 - x64 from https://github.com/actions/node-versions/releases/download/20.20.2-23521894959/node-20.20.2-linux-x64.tar.gz
+2026-12-17T16:17:16.3047051Z Extracting ...
+2026-12-17T16:17:16.3207034Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/ae1efdb4-ac1b-4cf5-9ab9-957ccf3ec566 -f /home/runner/work/_temp/c09e81c9-29b3-40d3-bae5-539a21a88eb4
+2026-12-17T16:17:17.4488597Z Adding to the cache ...
+2026-12-17T16:17:19.4894831Z ##[group]Environment details
+2026-12-17T16:17:19.7812726Z node: v20.20.2
+2026-12-17T16:17:19.7813664Z npm: 10.8.2
+2026-12-17T16:17:19.7814327Z yarn: 1.22.22
+2026-12-17T16:17:19.7815255Z ##[endgroup]
+2026-12-17T16:17:19.8107800Z ##[group]Run actions/setup-java@v4
+2026-12-17T16:17:19.8108110Z with:
+2026-12-17T16:17:19.8108306Z   distribution: temurin
+2026-12-17T16:17:19.8108529Z   java-version: 17
+2026-12-17T16:17:19.8108735Z   java-package: jdk
+2026-12-17T16:17:19.8108957Z   check-latest: false
+2026-12-17T16:17:19.8109186Z   server-id: github
+2026-12-17T16:17:19.8109401Z   server-username: GITHUB_ACTOR
+2026-12-17T16:17:19.8109655Z   server-password: GITHUB_TOKEN
+2026-12-17T16:17:19.8109895Z   overwrite-settings: true
+2026-12-17T16:17:19.8110135Z   job-status: success
+2026-12-17T16:17:19.8112669Z   token: ***
+2026-12-17T16:17:19.8112907Z ##[endgroup]
+2026-12-17T16:17:20.0073965Z ##[warning]setup-java v4 is deprecated and will no longer receive updates. Please migrate to actions/setup-java@v5.
+2026-12-17T16:17:20.0086610Z ##[group]Installed distributions
+2026-12-17T16:17:20.0111839Z Resolved Java 17.0.21+2 from tool-cache
+2026-12-17T16:17:20.0113280Z Setting Java 17.0.21+2 as the default
+2026-12-17T16:17:20.0119276Z (node:2571) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-17T16:17:20.0121253Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-17T16:17:20.0124413Z Creating toolchains.xml for JDK version 17 from temurin
+2026-12-17T16:17:20.0207640Z Writing to /home/runner/.m2/toolchains.xml
+2026-12-17T16:17:20.0208821Z 
+2026-12-17T16:17:20.0209847Z Java configuration:
+2026-12-17T16:17:20.0210739Z   Distribution: temurin
+2026-12-17T16:17:20.0212052Z   Version: 17.0.21+2
+2026-12-17T16:17:20.0213595Z   Path: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:17:20.0214825Z 
+2026-12-17T16:17:20.0215505Z ##[endgroup]
+2026-12-17T16:17:20.0251896Z Creating settings.xml with server-id: github
+2026-12-17T16:17:20.0319859Z Writing to /home/runner/.m2/settings.xml
+2026-12-17T16:17:20.0563345Z ##[group]Run df -h /
+2026-12-17T16:17:20.0563831Z [36;1mdf -h /[0m
+2026-12-17T16:17:20.0610340Z [36;1msudo rm -rf /usr/local/lib/android/sdk/system-images \[0m
+2026-12-17T16:17:20.0610995Z [36;1m  /usr/local/lib/android/sdk/emulator \[0m
+2026-12-17T16:17:20.0611545Z [36;1m  /usr/local/lib/android/sdk/sources \[0m
+2026-12-17T16:17:20.0612618Z [36;1m  /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL \[0m
+2026-12-17T16:17:20.0613377Z [36;1m  /usr/local/share/boost /usr/local/share/chromium \[0m
+2026-12-17T16:17:20.0614042Z [36;1m  /opt/google/chrome /usr/lib/firefox || true[0m
+2026-12-17T16:17:20.0614717Z [36;1msudo rm -rf /usr/local/lib/android/sdk/ndk/* || true[0m
+2026-12-17T16:17:20.0615333Z [36;1msudo apt-get clean || true[0m
+2026-12-17T16:17:20.0616198Z [36;1mnpm cache clean --force || true[0m
+2026-12-17T16:17:20.0616703Z [36;1mdf -h /[0m
+2026-12-17T16:17:20.0684570Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:17:20.0685018Z env:
+2026-12-17T16:17:20.0685591Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:17:20.0686404Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:17:20.0687102Z ##[endgroup]
+2026-12-17T16:17:20.0883326Z Filesystem      Size  Used Avail Use% Mounted on
+2026-12-17T16:17:20.0915819Z /dev/root        72G   60G   12G  84% /
+2026-12-17T16:17:36.5806032Z npm warn using --force Recommended protections disabled.
+2026-12-17T16:17:36.7651436Z Filesystem      Size  Used Avail Use% Mounted on
+2026-12-17T16:17:36.7651953Z /dev/root        72G   45G   28G  62% /
+2026-12-17T16:17:36.7700311Z ##[group]Run npm install --package-lock-only --no-audit --no-fund
+2026-12-17T16:17:36.7700824Z [36;1mnpm install --package-lock-only --no-audit --no-fund[0m
+2026-12-17T16:17:36.7743799Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:17:36.7744046Z env:
+2026-12-17T16:17:36.7744363Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:17:36.7744877Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:17:36.7745267Z ##[endgroup]
+2026-12-17T16:18:13.3773449Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3774734Z npm warn EBADENGINE   package: 'react-native@0.88.2',
+2026-12-17T16:18:13.3776168Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3779628Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3780714Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3803175Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3804627Z npm warn EBADENGINE   package: 'expo@58.1.4',
+2026-12-17T16:18:13.3823336Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:13.3835171Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3836182Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3837044Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3838195Z npm warn EBADENGINE   package: '@react-native/jest-preset@0.88.2',
+2026-12-17T16:18:13.3839294Z npm warn EBADENGINE   required: { node: '>= 22.13.0' },
+2026-12-17T16:18:13.3840400Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3841307Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3842057Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3843333Z npm warn EBADENGINE   package: '@react-native/js-polyfills@0.88.2',
+2026-12-17T16:18:13.3844582Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3845848Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3846751Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3847525Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3848433Z npm warn EBADENGINE   package: 'expo-modules-cli@0.5.0',
+2026-12-17T16:18:13.3849655Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:13.3851065Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3852017Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3872996Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3874496Z npm warn EBADENGINE   package: 'metro@0.88.2',
+2026-12-17T16:18:13.3883022Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3884250Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3885144Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3885858Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3886861Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.88.2',
+2026-12-17T16:18:13.3888048Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3889652Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3890593Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3891399Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3907630Z npm warn EBADENGINE   package: 'metro-cache@0.88.2',
+2026-12-17T16:18:13.3909033Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3914650Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3915550Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3916354Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3917328Z npm warn EBADENGINE   package: 'metro-cache-key@0.88.2',
+2026-12-17T16:18:13.3918551Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3920139Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3921072Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3921818Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3923012Z npm warn EBADENGINE   package: 'metro-config@0.88.2',
+2026-12-17T16:18:13.3924171Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3925320Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3926204Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3926942Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3927846Z npm warn EBADENGINE   package: 'metro-core@0.88.2',
+2026-12-17T16:18:13.3929028Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3930363Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3931358Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3932393Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3933625Z npm warn EBADENGINE   package: 'metro-file-map@0.88.2',
+2026-12-17T16:18:13.3934971Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3953171Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3958897Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3964815Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3966136Z npm warn EBADENGINE   package: 'metro-minify-terser@0.88.2',
+2026-12-17T16:18:13.3974712Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3975997Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3976992Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3977957Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3978984Z npm warn EBADENGINE   package: 'metro-resolver@0.88.2',
+2026-12-17T16:18:13.3980263Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3981580Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3982743Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3983524Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3984537Z npm warn EBADENGINE   package: 'metro-runtime@0.88.2',
+2026-12-17T16:18:13.3985713Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3986866Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3987797Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3988672Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3989714Z npm warn EBADENGINE   package: 'metro-source-map@0.88.2',
+2026-12-17T16:18:13.3990903Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3992349Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3993278Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3997308Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4003299Z npm warn EBADENGINE   package: 'metro-symbolicate@0.88.2',
+2026-12-17T16:18:13.4006334Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4008169Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4009116Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4009917Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4010971Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.88.2',
+2026-12-17T16:18:13.4012034Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4013304Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4014056Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4014646Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4015551Z npm warn EBADENGINE   package: 'metro-transform-worker@0.88.2',
+2026-12-17T16:18:13.4016779Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4018103Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4018947Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4019621Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4020431Z npm warn EBADENGINE   package: 'expo-server@58.1.2',
+2026-12-17T16:18:13.4021630Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:13.4023210Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4024046Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4024734Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4025561Z npm warn EBADENGINE   package: 'metro-config@0.88.2',
+2026-12-17T16:18:13.4026566Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4027626Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4028395Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4029049Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4029858Z npm warn EBADENGINE   package: 'metro-runtime@0.88.2',
+2026-12-17T16:18:13.4030807Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4031844Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4039541Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4040258Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4041015Z npm warn EBADENGINE   package: 'ob1@0.88.2',
+2026-12-17T16:18:13.4042071Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4043417Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4044350Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4045158Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4046250Z npm warn EBADENGINE   package: '@react-native/asset-utils@0.88.2',
+2026-12-17T16:18:13.4047536Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4048804Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4049748Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4050537Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4051701Z npm warn EBADENGINE   package: '@react-native/community-cli-plugin@0.88.2',
+2026-12-17T16:18:13.4053262Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4054517Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4055446Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4056217Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4057176Z npm warn EBADENGINE   package: '@react-native/metro-config@0.88.2',
+2026-12-17T16:18:13.4058535Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4059821Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4060972Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4061773Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4063062Z npm warn EBADENGINE   package: '@react-native/gradle-plugin@0.88.2',
+2026-12-17T16:18:13.4064447Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4066051Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4066992Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4067785Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4068918Z npm warn EBADENGINE   package: '@react-native/virtualized-lists@0.88.2',
+2026-12-17T16:18:13.4070246Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4071490Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4072581Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4073370Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4074347Z npm warn EBADENGINE   package: 'metro-runtime@0.87.4',
+2026-12-17T16:18:13.4075779Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4077088Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4078016Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4078810Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4079808Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:13.4081025Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4082462Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4083434Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4084231Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4085366Z npm warn EBADENGINE   package: '@react-native/dev-middleware@0.88.2',
+2026-12-17T16:18:13.4086666Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4087924Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4088877Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4089664Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4090591Z npm warn EBADENGINE   package: 'metro@0.87.4',
+2026-12-17T16:18:13.4091757Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4093189Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4094157Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4094950Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4096080Z npm warn EBADENGINE   package: '@react-native/debugger-frontend@0.88.2',
+2026-12-17T16:18:13.4097314Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4098567Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4099491Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4100281Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4101429Z npm warn EBADENGINE   package: '@react-native/debugger-shell@0.88.2',
+2026-12-17T16:18:13.4102961Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4104231Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4105152Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4105935Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4107105Z npm warn EBADENGINE   package: '@react-native/metro-babel-transformer@0.88.2',
+2026-12-17T16:18:13.4108544Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4109787Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4110702Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4111502Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4112670Z npm warn EBADENGINE   package: 'metro-config@0.87.4',
+2026-12-17T16:18:13.4113908Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4115201Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4116160Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4116959Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4118054Z npm warn EBADENGINE   package: '@react-native/babel-preset@0.88.2',
+2026-12-17T16:18:13.4119664Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4120903Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4121838Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4122837Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4124007Z npm warn EBADENGINE   package: '@react-native/babel-plugin-codegen@0.88.2',
+2026-12-17T16:18:13.4125355Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4126603Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4127531Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4128314Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4129600Z npm warn EBADENGINE   package: '@react-native/codegen@0.88.2',
+2026-12-17T16:18:13.4130984Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4132439Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4133402Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4134185Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4135096Z npm warn EBADENGINE   package: 'metro@0.87.4',
+2026-12-17T16:18:13.4136238Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4137462Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4138375Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4139137Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4140092Z npm warn EBADENGINE   package: 'metro-cache@0.87.4',
+2026-12-17T16:18:13.4141285Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4142729Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4143677Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4144466Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4145388Z npm warn EBADENGINE   package: 'metro-core@0.87.4',
+2026-12-17T16:18:13.4146550Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4147798Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4148723Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4149485Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4150529Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.87.4',
+2026-12-17T16:18:13.4151791Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4153209Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4154131Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4154885Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4155876Z npm warn EBADENGINE   package: 'metro-cache@0.87.4',
+2026-12-17T16:18:13.4157065Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4158311Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4159223Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4159976Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4160956Z npm warn EBADENGINE   package: 'metro-cache-key@0.87.4',
+2026-12-17T16:18:13.4162128Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4163586Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4164572Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4165343Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4166272Z npm warn EBADENGINE   package: 'metro-core@0.87.4',
+2026-12-17T16:18:13.4167431Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4168659Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4169569Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4170317Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4171273Z npm warn EBADENGINE   package: 'metro-file-map@0.87.4',
+2026-12-17T16:18:13.4173035Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4174010Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4174605Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4175111Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4175795Z npm warn EBADENGINE   package: 'metro-resolver@0.87.4',
+2026-12-17T16:18:13.4176676Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4177530Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4178128Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4178594Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4179534Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:13.4180444Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4181386Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4182025Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4182791Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4183511Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:13.4184405Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4185646Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4186287Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4186783Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4187533Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.87.4',
+2026-12-17T16:18:13.4188478Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4189488Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4190173Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4190718Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4191520Z npm warn EBADENGINE   package: 'metro-transform-worker@0.87.4',
+2026-12-17T16:18:13.4213020Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4214200Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4214835Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4215328Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4215934Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:13.4216743Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4217641Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4218249Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4218770Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4219523Z npm warn EBADENGINE   package: 'metro-minify-terser@0.87.4',
+2026-12-17T16:18:13.4220443Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4221419Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4222118Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4223464Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4224411Z npm warn EBADENGINE   package: '@expo/code-signing-certificates@0.0.7',
+2026-12-17T16:18:13.4225346Z npm warn EBADENGINE   required: { node: '>=22.13.0' },
+2026-12-17T16:18:13.4226231Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4226910Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4227451Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4228271Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.87.4',
+2026-12-17T16:18:13.4229284Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4230315Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4231006Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4231544Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4232497Z npm warn EBADENGINE   package: 'metro-cache-key@0.87.4',
+2026-12-17T16:18:13.4233840Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4234843Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4235514Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4236052Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4236793Z npm warn EBADENGINE   package: 'metro-file-map@0.87.4',
+2026-12-17T16:18:13.4237735Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4238719Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4239389Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4239924Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4240913Z npm warn EBADENGINE   package: 'metro-resolver@0.87.4',
+2026-12-17T16:18:13.4241899Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4258891Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4259627Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4260188Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4260959Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:13.4261953Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4263169Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4263867Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4264509Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4265277Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:13.4266257Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4267268Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4267951Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4268522Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4269347Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.87.4',
+2026-12-17T16:18:13.4270262Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4271236Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4271919Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4303166Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4304202Z npm warn EBADENGINE   package: 'metro-transform-worker@0.87.4',
+2026-12-17T16:18:13.4305221Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4306102Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4306694Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4307244Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4307945Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:13.4308763Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4309681Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4310355Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4310852Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4311543Z npm warn EBADENGINE   package: 'metro-minify-terser@0.87.4',
+2026-12-17T16:18:13.4312683Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4313700Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4314386Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4314926Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4315689Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:13.4316659Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4317655Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4318328Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4318877Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4319553Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:13.4320984Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4322137Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4333473Z npm warn EBADENGINE }
+2026-12-17T16:18:13.8982472Z 
+2026-12-17T16:18:13.8983409Z up to date in 37s
+2026-12-17T16:18:13.9317025Z ##[group]Run npm ci --no-audit --no-fund
+2026-12-17T16:18:13.9317399Z [36;1mnpm ci --no-audit --no-fund[0m
+2026-12-17T16:18:13.9361046Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:18:13.9361309Z env:
+2026-12-17T16:18:13.9361625Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:18:13.9362135Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:18:13.9362833Z ##[endgroup]
+2026-12-17T16:18:14.9200723Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9202387Z npm warn EBADENGINE   package: '@expo/code-signing-certificates@0.0.7',
+2026-12-17T16:18:14.9203792Z npm warn EBADENGINE   required: { node: '>=22.13.0' },
+2026-12-17T16:18:14.9204963Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9205923Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9209742Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9211027Z npm warn EBADENGINE   package: 'metro-config@0.88.2',
+2026-12-17T16:18:14.9212620Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9216546Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9217531Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9218381Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9219352Z npm warn EBADENGINE   package: 'metro-runtime@0.88.2',
+2026-12-17T16:18:14.9220566Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9221888Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9223027Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9243125Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9253219Z npm warn EBADENGINE   package: '@react-native/asset-utils@0.88.2',
+2026-12-17T16:18:14.9273196Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9274588Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9292931Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9330566Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9373384Z npm warn EBADENGINE   package: '@react-native/babel-plugin-codegen@0.88.2',
+2026-12-17T16:18:14.9413178Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9416342Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9440370Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9462947Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9483180Z npm warn EBADENGINE   package: '@react-native/babel-preset@0.88.2',
+2026-12-17T16:18:14.9496796Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9498092Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9499046Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9499839Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9500843Z npm warn EBADENGINE   package: '@react-native/codegen@0.88.2',
+2026-12-17T16:18:14.9502100Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9503507Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9504409Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9505146Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9506298Z npm warn EBADENGINE   package: '@react-native/community-cli-plugin@0.88.2',
+2026-12-17T16:18:14.9507666Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9508938Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9510667Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9515075Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9532057Z npm warn EBADENGINE   package: 'metro@0.87.4',
+2026-12-17T16:18:14.9553068Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9554917Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9555671Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9556236Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9557044Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.87.4',
+2026-12-17T16:18:14.9558005Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9558930Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9559557Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9560064Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9560743Z npm warn EBADENGINE   package: 'metro-cache@0.87.4',
+2026-12-17T16:18:14.9561627Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9562853Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9563250Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9563544Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9563958Z npm warn EBADENGINE   package: 'metro-cache-key@0.87.4',
+2026-12-17T16:18:14.9564484Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9565006Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9565361Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9565655Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9566026Z npm warn EBADENGINE   package: 'metro-core@0.87.4',
+2026-12-17T16:18:14.9566504Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9567009Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9567367Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9567650Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9568034Z npm warn EBADENGINE   package: 'metro-file-map@0.87.4',
+2026-12-17T16:18:14.9568523Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9569029Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9569375Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9569662Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9570061Z npm warn EBADENGINE   package: 'metro-minify-terser@0.87.4',
+2026-12-17T16:18:14.9570564Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9571064Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9571408Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9571682Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9572066Z npm warn EBADENGINE   package: 'metro-resolver@0.87.4',
+2026-12-17T16:18:14.9573354Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9574315Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9574926Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9575403Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9576103Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:14.9576997Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9577917Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9578549Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9579055Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9579775Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:14.9580697Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9581617Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9582693Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9583197Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9583969Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.87.4',
+2026-12-17T16:18:14.9584914Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9586045Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9586692Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9587189Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9587923Z npm warn EBADENGINE   package: 'metro-transform-worker@0.87.4',
+2026-12-17T16:18:14.9588862Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9589792Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9590426Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9590921Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9591547Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:14.9592558Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9593516Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9594163Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9594670Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9595504Z npm warn EBADENGINE   package: '@react-native/debugger-frontend@0.88.2',
+2026-12-17T16:18:14.9596517Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9597461Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9598099Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9598583Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9599379Z npm warn EBADENGINE   package: '@react-native/debugger-shell@0.88.2',
+2026-12-17T16:18:14.9600356Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9601290Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9601936Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9602596Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9603385Z npm warn EBADENGINE   package: '@react-native/dev-middleware@0.88.2',
+2026-12-17T16:18:14.9604358Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9605216Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9605803Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9606259Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9606993Z npm warn EBADENGINE   package: '@react-native/gradle-plugin@0.88.2',
+2026-12-17T16:18:14.9607900Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9608765Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9609445Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9609963Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9610763Z npm warn EBADENGINE   package: '@react-native/jest-preset@0.88.2',
+2026-12-17T16:18:14.9611635Z npm warn EBADENGINE   required: { node: '>= 22.13.0' },
+2026-12-17T16:18:14.9612680Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9613353Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9613914Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9614761Z npm warn EBADENGINE   package: '@react-native/js-polyfills@0.88.2',
+2026-12-17T16:18:14.9615829Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9616847Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9617547Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9618102Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9619000Z npm warn EBADENGINE   package: '@react-native/metro-babel-transformer@0.88.2',
+2026-12-17T16:18:14.9620110Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9621453Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9622142Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9622917Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9623782Z npm warn EBADENGINE   package: '@react-native/metro-config@0.88.2',
+2026-12-17T16:18:14.9625082Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9626071Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9626643Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9627088Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9627842Z npm warn EBADENGINE   package: '@react-native/virtualized-lists@0.88.2',
+2026-12-17T16:18:14.9628805Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9629756Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9630408Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9630961Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9631637Z npm warn EBADENGINE   package: 'expo@58.1.4',
+2026-12-17T16:18:14.9632690Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:14.9633555Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9634119Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9634555Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9635214Z npm warn EBADENGINE   package: 'expo-modules-cli@0.5.0',
+2026-12-17T16:18:14.9636135Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:14.9637085Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9637691Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9638173Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9638821Z npm warn EBADENGINE   package: 'expo-server@58.1.2',
+2026-12-17T16:18:14.9639724Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:14.9640671Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9641276Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9641750Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9642528Z npm warn EBADENGINE   package: 'metro@0.88.2',
+2026-12-17T16:18:14.9643364Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9644285Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9644921Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9645440Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9646184Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.88.2',
+2026-12-17T16:18:14.9647115Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9648030Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9648639Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9649139Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9649868Z npm warn EBADENGINE   package: 'metro-cache@0.88.2',
+2026-12-17T16:18:14.9650709Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9651603Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9652362Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9652836Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9653542Z npm warn EBADENGINE   package: 'metro-cache-key@0.88.2',
+2026-12-17T16:18:14.9654435Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9655321Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9655914Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9656386Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9657030Z npm warn EBADENGINE   package: 'metro-config@0.87.4',
+2026-12-17T16:18:14.9657886Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9659017Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9659621Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9660090Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9660691Z npm warn EBADENGINE   package: 'metro@0.87.4',
+2026-12-17T16:18:14.9661662Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9662750Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9663405Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9663891Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9664630Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.87.4',
+2026-12-17T16:18:14.9665560Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9666470Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9667094Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9667613Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9668294Z npm warn EBADENGINE   package: 'metro-cache@0.87.4',
+2026-12-17T16:18:14.9669188Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9670153Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9670795Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9671288Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9671985Z npm warn EBADENGINE   package: 'metro-cache-key@0.87.4',
+2026-12-17T16:18:14.9673062Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9673983Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9674609Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9675103Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9675749Z npm warn EBADENGINE   package: 'metro-core@0.87.4',
+2026-12-17T16:18:14.9676609Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9677517Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9678105Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9678583Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9679245Z npm warn EBADENGINE   package: 'metro-file-map@0.87.4',
+2026-12-17T16:18:14.9680111Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9681010Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9681615Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9682101Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9682939Z npm warn EBADENGINE   package: 'metro-minify-terser@0.87.4',
+2026-12-17T16:18:14.9683830Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9684725Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9685339Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9685834Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9686511Z npm warn EBADENGINE   package: 'metro-resolver@0.87.4',
+2026-12-17T16:18:14.9687377Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9688257Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9688863Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9689335Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9689929Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:14.9690788Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9691653Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9692400Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9692876Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9693552Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:14.9694433Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9695642Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9696239Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9696713Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9697442Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.87.4',
+2026-12-17T16:18:14.9698514Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9699430Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9700027Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9700501Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9701218Z npm warn EBADENGINE   package: 'metro-transform-worker@0.87.4',
+2026-12-17T16:18:14.9702126Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9703188Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9703801Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9704295Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9704897Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:14.9705708Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9706587Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9707224Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9707705Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9708351Z npm warn EBADENGINE   package: 'metro-core@0.88.2',
+2026-12-17T16:18:14.9709269Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9710180Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9710791Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9711269Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9711941Z npm warn EBADENGINE   package: 'metro-file-map@0.88.2',
+2026-12-17T16:18:14.9712946Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9713845Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9714452Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9714941Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9715646Z npm warn EBADENGINE   package: 'metro-minify-terser@0.88.2',
+2026-12-17T16:18:14.9716555Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9717459Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9718058Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9718523Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9719197Z npm warn EBADENGINE   package: 'metro-resolver@0.88.2',
+2026-12-17T16:18:14.9720053Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9720956Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9721566Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9722062Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9722870Z npm warn EBADENGINE   package: 'metro-runtime@0.87.4',
+2026-12-17T16:18:14.9723728Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9724623Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9725230Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9725707Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9726392Z npm warn EBADENGINE   package: 'metro-source-map@0.88.2',
+2026-12-17T16:18:14.9727261Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9728145Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9728724Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9729195Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9729885Z npm warn EBADENGINE   package: 'metro-symbolicate@0.88.2',
+2026-12-17T16:18:14.9730760Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9731875Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9732624Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9733093Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9734005Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.88.2',
+2026-12-17T16:18:14.9734930Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9735822Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9736423Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9736897Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9737621Z npm warn EBADENGINE   package: 'metro-transform-worker@0.88.2',
+2026-12-17T16:18:14.9738539Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9739434Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9740038Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9740519Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9741160Z npm warn EBADENGINE   package: 'metro-config@0.88.2',
+2026-12-17T16:18:14.9742013Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9743049Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9743658Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9744143Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9744794Z npm warn EBADENGINE   package: 'metro-runtime@0.88.2',
+2026-12-17T16:18:14.9745640Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9746544Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9747140Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9747617Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9748221Z npm warn EBADENGINE   package: 'ob1@0.88.2',
+2026-12-17T16:18:14.9749015Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9749999Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9750605Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9751080Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9751724Z npm warn EBADENGINE   package: 'react-native@0.88.2',
+2026-12-17T16:18:14.9752714Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9753612Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9754217Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9754690Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9755363Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:14.9756230Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9757133Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9757732Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9758226Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9758920Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:14.9759805Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9760710Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9761320Z npm warn EBADENGINE }
+2026-12-17T16:18:14.9761810Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:14.9762555Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:14.9763344Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:14.9764237Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:14.9764858Z npm warn EBADENGINE }
+2026-12-17T16:18:17.6645098Z npm warn deprecated whatwg-encoding@3.1.1: Use @exodus/bytes instead for a more spec-conformant and faster implementation
+2026-12-17T16:18:20.3293824Z npm warn deprecated inflight@1.0.6: This module is not supported, and leaks memory. Do not use it. Check out lru-cache if you want a good and tested way to coalesce async requests by a key value, which is much more comprehensive and powerful.
+2026-12-17T16:18:23.4656115Z npm warn deprecated glob@7.2.3: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:26.7420531Z npm warn deprecated glob@13.0.7: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:26.8401090Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:26.8748347Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:26.8939786Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:26.9458905Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:26.9630965Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:27.1002996Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:27.1467593Z npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
+2026-12-17T16:18:49.8543221Z 
+2026-12-17T16:18:49.8545653Z added 1123 packages in 36s
+2026-12-17T16:18:49.9256651Z ##[group]Run npx tsc --noEmit
+2026-12-17T16:18:49.9257206Z [36;1mnpx tsc --noEmit[0m
+2026-12-17T16:18:49.9319610Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:18:49.9319880Z env:
+2026-12-17T16:18:49.9320197Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:18:49.9320715Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:18:49.9321119Z ##[endgroup]
+2026-12-17T16:18:57.9224675Z ##[group]Run npx jest --ci
+2026-12-17T16:18:57.9225199Z [36;1mnpx jest --ci[0m
+2026-12-17T16:18:57.9288582Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:18:57.9289026Z env:
+2026-12-17T16:18:57.9289567Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:18:57.9290478Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:18:57.9291170Z ##[endgroup]
+2026-12-17T16:19:02.3875951Z PASS src/providers/providers.test.ts
+2026-12-17T16:19:31.1116108Z PASS src/logic/engine.test.ts (28.715 s)
+2026-12-17T16:19:31.6129857Z PASS src/state/archived.test.ts
+2026-12-17T16:19:44.2046659Z PASS src/logic/engineSave.test.ts (12.584 s)
+2026-12-17T16:19:44.4523681Z PASS src/logic/sheet.test.ts
+2026-12-17T16:19:44.6333979Z PASS src/logic/tournament.test.ts
+2026-12-17T16:19:44.8027655Z PASS src/logic/mood.test.ts
+2026-12-17T16:19:46.7163518Z PASS src/mock/mockClient.test.ts
+2026-12-17T16:19:46.8714887Z PASS src/state/serialize.test.ts
+2026-12-17T16:19:47.0213490Z PASS src/state/minds.test.ts
+2026-12-17T16:19:47.1813481Z PASS src/prompts/move.test.ts
+2026-12-17T16:19:47.3349277Z PASS src/state/hydrate.test.ts
+2026-12-17T16:19:47.4783564Z PASS src/prompts/persona.test.ts
+2026-12-17T16:19:47.6493828Z PASS src/board/tracker.test.ts
+2026-12-17T16:19:47.8174749Z PASS src/logic/profile.test.ts
+2026-12-17T16:19:47.9620706Z PASS src/logic/difficulty.test.ts
+2026-12-17T16:19:48.1243501Z PASS src/logic/postgame.test.ts
+2026-12-17T16:19:48.3202132Z PASS src/logic/boardCoords.test.ts
+2026-12-17T16:19:48.4667324Z PASS src/logic/gameLog.test.ts
+2026-12-17T16:19:48.5813306Z PASS src/logic/reply.test.ts
+2026-12-17T16:19:48.7154273Z PASS src/state/storage.test.ts
+2026-12-17T16:19:48.8491647Z PASS src/logic/chessView.test.ts
+2026-12-17T16:19:49.0281044Z PASS src/logic/eval.test.ts
+2026-12-17T16:19:49.1593993Z PASS src/logic/fallback.test.ts
+2026-12-17T16:19:49.2843639Z PASS src/logic/elo.test.ts
+2026-12-17T16:19:49.4583593Z PASS src/logic/boardMoves.test.ts
+2026-12-17T16:19:49.4642838Z 
+2026-12-17T16:19:49.4662955Z Test Suites: 26 passed, 26 total
+2026-12-17T16:19:49.4723023Z Tests:       280 passed, 280 total
+2026-12-17T16:19:49.4762892Z Snapshots:   0 total
+2026-12-17T16:19:49.4802797Z Time:        50.309 s
+2026-12-17T16:19:49.4842927Z Ran all test suites.
+2026-12-17T16:19:49.6857517Z ##[group]Run npx expo prebuild --platform android --clean --no-install
+2026-12-17T16:19:49.6858436Z [36;1mnpx expo prebuild --platform android --clean --no-install[0m
+2026-12-17T16:19:49.6906937Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:19:49.6907215Z env:
+2026-12-17T16:19:49.6907526Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:49.6908044Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:49.6908445Z ##[endgroup]
+2026-12-17T16:19:50.0842692Z Node.js (v20.20.2) is outdated and unsupported. Please update to a newer Node.js LTS version (required: >=22.13.0)
+2026-12-17T16:19:50.0844624Z Go to: https://nodejs.org/en/download
+2026-12-17T16:19:50.0845496Z 
+2026-12-17T16:19:50.3663955Z - Creating native directory (./android)
+2026-12-17T16:19:50.8353833Z ✔ Created native directory
+2026-12-17T16:19:50.8354417Z - Updating package.json
+2026-12-17T16:19:50.8514107Z ✔ Updated package.json | no changes
+2026-12-17T16:19:50.8515008Z - Running prebuild
+2026-12-17T16:19:53.9361928Z » android: userInterfaceStyle: Install expo-system-ui in your project to enable this feature.
+2026-12-17T16:19:53.9363658Z - Running prebuild
+2026-12-17T16:19:53.9417174Z ✔ Finished prebuild
+2026-12-17T16:19:53.9940915Z ##[group]Run sed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m/' gradle.properties
+2026-12-17T16:19:53.9942670Z [36;1msed -i 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m/' gradle.properties[0m
+2026-12-17T16:19:53.9944033Z [36;1msed -i 's/^reactNativeArchitectures=.*/reactNativeArchitectures=arm64-v8a/' gradle.properties[0m
+2026-12-17T16:19:53.9945238Z [36;1msed -i 's/^org.gradle.parallel=.*/org.gradle.parallel=false/' gradle.properties[0m
+2026-12-17T16:19:53.9946402Z [36;1mprintf '\nkotlin.daemon.jvmargs=-Xmx512m\norg.gradle.workers.max=1\n' >> gradle.properties[0m
+2026-12-17T16:19:53.9948014Z [36;1mgrep -E '^(org.gradle.jvmargs|reactNativeArchitectures|org.gradle.parallel|kotlin.daemon.jvmargs|org.gradle.workers.max)=' gradle.properties[0m
+2026-12-17T16:19:54.0013038Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:19:54.0013469Z env:
+2026-12-17T16:19:54.0014085Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:54.0015373Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:54.0016090Z ##[endgroup]
+2026-12-17T16:19:54.0224737Z org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m
+2026-12-17T16:19:54.0226565Z org.gradle.parallel=false
+2026-12-17T16:19:54.0227430Z reactNativeArchitectures=arm64-v8a
+2026-12-17T16:19:54.0228361Z kotlin.daemon.jvmargs=-Xmx512m
+2026-12-17T16:19:54.0229102Z org.gradle.workers.max=1
+2026-12-17T16:19:54.0318309Z ##[group]Run set -o pipefail
+2026-12-17T16:19:54.0318846Z [36;1mset -o pipefail[0m
+2026-12-17T16:19:54.0319483Z [36;1m# The build installs CMake while it runs. Wrap ninja so C++ files build[0m
+2026-12-17T16:19:54.0320300Z [36;1m# one at a time and never exceed the runner memory.[0m
+2026-12-17T16:19:54.0320875Z [36;1m([0m
+2026-12-17T16:19:54.0321225Z [36;1m  for i in $(seq 1 600); do[0m
+2026-12-17T16:19:54.0322083Z [36;1m    N=$(sudo find /usr/local/lib/android/sdk/cmake -name ninja -type f 2>/dev/null | head -n 1)[0m
+2026-12-17T16:19:54.0323252Z [36;1m    if [ -n "$N" ]; then[0m
+2026-12-17T16:19:54.0323718Z [36;1m      sudo mv "$N" "$N.real"[0m
+2026-12-17T16:19:54.0324428Z [36;1m      printf '#!/bin/bash\nexec "%s.real" "$@" -j 1\n' "$N" | sudo tee "$N" > /dev/null[0m
+2026-12-17T16:19:54.0325251Z [36;1m      sudo chmod +x "$N"[0m
+2026-12-17T16:19:54.0325778Z [36;1m      echo "ninja wrapper ready: $N"[0m
+2026-12-17T16:19:54.0326294Z [36;1m      break[0m
+2026-12-17T16:19:54.0326715Z [36;1m    fi[0m
+2026-12-17T16:19:54.0327067Z [36;1m    sleep 1[0m
+2026-12-17T16:19:54.0327436Z [36;1m  done[0m
+2026-12-17T16:19:54.0327781Z [36;1m) &[0m
+2026-12-17T16:19:54.0328338Z [36;1m# If the runner is stopped mid-build, print the end of the log first.[0m
+2026-12-17T16:19:54.0329405Z [36;1mtrap 'code=$?; echo "BUILD_STOPPED code=$code"; tail -n 80 /tmp/gradle.log || true' TERM INT[0m
+2026-12-17T16:19:54.0330528Z [36;1m./gradlew assembleRelease --no-daemon --max-workers=1 2>&1 | tee /tmp/gradle.log[0m
+2026-12-17T16:19:54.0394099Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:19:54.0394562Z env:
+2026-12-17T16:19:54.0395121Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:54.0396044Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:54.0396751Z   CMAKE_BUILD_PARALLEL_LEVEL: 1
+2026-12-17T16:19:54.0397168Z ##[endgroup]
+2026-12-17T16:19:54.3528576Z ninja wrapper ready: /usr/local/lib/android/sdk/cmake/3.31.5/bin/ninja
+2026-12-17T16:19:54.4874417Z Downloading https://services.gradle.org/distributions/gradle-9.4.1-bin.zip
+2026-12-17T16:19:56.9264529Z .............10%.............20%.............30%.............40%.............50%.............60%..............70%.............80%.............90%.............100%
+2026-12-17T16:19:58.4217406Z 
+2026-12-17T16:19:58.4237179Z Welcome to Gradle 9.4.1!
+2026-12-17T16:19:58.4253869Z 
+2026-12-17T16:19:58.4255598Z Here are the highlights of this release:
+2026-12-17T16:19:58.4256400Z  - Java 26 support
+2026-12-17T16:19:58.4256964Z  - Non-class-based JVM tests
+2026-12-17T16:19:58.4257654Z  - Enhanced console progress bar
+2026-12-17T16:19:58.4258142Z 
+2026-12-17T16:19:58.4258830Z For more details see https://docs.gradle.org/9.4.1/release-notes.html
+2026-12-17T16:19:58.4279894Z 
+2026-12-17T16:19:58.5214212Z To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+2026-12-17T16:20:00.0210642Z Daemon will be stopped at the end of the build 
+2026-12-17T16:21:20.7249285Z > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:21:20.8223605Z > Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:21:20.8239741Z > Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:21:50.7223686Z > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin
+2026-12-17T16:21:50.8209125Z > Task :gradle-plugin:shared:compileKotlin
+2026-12-17T16:21:51.0340695Z > Task :gradle-plugin:shared:compileJava NO-SOURCE
+2026-12-17T16:21:51.0381668Z > Task :gradle-plugin:shared:processResources NO-SOURCE
+2026-12-17T16:21:51.0418476Z > Task :gradle-plugin:shared:classes UP-TO-DATE
+2026-12-17T16:21:51.0426165Z > Task :gradle-plugin:shared:jar
+2026-12-17T16:21:51.1315223Z > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+2026-12-17T16:21:51.1327321Z > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+2026-12-17T16:21:51.1373144Z > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+2026-12-17T16:21:51.1394724Z > Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar
+2026-12-17T16:21:51.1396559Z > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:22:02.1216050Z > Task :gradle-plugin:settings-plugin:compileKotlin
+2026-12-17T16:22:02.1223419Z > Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+2026-12-17T16:22:02.2209473Z > Task :gradle-plugin:settings-plugin:pluginDescriptors
+2026-12-17T16:22:02.2213212Z > Task :gradle-plugin:settings-plugin:processResources
+2026-12-17T16:22:02.2214160Z > Task :gradle-plugin:settings-plugin:classes
+2026-12-17T16:22:02.2215213Z > Task :gradle-plugin:settings-plugin:jar
+2026-12-17T16:22:18.3219416Z > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin
+2026-12-17T16:22:18.3233941Z > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+2026-12-17T16:22:18.3235506Z > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors
+2026-12-17T16:22:18.3236875Z > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources
+2026-12-17T16:22:18.3238162Z > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes
+2026-12-17T16:22:18.3239408Z > Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar
+2026-12-17T16:22:33.9236633Z > Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:22:35.8210208Z > Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:22:51.2229074Z > Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:22:51.2255928Z > Task :expo-module-gradle-plugin:pluginDescriptors
+2026-12-17T16:22:51.2325038Z > Task :expo-module-gradle-plugin:processResources
+2026-12-17T16:22:55.7214405Z > Task :gradle-plugin:react-native-gradle-plugin:compileKotlin
+2026-12-17T16:22:55.7223555Z > Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+2026-12-17T16:22:55.7225068Z > Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors
+2026-12-17T16:22:55.7226394Z > Task :gradle-plugin:react-native-gradle-plugin:processResources
+2026-12-17T16:22:55.7227583Z > Task :gradle-plugin:react-native-gradle-plugin:classes
+2026-12-17T16:22:55.7228652Z > Task :gradle-plugin:react-native-gradle-plugin:jar
+2026-12-17T16:22:55.8213773Z > Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin
+2026-12-17T16:22:55.8216820Z > Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+2026-12-17T16:22:55.8220631Z > Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors
+2026-12-17T16:22:55.8223274Z > Task :expo-gradle-plugin:expo-autolinking-plugin:processResources
+2026-12-17T16:22:55.8224499Z > Task :expo-gradle-plugin:expo-autolinking-plugin:classes
+2026-12-17T16:22:55.8225572Z > Task :expo-gradle-plugin:expo-autolinking-plugin:jar
+2026-12-17T16:22:55.8227111Z > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+2026-12-17T16:22:58.1229791Z > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin
+2026-12-17T16:22:58.1274050Z > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+2026-12-17T16:22:58.1333780Z > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors
+2026-12-17T16:22:58.1383869Z > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources
+2026-12-17T16:22:58.1420685Z > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes
+2026-12-17T16:22:58.1421973Z > Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar
+2026-12-17T16:23:01.1238761Z > Task :expo-module-gradle-plugin:compileKotlin
+2026-12-17T16:23:01.1283577Z > Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+2026-12-17T16:23:01.1309677Z > Task :expo-module-gradle-plugin:classes
+2026-12-17T16:23:01.2223545Z > Task :expo-module-gradle-plugin:jar
+2026-12-17T16:23:18.8411865Z 
+2026-12-17T16:23:18.8423075Z > Configure project :
+2026-12-17T16:23:18.8448940Z [32m[ExpoRootProject][0m The Kotlin Gradle plugin used by this build is [32m2.2.10[0m, but the version catalog declares [33m2.2.0[0m. Using the plugin version.
+2026-12-17T16:23:18.8466615Z [32m[ExpoRootProject][0m Using the following versions:
+2026-12-17T16:23:18.8636659Z   - buildTools:  [32m37.0.0[0m
+2026-12-17T16:23:18.8663023Z   - minSdk:      [32m24[0m
+2026-12-17T16:23:18.8838232Z   - compileSdk:  [32m37[0m
+2026-12-17T16:23:18.8842877Z   - targetSdk:   [32m36[0m
+2026-12-17T16:23:18.9040066Z   - ndk:         [32m27.1.12297006[0m
+2026-12-17T16:23:18.9041205Z   - kotlin:      [32m2.2.10[0m
+2026-12-17T16:23:18.9234512Z   - ksp:         [32m2.2.10-2.0.2[0m
+2026-12-17T16:23:42.8223434Z 
+2026-12-17T16:23:42.8243360Z > Configure project :app
+2026-12-17T16:23:42.8263227Z WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+2026-12-17T16:23:42.8264510Z The current default is 'true'.
+2026-12-17T16:23:42.8283095Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-12-17T16:23:42.8303313Z WARNING: The option setting 'android.newDsl=false' is deprecated.
+2026-12-17T16:23:42.8322780Z The current default is 'true'.
+2026-12-17T16:23:42.8323830Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-12-17T16:23:42.8343534Z  ℹ️  [33mApplying gradle plugin[0m '[32mexpo-max-sdk-override-plugin[0m'
+2026-12-17T16:23:42.8365026Z   [expo-max-sdk-override-plugin] This plugin will find all permissions declared with `android:maxSdkVersion`. If there exists a declaration with the `android:maxSdkVersion` annotation and another one without, the plugin will remove the annotation from the final merged manifest. In order to see a log with the changes run a clean build of the app.
+2026-12-17T16:23:42.8383300Z WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+2026-12-17T16:23:42.8402917Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-12-17T16:23:42.8404577Z The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+2026-12-17T16:23:42.8422804Z     android.newDsl=false
+2026-12-17T16:23:42.8442878Z to this project's gradle.properties file.
+2026-12-17T16:23:42.8463136Z For more information, see http://developer.android.com/build/r/new-dsl.
+2026-12-17T16:23:42.8463868Z 
+2026-12-17T16:23:42.8483767Z To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+2026-12-17T16:23:42.8504116Z WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+2026-12-17T16:23:42.8523066Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-12-17T16:23:42.8755913Z The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+2026-12-17T16:23:42.8756779Z     android.newDsl=false
+2026-12-17T16:23:42.8757364Z to this project's gradle.properties file.
+2026-12-17T16:23:42.8758279Z For more information, see http://developer.android.com/build/r/new-dsl.
+2026-12-17T16:23:42.8758841Z 
+2026-12-17T16:23:42.8759876Z To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+2026-12-17T16:23:42.8761998Z WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+2026-12-17T16:23:42.8763401Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-12-17T16:23:42.8764511Z The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+2026-12-17T16:23:42.8765319Z     android.newDsl=false
+2026-12-17T16:23:42.8765906Z to this project's gradle.properties file.
+2026-12-17T16:23:42.8767087Z For more information, see http://developer.android.com/build/r/new-dsl.
+2026-12-17T16:23:42.8767688Z 
+2026-12-17T16:23:42.8768753Z To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+2026-12-17T16:23:42.8770586Z Checking the license for package NDK (Side by side) 27.1.12297006 in /usr/local/lib/android/sdk/licenses
+2026-12-17T16:23:42.8771760Z License for package NDK (Side by side) 27.1.12297006 accepted.
+2026-12-17T16:23:42.8803178Z Preparing "Install NDK (Side by side) 27.1.12297006 v.27.1.12297006".
+2026-12-17T16:23:42.8804178Z "Install NDK (Side by side) 27.1.12297006 v.27.1.12297006" ready.
+2026-12-17T16:23:42.8805211Z Installing NDK (Side by side) 27.1.12297006 in /usr/local/lib/android/sdk/ndk/27.1.12297006
+2026-12-17T16:23:42.8806352Z "Install NDK (Side by side) 27.1.12297006 v.27.1.12297006" complete.
+2026-12-17T16:23:42.8807256Z "Install NDK (Side by side) 27.1.12297006 v.27.1.12297006" finished.
+2026-12-17T16:23:44.8221751Z 
+2026-12-17T16:23:44.8231692Z > Configure project :expo
+2026-12-17T16:23:44.8263467Z WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+2026-12-17T16:23:44.8264849Z It will be removed in version 10.0 of the Android Gradle plugin.
+2026-12-17T16:23:44.8283197Z The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+2026-12-17T16:23:44.8302743Z     android.newDsl=false
+2026-12-17T16:23:44.8323135Z to this project's gradle.properties file.
+2026-12-17T16:23:44.8324298Z For more information, see http://developer.android.com/build/r/new-dsl.
+2026-12-17T16:23:44.8342682Z 
+2026-12-17T16:23:44.8357816Z To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+2026-12-17T16:23:44.8397805Z 
+2026-12-17T16:23:44.8398217Z Using expo modules
+2026-12-17T16:23:44.8443198Z   - [32mexpo-dom-webview[0m (58.0.2)
+2026-12-17T16:23:44.8444711Z   - [32mexpo-log-box[0m (58.0.16)
+2026-12-17T16:23:44.9224061Z   - [32mexpo-constants[0m (58.0.16)
+2026-12-17T16:24:06.2214929Z 
+2026-12-17T16:24:06.2223198Z > Configure project :react-native-worklets
+2026-12-17T16:24:06.2244805Z w: file:///home/runner/work/two-minds/two-minds/node_modules/react-native-worklets/android/build.gradle.kts:162:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+2026-12-17T16:24:06.2263897Z This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+2026-12-17T16:24:06.8223608Z 
+2026-12-17T16:24:06.8263390Z > Configure project :expo-modules-core
+2026-12-17T16:24:06.8296469Z Linking react-native-worklets native libs into expo-modules-core build tasks
+2026-12-17T16:24:06.8313007Z task ':react-native-worklets:mergeDebugNativeLibs'
+2026-12-17T16:24:06.8313813Z task ':react-native-worklets:mergeReleaseNativeLibs'
+2026-12-17T16:24:06.8314273Z 
+2026-12-17T16:24:06.8314473Z > Configure project :expo
+2026-12-17T16:24:06.8315244Z   - [32mexpo-modules-core[0m (58.2.3)
+2026-12-17T16:24:06.8315919Z   - [33m[📦][0m [32mexpo-asset[0m (58.0.21)
+2026-12-17T16:24:06.8316629Z   - [33m[📦][0m [32mexpo-clipboard[0m (58.0.4)
+2026-12-17T16:24:06.8317353Z   - [33m[📦][0m [32mexpo-file-system[0m (58.0.18)
+2026-12-17T16:24:06.8318046Z   - [33m[📦][0m [32mexpo-font[0m (58.0.12)
+2026-12-17T16:24:06.8318709Z   - [33m[📦][0m [32mexpo-haptics[0m (58.0.8)
+2026-12-17T16:24:06.8319917Z   - [33m[📦][0m [32mexpo-image-loader[0m (58.0.3)
+2026-12-17T16:24:06.8320657Z   - [33m[📦][0m [32mexpo-image-picker[0m (58.0.10)
+2026-12-17T16:24:06.8321423Z   - [33m[📦][0m [32mexpo-keep-awake[0m (58.0.4)
+2026-12-17T16:24:06.8343923Z   - [33m[📦][0m [32mexpo-linking[0m (58.0.17)
+2026-12-17T16:24:06.8356506Z   - [33m[📦][0m [32mexpo-router[0m (58.1.1)
+2026-12-17T16:24:06.8382966Z   - [33m[📦][0m [32mexpo-secure-store[0m (58.0.4)
+2026-12-17T16:24:06.8393827Z   - [33m[📦][0m [32mexpo-splash-screen[0m (58.0.15)
+2026-12-17T16:24:06.8413367Z   - [33m[📦][0m [32mexpo-status-bar[0m (58.0.6)
+2026-12-17T16:24:06.8432541Z 
+2026-12-17T16:24:15.6242863Z 
+2026-12-17T16:24:15.6283573Z > Configure project :react-native-reanimated
+2026-12-17T16:24:15.6322743Z w: file:///home/runner/work/two-minds/two-minds/node_modules/react-native-reanimated/android/build.gradle.kts:168:1: 'fun Project.android(configure: Action<LibraryExtension>): Unit' is deprecated. Replaced by com.android.build.api.dsl.LibraryExtension.
+2026-12-17T16:24:15.6343836Z This class is not used for the public extensions in AGP when android.newDsl=true, which is the default in AGP 9.0, and will be removed in AGP 10.0.
+2026-12-17T16:24:21.7209906Z 
+2026-12-17T16:24:21.7223334Z > Configure project :shopify_react-native-skia
+2026-12-17T16:24:21.7244643Z react-native-skia: SK_GRAPHITE: false
+2026-12-17T16:24:21.7246908Z react-native-skia: Skia libs: /home/runner/work/two-minds/two-minds/node_modules/react-native-skia-android/libs
+2026-12-17T16:24:21.7248724Z react-native-skia: node_modules/ found at: /home/runner/work/two-minds/two-minds/node_modules
+2026-12-17T16:24:21.7257390Z react-native-skia: RN Version: 88 / 0.88.2
+2026-12-17T16:24:21.7258288Z react-native-skia: isSourceBuild: false
+2026-12-17T16:24:21.7260082Z react-native-skia: buildDir: /home/runner/work/two-minds/two-minds/node_modules/@shopify/react-native-skia/android/build
+2026-12-17T16:24:21.7261757Z react-native-skia: node_modules: /home/runner/work/two-minds/two-minds/node_modules
+2026-12-17T16:24:34.7223414Z 
+2026-12-17T16:24:34.7273321Z > Task :app:generateAutolinkingNewArchitectureFiles
+2026-12-17T16:24:34.7274544Z > Task :app:generateAutolinkingPackageList
+2026-12-17T16:24:34.7293062Z > Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+2026-12-17T16:24:34.7303329Z > Task :app:generateCodegenArtifactsFromSchema SKIPPED
+2026-12-17T16:24:34.8217449Z > Task :app:generateReactNativeEntryPoint
+2026-12-17T16:24:34.9223879Z > Task :expo:generateInlineModules
+2026-12-17T16:24:34.9224882Z > Task :expo:generatePackagesList
+2026-12-17T16:24:34.9229378Z > Task :expo:preBuild
+2026-12-17T16:24:34.9230373Z > Task :expo-constants:preBuild UP-TO-DATE
+2026-12-17T16:24:34.9231123Z > Task :expo-dom-webview:preBuild UP-TO-DATE
+2026-12-17T16:24:34.9231820Z > Task :expo-log-box:preBuild UP-TO-DATE
+2026-12-17T16:24:35.6208788Z > Task :expo-modules-core:decompressPrebuiltNativeLibs
+2026-12-17T16:24:35.7214228Z > Task :expo-modules-core:preBuild
+2026-12-17T16:24:35.9209172Z > Task :react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:36.2212449Z > Task :react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:36.2263159Z > Task :react-native-async-storage_async-storage:preBuild
+2026-12-17T16:24:36.5210496Z > Task :react-native-gesture-handler:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:36.7216303Z > Task :react-native-gesture-handler:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:36.7217949Z > Task :react-native-gesture-handler:preBuild
+2026-12-17T16:24:36.7219158Z > Task :react-native-reanimated:assertMinimalReactNativeVersionTask
+2026-12-17T16:24:36.8225521Z > Task :react-native-reanimated:assertWorkletsVersionTask
+2026-12-17T16:24:36.9209716Z > Task :react-native-reanimated:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:37.1218350Z > Task :react-native-reanimated:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:37.2208758Z > Task :react-native-reanimated:prepareReanimatedHeadersForPrefabs
+2026-12-17T16:24:37.2243261Z > Task :react-native-reanimated:preBuild
+2026-12-17T16:24:37.4211524Z > Task :react-native-safe-area-context:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:37.6208958Z > Task :react-native-safe-area-context:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:37.6223259Z > Task :react-native-safe-area-context:preBuild
+2026-12-17T16:24:37.8208008Z > Task :react-native-screens:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:38.1216598Z > Task :react-native-screens:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:38.1243259Z > Task :react-native-screens:preBuild
+2026-12-17T16:24:38.3207796Z > Task :react-native-svg:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:38.5208796Z > Task :react-native-svg:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:38.5210566Z > Task :react-native-svg:preBuild
+2026-12-17T16:24:38.6233684Z > Task :react-native-worklets:assertMinimalReactNativeVersionTask
+2026-12-17T16:24:38.8210264Z > Task :react-native-worklets:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:39.0209151Z > Task :react-native-worklets:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:39.0211900Z > Task :react-native-worklets:prepareWorkletsHeadersForPrefabs
+2026-12-17T16:24:39.0213268Z > Task :react-native-worklets:preBuild
+2026-12-17T16:24:39.2216274Z > Task :shopify_react-native-skia:generateCodegenSchemaFromJavaScript
+2026-12-17T16:24:39.3207492Z > Task :shopify_react-native-skia:generateCodegenArtifactsFromSchema
+2026-12-17T16:24:40.0213894Z > Task :shopify_react-native-skia:prepareHeaders
+2026-12-17T16:24:40.0215114Z > Task :shopify_react-native-skia:preBuild
+2026-12-17T16:24:40.0215914Z > Task :app:preBuild
+2026-12-17T16:24:40.0216475Z > Task :app:preReleaseBuild
+2026-12-17T16:24:40.0217143Z > Task :react-native-reanimated:preReleaseBuild
+2026-12-17T16:24:40.0217887Z > Task :react-native-worklets:preReleaseBuild
+2026-12-17T16:24:42.0223585Z 
+2026-12-17T16:24:42.0225116Z > Task :react-native-worklets:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:24:42.0226428Z Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+2026-12-17T16:24:42.0227454Z License for package CMake 3.22.1 accepted.
+2026-12-17T16:24:42.0228210Z Preparing "Install CMake 3.22.1 v.3.22.1".
+2026-12-17T16:24:42.0228924Z "Install CMake 3.22.1 v.3.22.1" ready.
+2026-12-17T16:24:42.0229781Z Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+2026-12-17T16:24:42.0230661Z "Install CMake 3.22.1 v.3.22.1" complete.
+2026-12-17T16:24:42.0231361Z "Install CMake 3.22.1 v.3.22.1" finished.
+2026-12-17T16:25:28.8213468Z 
+2026-12-17T16:25:28.8223691Z > Task :react-native-worklets:buildCMakeRelWithDebInfo[arm64-v8a][worklets]
+2026-12-17T16:25:45.0216497Z > Task :react-native-worklets:externalNativeBuildRelease
+2026-12-17T16:25:45.0243042Z > Task :react-native-worklets:generateJsonModelRelease
+2026-12-17T16:25:45.0244024Z > Task :react-native-worklets:prefabReleaseConfigurePackage
+2026-12-17T16:25:46.5208043Z > Task :react-native-reanimated:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:25:46.5215279Z > Task :react-native-reanimated:generateJsonModelRelease
+2026-12-17T16:25:46.5216441Z > Task :react-native-reanimated:prefabReleaseConfigurePackage
+2026-12-17T16:25:46.5217447Z > Task :shopify_react-native-skia:preReleaseBuild
+2026-12-17T16:25:47.5223597Z 
+2026-12-17T16:25:47.5233712Z > Task :shopify_react-native-skia:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:25:47.5253797Z C/C++: -- SKIA_LIBS_PATH: /home/runner/work/two-minds/two-minds/node_modules/react-native-skia-android/libs/arm64-v8a
+2026-12-17T16:25:47.5273214Z C/C++: -- SK_GRAPHITE: OFF
+2026-12-17T16:25:47.5282848Z C/C++: -- ABI     : arm64-v8a
+2026-12-17T16:25:47.5303116Z C/C++: -- LOG     : /usr/local/lib/android/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/24/liblog.so
+2026-12-17T16:25:47.5311930Z 
+2026-12-17T16:25:47.5312862Z > Task :shopify_react-native-skia:generateJsonModelRelease
+2026-12-17T16:25:47.6208624Z > Task :shopify_react-native-skia:prefabReleaseConfigurePackage
+2026-12-17T16:25:49.4216523Z > Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:25:49.6219756Z > Task :react-native-worklets:prefabReleasePackage
+2026-12-17T16:26:19.6219047Z > Task :react-native-reanimated:buildCMakeRelWithDebInfo[arm64-v8a][reanimated]
+2026-12-17T16:28:07.6208539Z > Task :react-native-worklets:mergeReleaseJniLibFolders
+2026-12-17T16:28:07.7213989Z > Task :react-native-worklets:mergeReleaseNativeLibs
+2026-12-17T16:28:07.8208545Z > Task :react-native-worklets:copyReleaseJniLibsProjectOnly
+2026-12-17T16:28:08.1217793Z > Task :react-native-reanimated:externalNativeBuildRelease
+2026-12-17T16:28:08.3208441Z > Task :react-native-reanimated:prefabReleasePackage
+2026-12-17T16:28:38.3274001Z > Task :shopify_react-native-skia:buildCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:33:58.1984680Z ##[error]The runner has received a shutdown signal. This can happen when the runner service is stopped, or a manually started runner is canceled.
+2026-12-17T16:33:58.5843954Z BUILD_STOPPED code=143
+2026-12-17T16:33:58.6425003Z > Task :app:generateCodegenArtifactsFromSchema SKIPPED
+2026-12-17T16:33:58.6426210Z > Task :app:generateReactNativeEntryPoint
+2026-12-17T16:33:58.6428463Z > Task :expo:generateInlineModules
+2026-12-17T16:33:58.6431707Z Terminated
+2026-12-17T16:33:58.6445490Z > Task :expo:generatePackagesList
+2026-12-17T16:33:58.6446537Z > Task :expo:preBuild
+2026-12-17T16:33:58.6447144Z > Task :expo-constants:preBuild UP-TO-DATE
+2026-12-17T16:33:58.6447829Z > Task :expo-dom-webview:preBuild UP-TO-DATE
+2026-12-17T16:33:58.6448533Z > Task :expo-log-box:preBuild UP-TO-DATE
+2026-12-17T16:33:58.6457201Z > Task :expo-modules-core:decompressPrebuiltNativeLibs
+2026-12-17T16:33:58.6458001Z > Task :expo-modules-core:preBuild
+2026-12-17T16:33:58.6458989Z > Task :react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6460300Z > Task :react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6461403Z > Task :react-native-async-storage_async-storage:preBuild
+2026-12-17T16:33:58.6462595Z > Task :react-native-gesture-handler:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6463718Z > Task :react-native-gesture-handler:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6464632Z > Task :react-native-gesture-handler:preBuild
+2026-12-17T16:33:58.6465526Z > Task :react-native-reanimated:assertMinimalReactNativeVersionTask
+2026-12-17T16:33:58.6466541Z > Task :react-native-reanimated:assertWorkletsVersionTask
+2026-12-17T16:33:58.6467522Z > Task :react-native-reanimated:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6468547Z > Task :react-native-reanimated:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6469560Z > Task :react-native-reanimated:prepareReanimatedHeadersForPrefabs
+2026-12-17T16:33:58.6470379Z > Task :react-native-reanimated:preBuild
+2026-12-17T16:33:58.6471299Z > Task :react-native-safe-area-context:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6474834Z > Task :react-native-safe-area-context:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6475804Z > Task :react-native-safe-area-context:preBuild
+2026-12-17T16:33:58.6476513Z > Task :react-native-screens:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6477363Z > Task :react-native-screens:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6478175Z > Task :react-native-screens:preBuild
+2026-12-17T16:33:58.6478997Z > Task :react-native-svg:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6479928Z > Task :react-native-svg:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6480660Z > Task :react-native-svg:preBuild
+2026-12-17T16:33:58.6486616Z > Task :react-native-worklets:assertMinimalReactNativeVersionTask
+2026-12-17T16:33:58.6487574Z > Task :react-native-worklets:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6489849Z > Task :react-native-worklets:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6491092Z > Task :react-native-worklets:prepareWorkletsHeadersForPrefabs
+2026-12-17T16:33:58.6493331Z > Task :react-native-worklets:preBuild
+2026-12-17T16:33:58.6494628Z > Task :shopify_react-native-skia:generateCodegenSchemaFromJavaScript
+2026-12-17T16:33:58.6496062Z > Task :shopify_react-native-skia:generateCodegenArtifactsFromSchema
+2026-12-17T16:33:58.6496782Z > Task :shopify_react-native-skia:prepareHeaders
+2026-12-17T16:33:58.6497284Z > Task :shopify_react-native-skia:preBuild
+2026-12-17T16:33:58.6497679Z > Task :app:preBuild
+2026-12-17T16:33:58.6498224Z > Task :app:preReleaseBuild
+2026-12-17T16:33:58.6498895Z > Task :react-native-reanimated:preReleaseBuild
+2026-12-17T16:33:58.6758729Z > Task :react-native-worklets:preReleaseBuild
+2026-12-17T16:33:58.6760655Z 
+2026-12-17T16:33:58.6762453Z > Task :react-native-worklets:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:33:58.6764479Z Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+2026-12-17T16:33:58.6765562Z License for package CMake 3.22.1 accepted.
+2026-12-17T16:33:58.6766299Z Preparing "Install CMake 3.22.1 v.3.22.1".
+2026-12-17T16:33:58.6767162Z "Install CMake 3.22.1 v.3.22.1" ready.
+2026-12-17T16:33:58.6768229Z Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+2026-12-17T16:33:58.6771217Z "Install CMake 3.22.1 v.3.22.1" complete.
+2026-12-17T16:33:58.6772011Z "Install CMake 3.22.1 v.3.22.1" finished.
+2026-12-17T16:33:58.6772902Z 
+2026-12-17T16:33:58.6773289Z > Task :react-native-worklets:buildCMakeRelWithDebInfo[arm64-v8a][worklets]
+2026-12-17T16:33:58.6774331Z > Task :react-native-worklets:externalNativeBuildRelease
+2026-12-17T16:33:58.6777154Z > Task :react-native-worklets:generateJsonModelRelease
+2026-12-17T16:33:58.6778092Z > Task :react-native-worklets:prefabReleaseConfigurePackage
+2026-12-17T16:33:58.6780404Z > Task :react-native-reanimated:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:33:58.6781411Z > Task :react-native-reanimated:generateJsonModelRelease
+2026-12-17T16:33:58.6782807Z > Task :react-native-reanimated:prefabReleaseConfigurePackage
+2026-12-17T16:33:58.6783572Z > Task :shopify_react-native-skia:preReleaseBuild
+2026-12-17T16:33:58.6783870Z 
+2026-12-17T16:33:58.6784662Z > Task :shopify_react-native-skia:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:33:58.6785664Z C/C++: -- SKIA_LIBS_PATH: /home/runner/work/two-minds/two-minds/node_modules/react-native-skia-android/libs/arm64-v8a
+2026-12-17T16:33:58.6786943Z C/C++: -- SK_GRAPHITE: OFF
+2026-12-17T16:33:58.6787777Z C/C++: -- ABI     : arm64-v8a
+2026-12-17T16:33:58.6789406Z C/C++: -- LOG     : /usr/local/lib/android/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/aarch64-linux-android/24/liblog.so
+2026-12-17T16:33:58.6790688Z 
+2026-12-17T16:33:58.6791254Z > Task :shopify_react-native-skia:generateJsonModelRelease
+2026-12-17T16:33:58.6793984Z > Task :shopify_react-native-skia:prefabReleaseConfigurePackage
+2026-12-17T16:33:58.6795493Z > Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:33:58.6796938Z > Task :react-native-worklets:prefabReleasePackage
+2026-12-17T16:33:58.6801020Z > Task :react-native-reanimated:buildCMakeRelWithDebInfo[arm64-v8a][reanimated]
+2026-12-17T16:33:58.6806797Z > Task :react-native-worklets:mergeReleaseJniLibFolders
+2026-12-17T16:33:58.6820682Z > Task :react-native-worklets:mergeReleaseNativeLibs
+2026-12-17T16:33:58.6821669Z > Task :react-native-worklets:copyReleaseJniLibsProjectOnly
+2026-12-17T16:33:58.6829763Z > Task :react-native-reanimated:externalNativeBuildRelease
+2026-12-17T16:33:58.6830797Z > Task :react-native-reanimated:prefabReleasePackage
+2026-12-17T16:33:58.6831814Z > Task :shopify_react-native-skia:buildCMakeRelWithDebInfo[arm64-v8a]
+2026-12-17T16:33:58.8509464Z ##[error]The operation was canceled.
+2026-12-17T16:33:58.9120041Z Cleaning up orphan processes
+2026-12-17T16:33:58.9625275Z Terminate orphan process: pid (2870) (java)
+2026-12-17T16:33:59.0538151Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-java@v4, actions/setup-node@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

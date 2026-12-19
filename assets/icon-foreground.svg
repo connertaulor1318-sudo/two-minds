@@ -26,8 +26,8 @@
     </linearGradient>
     <clipPath id="plinthClip">
       <path d="M272 616 H752 L692 742 H332 Z"/>
-    </clipPath>
-  </defs>
+    </clipPath></defs>
+  
   <ellipse cx="512" cy="750" rx="168" ry="11" fill="#03060B" opacity="0.55"/>
   <path d="M334 740 H690 L694 751 H330 Z" fill="#131C29"/>
   <path d="M272 616 H752 L692 742 H332 Z" fill="#0B1119"/>
@@ -46,6 +46,7 @@
   <path d="M279 621 H745 L690 736 H334 Z" fill="none" stroke="#FFF4DE" stroke-opacity="0.30" stroke-width="1.8"/>
   <ellipse cx="358" cy="622" rx="80" ry="8" fill="#2A1809" opacity="0.40"/>
   <ellipse cx="666" cy="622" rx="80" ry="8" fill="#12213B" opacity="0.42"/>
+  
   <g transform="translate(358 513.3) rotate(5) scale(8.6) translate(-22.5 -27)">
     <g transform="translate(0.55 0.75)" fill="#03070D" opacity="0.34">
       <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/>
@@ -58,6 +59,7 @@
     <path d="M11.5 30c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0m-21 3.5c5.5-3 15.5-3 21 0" fill="none" stroke="#A48D69" stroke-width="1.15" stroke-linecap="round" opacity="0.9"/>
     <path d="M15.6 25.4c-2.8 1.2-4.6 3.5-4.9 6.2" fill="none" stroke="#FFFFFF" stroke-width="1.35" stroke-linecap="round" opacity="0.78"/>
   </g>
+  
   <g transform="translate(666 513.3) rotate(-5) scale(8.6) translate(-22.5 -27)">
     <g transform="translate(0.55 0.75)" fill="#03070D" opacity="0.34">
       <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/>

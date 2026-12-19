@@ -1,0 +1,18 @@
+﻿2026-12-17T16:19:49.6857499Z ##[group]Run npx expo prebuild --platform android --clean --no-install
+2026-12-17T16:19:49.6858430Z [36;1mnpx expo prebuild --platform android --clean --no-install[0m
+2026-12-17T16:19:49.6906928Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:19:49.6907212Z env:
+2026-12-17T16:19:49.6907523Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:49.6908041Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:19:49.6908434Z ##[endgroup]
+2026-12-17T16:19:50.0842651Z Node.js (v20.20.2) is outdated and unsupported. Please update to a newer Node.js LTS version (required: >=22.13.0)
+2026-12-17T16:19:50.0844612Z Go to: https://nodejs.org/en/download
+2026-12-17T16:19:50.0845396Z 
+2026-12-17T16:19:50.3663911Z - Creating native directory (./android)
+2026-12-17T16:19:50.8353795Z ✔ Created native directory
+2026-12-17T16:19:50.8354411Z - Updating package.json
+2026-12-17T16:19:50.8513943Z ✔ Updated package.json | no changes
+2026-12-17T16:19:50.8514997Z - Running prebuild
+2026-12-17T16:19:53.9361877Z » android: userInterfaceStyle: Install expo-system-ui in your project to enable this feature.
+2026-12-17T16:19:53.9363640Z - Running prebuild
+2026-12-17T16:19:53.9417151Z ✔ Finished prebuild

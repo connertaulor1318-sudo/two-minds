@@ -1,0 +1,344 @@
+﻿2026-12-17T16:17:36.7700302Z ##[group]Run npm install --package-lock-only --no-audit --no-fund
+2026-12-17T16:17:36.7700821Z [36;1mnpm install --package-lock-only --no-audit --no-fund[0m
+2026-12-17T16:17:36.7743792Z shell: /usr/bin/bash -e {0}
+2026-12-17T16:17:36.7744043Z env:
+2026-12-17T16:17:36.7744360Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:17:36.7744874Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
+2026-12-17T16:17:36.7745264Z ##[endgroup]
+2026-12-17T16:18:13.3773413Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3774721Z npm warn EBADENGINE   package: 'react-native@0.88.2',
+2026-12-17T16:18:13.3776147Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3779615Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3780704Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3803159Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3804525Z npm warn EBADENGINE   package: 'expo@58.1.4',
+2026-12-17T16:18:13.3823320Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:13.3835157Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3836175Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3837034Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3838186Z npm warn EBADENGINE   package: '@react-native/jest-preset@0.88.2',
+2026-12-17T16:18:13.3839287Z npm warn EBADENGINE   required: { node: '>= 22.13.0' },
+2026-12-17T16:18:13.3840393Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3841289Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3842052Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3843327Z npm warn EBADENGINE   package: '@react-native/js-polyfills@0.88.2',
+2026-12-17T16:18:13.3844575Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3845822Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3846745Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3847521Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3848425Z npm warn EBADENGINE   package: 'expo-modules-cli@0.5.0',
+2026-12-17T16:18:13.3849649Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:13.3851059Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3852011Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3872980Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3874484Z npm warn EBADENGINE   package: 'metro@0.88.2',
+2026-12-17T16:18:13.3883009Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3884235Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3885138Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3885853Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3886837Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.88.2',
+2026-12-17T16:18:13.3888042Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3889646Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3890587Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3891393Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3907613Z npm warn EBADENGINE   package: 'metro-cache@0.88.2',
+2026-12-17T16:18:13.3909020Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3914636Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3915545Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3916346Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3917322Z npm warn EBADENGINE   package: 'metro-cache-key@0.88.2',
+2026-12-17T16:18:13.3918533Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3919735Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3921065Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3921813Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3923006Z npm warn EBADENGINE   package: 'metro-config@0.88.2',
+2026-12-17T16:18:13.3924164Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3925314Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3926199Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3926937Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3927841Z npm warn EBADENGINE   package: 'metro-core@0.88.2',
+2026-12-17T16:18:13.3929017Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3930353Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3931349Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3932383Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3933599Z npm warn EBADENGINE   package: 'metro-file-map@0.88.2',
+2026-12-17T16:18:13.3934960Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3953156Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3958885Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3964801Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3966123Z npm warn EBADENGINE   package: 'metro-minify-terser@0.88.2',
+2026-12-17T16:18:13.3974698Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3975989Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3976982Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3977947Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3978978Z npm warn EBADENGINE   package: 'metro-resolver@0.88.2',
+2026-12-17T16:18:13.3980253Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3981559Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3982735Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3983515Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3984528Z npm warn EBADENGINE   package: 'metro-runtime@0.88.2',
+2026-12-17T16:18:13.3985707Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3986849Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3987788Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3988663Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.3989705Z npm warn EBADENGINE   package: 'metro-source-map@0.88.2',
+2026-12-17T16:18:13.3990893Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.3992147Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.3993267Z npm warn EBADENGINE }
+2026-12-17T16:18:13.3997294Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4003268Z npm warn EBADENGINE   package: 'metro-symbolicate@0.88.2',
+2026-12-17T16:18:13.4006310Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4008158Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4009109Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4009910Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4010962Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.88.2',
+2026-12-17T16:18:13.4012029Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4013298Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4014051Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4014642Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4015546Z npm warn EBADENGINE   package: 'metro-transform-worker@0.88.2',
+2026-12-17T16:18:13.4016774Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4017814Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4018942Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4019617Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4020427Z npm warn EBADENGINE   package: 'expo-server@58.1.2',
+2026-12-17T16:18:13.4021625Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || ^26.0.0 || >=27.0.0' },
+2026-12-17T16:18:13.4023202Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4024037Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4024729Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4025556Z npm warn EBADENGINE   package: 'metro-config@0.88.2',
+2026-12-17T16:18:13.4026561Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4027621Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4028392Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4029034Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4029854Z npm warn EBADENGINE   package: 'metro-runtime@0.88.2',
+2026-12-17T16:18:13.4030803Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4031839Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4039533Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4040254Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4041010Z npm warn EBADENGINE   package: 'ob1@0.88.2',
+2026-12-17T16:18:13.4042067Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4043404Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4044342Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4045148Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4046242Z npm warn EBADENGINE   package: '@react-native/asset-utils@0.88.2',
+2026-12-17T16:18:13.4047527Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4048780Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4049740Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4050529Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4051690Z npm warn EBADENGINE   package: '@react-native/community-cli-plugin@0.88.2',
+2026-12-17T16:18:13.4053250Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4054507Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4055438Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4056210Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4057167Z npm warn EBADENGINE   package: '@react-native/metro-config@0.88.2',
+2026-12-17T16:18:13.4058523Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4059810Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4060964Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4061753Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4063052Z npm warn EBADENGINE   package: '@react-native/gradle-plugin@0.88.2',
+2026-12-17T16:18:13.4064437Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4066041Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4066984Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4067777Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4068907Z npm warn EBADENGINE   package: '@react-native/virtualized-lists@0.88.2',
+2026-12-17T16:18:13.4070237Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4071481Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4072571Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4073363Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4074339Z npm warn EBADENGINE   package: 'metro-runtime@0.87.4',
+2026-12-17T16:18:13.4075516Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4077076Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4078008Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4078800Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4079799Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:13.4081015Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4082450Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4083426Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4084222Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4085356Z npm warn EBADENGINE   package: '@react-native/dev-middleware@0.88.2',
+2026-12-17T16:18:13.4086655Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4087915Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4088859Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4089656Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4090582Z npm warn EBADENGINE   package: 'metro@0.87.4',
+2026-12-17T16:18:13.4091746Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4093180Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4094148Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4094941Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4096072Z npm warn EBADENGINE   package: '@react-native/debugger-frontend@0.88.2',
+2026-12-17T16:18:13.4097305Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4098558Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4099483Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4100272Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4101421Z npm warn EBADENGINE   package: '@react-native/debugger-shell@0.88.2',
+2026-12-17T16:18:13.4102938Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4104223Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4105144Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4105927Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4107097Z npm warn EBADENGINE   package: '@react-native/metro-babel-transformer@0.88.2',
+2026-12-17T16:18:13.4108534Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4109777Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4110696Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4111495Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4112662Z npm warn EBADENGINE   package: 'metro-config@0.87.4',
+2026-12-17T16:18:13.4113887Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4115190Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4116142Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4116952Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4118046Z npm warn EBADENGINE   package: '@react-native/babel-preset@0.88.2',
+2026-12-17T16:18:13.4119654Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4120894Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4121831Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4122827Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4123998Z npm warn EBADENGINE   package: '@react-native/babel-plugin-codegen@0.88.2',
+2026-12-17T16:18:13.4125347Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4126594Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4127524Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4128305Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4129357Z npm warn EBADENGINE   package: '@react-native/codegen@0.88.2',
+2026-12-17T16:18:13.4130973Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4132421Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4133392Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4134177Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4135088Z npm warn EBADENGINE   package: 'metro@0.87.4',
+2026-12-17T16:18:13.4136230Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4137452Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4138366Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4139128Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4140084Z npm warn EBADENGINE   package: 'metro-cache@0.87.4',
+2026-12-17T16:18:13.4141276Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4142702Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4143669Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4144459Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4145379Z npm warn EBADENGINE   package: 'metro-core@0.87.4',
+2026-12-17T16:18:13.4146531Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4147789Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4148715Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4149476Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4150518Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.87.4',
+2026-12-17T16:18:13.4151781Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4153196Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4154123Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4154877Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4155853Z npm warn EBADENGINE   package: 'metro-cache@0.87.4',
+2026-12-17T16:18:13.4157055Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4158301Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4159213Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4159969Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4160939Z npm warn EBADENGINE   package: 'metro-cache-key@0.87.4',
+2026-12-17T16:18:13.4162119Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4163576Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4164563Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4165332Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4166264Z npm warn EBADENGINE   package: 'metro-core@0.87.4',
+2026-12-17T16:18:13.4167422Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4168637Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4169561Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4170310Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4171265Z npm warn EBADENGINE   package: 'metro-file-map@0.87.4',
+2026-12-17T16:18:13.4173022Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4174003Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4174600Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4175106Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4175789Z npm warn EBADENGINE   package: 'metro-resolver@0.87.4',
+2026-12-17T16:18:13.4176670Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4177525Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4178122Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4178589Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4179241Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:13.4180439Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4181375Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4182022Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4182786Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4183507Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:13.4184402Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4185641Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4186284Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4186779Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4187528Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.87.4',
+2026-12-17T16:18:13.4188468Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4189466Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4190166Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4190711Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4191512Z npm warn EBADENGINE   package: 'metro-transform-worker@0.87.4',
+2026-12-17T16:18:13.4213000Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4214190Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4214828Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4215323Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4215929Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:13.4216738Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4217636Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4218244Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4218765Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4219500Z npm warn EBADENGINE   package: 'metro-minify-terser@0.87.4',
+2026-12-17T16:18:13.4220438Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4221409Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4222111Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4223452Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4224391Z npm warn EBADENGINE   package: '@expo/code-signing-certificates@0.0.7',
+2026-12-17T16:18:13.4225339Z npm warn EBADENGINE   required: { node: '>=22.13.0' },
+2026-12-17T16:18:13.4226223Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4226903Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4227444Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4228264Z npm warn EBADENGINE   package: 'metro-babel-transformer@0.87.4',
+2026-12-17T16:18:13.4229278Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4230294Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4231000Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4231537Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4232488Z npm warn EBADENGINE   package: 'metro-cache-key@0.87.4',
+2026-12-17T16:18:13.4233831Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4234836Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4235508Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4236045Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4236788Z npm warn EBADENGINE   package: 'metro-file-map@0.87.4',
+2026-12-17T16:18:13.4237727Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4238711Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4239383Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4239916Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4240659Z npm warn EBADENGINE   package: 'metro-resolver@0.87.4',
+2026-12-17T16:18:13.4241892Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4258875Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4259619Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4260181Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4260951Z npm warn EBADENGINE   package: 'metro-source-map@0.87.4',
+2026-12-17T16:18:13.4261945Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4263159Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4263860Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4264501Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4265269Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:13.4266249Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4267249Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4267944Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4268515Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4269341Z npm warn EBADENGINE   package: 'metro-transform-plugins@0.87.4',
+2026-12-17T16:18:13.4270257Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4271228Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4271913Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4303146Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4304193Z npm warn EBADENGINE   package: 'metro-transform-worker@0.87.4',
+2026-12-17T16:18:13.4305213Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4306096Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4306688Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4307237Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4307922Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:13.4308758Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4309674Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4310349Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4310848Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4311539Z npm warn EBADENGINE   package: 'metro-minify-terser@0.87.4',
+2026-12-17T16:18:13.4312674Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4313691Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4314379Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4314920Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4315682Z npm warn EBADENGINE   package: 'metro-symbolicate@0.87.4',
+2026-12-17T16:18:13.4316643Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4317638Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4318322Z npm warn EBADENGINE }
+2026-12-17T16:18:13.4318870Z npm warn EBADENGINE Unsupported engine {
+2026-12-17T16:18:13.4319547Z npm warn EBADENGINE   package: 'ob1@0.87.4',
+2026-12-17T16:18:13.4320976Z npm warn EBADENGINE   required: { node: '^22.13.0 || ^24.3.0 || >= 26.0.0' },
+2026-12-17T16:18:13.4322129Z npm warn EBADENGINE   current: { node: 'v20.20.2', npm: '10.8.2' }
+2026-12-17T16:18:13.4333456Z npm warn EBADENGINE }
+2026-12-17T16:18:13.8982418Z 
+2026-12-17T16:18:13.8983394Z up to date in 37s
