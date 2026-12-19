@@ -91,7 +91,6 @@ export default function TableScreen() {
   const [speed, setSpeed] = useState(() => String(getSettings().speedMs));
   const [picker, setPicker] = useState<Side | null>(null);
   const [pendingDelete, setPendingDelete] = useState<PausedGame | null>(null);
-  const [navigated, setNavigated] = useState(false);
 
   const refresh = useCallback(() => {
     setMinds(getMinds());
@@ -117,11 +116,11 @@ export default function TableScreen() {
   useEffect(() => subscribePaused(refresh), [refresh]);
 
   // A fresh install, or a cleared library: ask for the two minds first.
-  if (!ready && !navigated && ongoing.length === 0) {
-    setNavigated(true);
-    router.replace('/onboarding');
-    return <View style={styles.safe} />;
-  }
+  const needsOnboarding = !ready && ongoing.length === 0;
+  useEffect(() => {
+    if (needsOnboarding) router.replace('/onboarding');
+  }, [needsOnboarding, router]);
+  if (needsOnboarding) return <View style={styles.safe} />;
 
   const whiteMind = minds.find((mind) => mind.id === slots.white) ?? null;
   const blackMind = minds.find((mind) => mind.id === slots.black) ?? null;
