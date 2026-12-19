@@ -21,13 +21,16 @@ jobs:
         run: |
           set -euo pipefail
           curl -fsSL -A 'Mozilla/5.0' --retry 3 -o /tmp/x.bundle "$BUNDLE_URL"
-          ls -la /tmp/x.bundle
           sha256sum /tmp/x.bundle
           git fetch /tmp/x.bundle 'HEAD:refs/remotes/bundle-src'
           git config user.name 'Two Minds Sync'
           git config user.email 'actions@github.com'
-          TREE=$(git rev-parse 'refs/remotes/bundle-src^{tree}')
+          git checkout -B sync refs/remotes/bundle-src
+          rm -rf .github/workflows
+          git checkout main -- .github/workflows
+          git add -A
+          TREE=$(git write-tree)
           echo "tree=$TREE"
-          NEW=$(git commit-tree "$TREE" -p HEAD -m 'Complete Two Minds 3.4.0 editorial chess revamp')
+          NEW=$(git commit-tree "$TREE" -p main -m 'Complete Two Minds 3.4.0 editorial chess revamp')
           git push origin "$NEW:refs/heads/main"
           echo "Pushed $NEW"
