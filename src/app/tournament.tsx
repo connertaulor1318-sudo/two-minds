@@ -88,7 +88,9 @@ function SetupView() {
     const ids: string[] = [];
     const table = getTableBots();
     if (table) {
-      ids.push(table.white.id, table.black.id);
+      for (const id of [table.white.id, table.black.id]) {
+        if (!ids.includes(id)) ids.push(id);
+      }
     }
     for (const mind of minds) {
       if (ids.length >= Math.min(4, Math.max(MIN_PLAYERS, ids.length + 1))) break;
@@ -100,6 +102,8 @@ function SetupView() {
   const [name, setName] = useState('');
   const [budget, setBudget] = useState(120);
   const [note, setNote] = useState<string | null>(null);
+  // Two quick taps on Start must not create two tournaments.
+  const startingRef = useRef(false);
 
   const chosen = minds.filter((mind) => selected.includes(mind.id));
   const count = chosen.length;
@@ -117,7 +121,8 @@ function SetupView() {
   };
 
   const start = () => {
-    if (!canStart) return;
+    if (!canStart || startingRef.current) return;
+    startingRef.current = true;
     const tournament = createTournament({
       name,
       format,
@@ -125,6 +130,7 @@ function SetupView() {
       callBudget: budget,
     });
     if (!tournament) {
+      startingRef.current = false;
       setNote('Pick at least 3 different minds.');
       return;
     }
@@ -329,6 +335,7 @@ function RunView({ id }: { id: string }) {
       const auto = paused.auto && t.status === 'running';
       if (auto) restored.resume();
       else restored.pause();
+      setFlipped(paused.state.orientation === 'b');
       setEngine(restored);
       setSnap(restored.snapshot());
       setMode(auto ? 'auto' : 'step');
@@ -346,6 +353,16 @@ function RunView({ id }: { id: string }) {
     });
   }, [id, engine, tournament]);
 
+  // Leaving the screen must not leave the tournament marked Running with nothing playing.
+  useEffect(() => {
+    return () => {
+      const t = getTournament(id);
+      if (t && t.status === 'running') {
+        upsertTournament({ ...t, status: 'paused', updatedAt: Date.now() });
+      }
+    };
+  }, [id]);
+
   const pauseTournament = useCallback(() => {
     const t = getTournament(id);
     if (t && t.status === 'running') {
@@ -354,18 +371,20 @@ function RunView({ id }: { id: string }) {
     setMode('step');
   }, [id]);
 
-  const startNextGame = useCallback((): boolean => {
+  const startNextGame = useCallback((): GameEngine | null => {
     const t = getTournament(id);
-    if (!t || t.status === 'over') return false;
+    if (!t || t.status === 'over') return null;
+    // A game is already live. Do not start a second engine for it.
+    if (t.currentGameId) return null;
     const game = pendingGame(t);
-    if (!game) return false;
+    if (!game) return null;
     const white = getMind(game.whiteId);
     const black = getMind(game.blackId);
     if (!white || !black) {
       upsertTournament({ ...t, status: 'paused', updatedAt: Date.now() });
       setMode('step');
       setProblem('One of the minds in this game was deleted. The tournament is paused.');
-      return false;
+      return null;
     }
     const next = new GameEngine(
       { white: { ...white, side: 'w' }, black: { ...black, side: 'b' } },
@@ -386,15 +405,16 @@ function RunView({ id }: { id: string }) {
     });
     setEngine(next);
     setSnap(next.snapshot());
-    return true;
+    return next;
   }, [id]);
 
-  const stepOnce = useCallback(async () => {
-    if (busyRef.current || !engine) return;
-    const before = engine.snapshot();
+  const stepOnce = useCallback(async (source?: GameEngine) => {
+    const active = source ?? engine;
+    if (busyRef.current || !active) return;
+    const before = active.snapshot();
     const over = before.status === 'over';
-    const closingSide = over ? engine.nextClosingSide() : null;
-    const openingSide = over ? null : engine.nextOpeningSide();
+    const closingSide = over ? active.nextClosingSide() : null;
+    const openingSide = over ? null : active.nextOpeningSide();
     if (over && !closingSide) return;
     const t = getTournament(id);
     if (!t) return;
@@ -407,16 +427,16 @@ function RunView({ id }: { id: string }) {
       const total = savedCalls + liveCalls;
       const cap = getSettings().costCap;
       if (t.callBudget > 0 && !budgetBypass && total >= t.callBudget) {
-        engine.pause();
+        active.pause();
         pauseTournament();
-        setSnap(engine.snapshot());
+        setSnap(active.snapshot());
         setLimit('budget');
         return;
       }
       if (cap > 0 && !capBypass && liveCalls >= cap) {
-        engine.pause();
+        active.pause();
         pauseTournament();
-        setSnap(engine.snapshot());
+        setSnap(active.snapshot());
         setLimit('cap');
         return;
       }
@@ -424,29 +444,29 @@ function RunView({ id }: { id: string }) {
     const side: Side = over ? (closingSide as Side) : openingSide ?? before.turn;
     busyRef.current = true;
     setBusy(true);
-    if (!over) engine.resume();
+    if (!over) active.resume();
     try {
-      const prepared = await prepareClient(engine.botFor(side), rngRef.current);
+      const prepared = await prepareClient(active.botFor(side), rngRef.current);
       if (!prepared.ok) {
-        engine.pause();
+        active.pause();
         pauseTournament();
         setProblem(prepared.message);
-        setSnap(engine.snapshot());
+        setSnap(active.snapshot());
         return;
       }
       if (over) {
-        await engine.playClosing(prepared.client);
+        await active.playClosing(prepared.client);
       } else if (openingSide) {
-        await engine.playOpening(prepared.client);
+        await active.playOpening(prepared.client);
       } else {
-        const result = await engine.playTurn(prepared.client);
+        const result = await active.playTurn(prepared.client);
         if (result.fatal) {
-          engine.pause();
+          active.pause();
           pauseTournament();
           setProblem(result.fatal);
         }
       }
-      setSnap(engine.snapshot());
+      setSnap(active.snapshot());
     } finally {
       busyRef.current = false;
       setBusy(false);
@@ -680,18 +700,22 @@ function RunView({ id }: { id: string }) {
 
   const onStep = async () => {
     if (busyRef.current || problem) return;
-    if (!engine) {
+    let active: GameEngine | null = engine;
+    if (!active) {
       setMode('step');
-      startNextGame();
-      return;
+      active = startNextGame();
+      if (!active) return;
+    } else if (tournament.status === 'running' && mode === 'auto') {
+      pauseTournament();
     }
-    if (tournament.status === 'running' && mode === 'auto') pauseTournament();
     setMode('step');
-    await stepOnce();
-    if (engine) {
-      engine.pause();
-      setSnap(engine.snapshot());
-    }
+    const gameId = getTournament(id)?.currentGameId ?? null;
+    await stepOnce(active);
+    // The game may have finished and been recorded while we waited.
+    const after = getTournament(id);
+    if (!after || !gameId || after.currentGameId !== gameId) return;
+    active.pause();
+    setSnap(active.snapshot());
   };
 
   const continuePastLimit = () => {
@@ -897,7 +921,7 @@ function RunView({ id }: { id: string }) {
             {status === 'paused' ? (
               <View style={styles.rowButtons}>
                 <Button label="Start" icon="play" variant="primary" onPress={onToggle} style={styles.flex} />
-                <Button label="Step" icon="step" onPress={() => void onStep()} style={styles.flex} />
+                <Button label="Step" icon="step" onPress={() => void onStep()} disabled={busy || Boolean(problem)} style={styles.flex} />
               </View>
             ) : null}
             {problem ? <Text style={styles.problemText}>{problem}</Text> : null}
