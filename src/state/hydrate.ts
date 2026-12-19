@@ -28,6 +28,8 @@ import {
   loadTournaments,
 } from './storage';
 
+import { loadPlayer } from './player';
+
 let hydrated = false;
 
 /**
@@ -60,6 +62,7 @@ export async function hydrateAppState(): Promise<void> {
       loadTournaments(),
       loadHistory(),
       loadArchivedMinds(),
+      loadPlayer(),
     ]);
 
     if (savedSettings) setSettings(sanitizeSettings(savedSettings));

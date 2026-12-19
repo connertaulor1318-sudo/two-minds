@@ -1,4 +1,6 @@
 import type { GameSummary } from '../types/archive';
+import { HUMAN_ID } from '../types/bot';
+import { getPlayer } from './player';
 import { saveHistory } from './storage';
 
 export const HISTORY_LIMIT = 100;
@@ -9,7 +11,11 @@ const listeners = new Set<() => void>();
 const notify = (): void => listeners.forEach((listener) => listener());
 
 export function getHistory(): GameSummary[] {
-  return history;
+  return history.map(game => {
+    if (game.whiteId === HUMAN_ID) return { ...game, whiteName: getPlayer().name };
+    if (game.blackId === HUMAN_ID) return { ...game, blackName: getPlayer().name };
+    return game;
+  });
 }
 
 export function setHistoryState(next: GameSummary[]): void {
@@ -53,7 +59,7 @@ export function subscribeHistory(listener: () => void): () => void {
 
 /** All finished games where this mind played, newest first. */
 export function historyForMind(mindId: string): GameSummary[] {
-  return history.filter((game) => game.whiteId === mindId || game.blackId === mindId);
+  return getHistory().filter((game) => game.whiteId === mindId || game.blackId === mindId);
 }
 
 export interface Rivalry {

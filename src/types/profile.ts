@@ -14,6 +14,10 @@ export const BANNERS: readonly { id: BannerStyle; label: string }[] = [
 export const BANNER_IDS: readonly BannerStyle[] = BANNERS.map((item) => item.id);
 
 export interface CharacterProfile {
+  handle?: string;
+  gender?: string;
+  accent?: string;
+  bannerPhoto?: string;
   /** Short title under the name, e.g. "The Clockwork Duelist". */
   title: string;
   /** Public bio, one short paragraph. */
