@@ -132,6 +132,7 @@ function PersonaTable({
   const rngRef = useRef(createRng(Date.now() % 1000000007));
   const startedAtRef = useRef(paused ? Date.now() - paused.elapsedMs : Date.now());
   const busyRef = useRef(false);
+  const runRef = useRef(0);
   const recordedRef = useRef(false);
   const profileDoneRef = useRef(false);
   const openingRef = useRef(false);
@@ -209,8 +210,13 @@ function PersonaTable({
   /** Run one chat reply or reaction in order. Never blocks the board. */
   const enqueueTalk = useCallback(
     (task: () => Promise<void>) => {
+      const run = runRef.current;
       talkChainRef.current = talkChainRef.current
-        .then(task)
+        .then(() => {
+          // A rematch started: the old game's queued talk must not touch the new game.
+          if (runRef.current !== run) return;
+          return task();
+        })
         .catch(() => {
           // A failed reaction or reply must not stop the game.
         });
@@ -220,6 +226,7 @@ function PersonaTable({
 
   const enqueueReaction = useCallback(
     (trigger: ReactionTrigger) => {
+      const run = runRef.current;
       enqueueTalk(async () => {
         const bot = engine.botFor(personaSide);
         let client = null;
@@ -230,6 +237,7 @@ function PersonaTable({
           client = null;
         }
         await engine.playReaction(client, trigger);
+        if (runRef.current !== run) return;
         setSnap(engine.snapshot());
       });
     },
@@ -242,15 +250,18 @@ function PersonaTable({
     const side = engine.nextOpeningSide();
     if (!side) return;
     openingRef.current = true;
+    const run = runRef.current;
     void (async () => {
       try {
         const bot = engine.botFor(side);
         const prepared = await prepareClient(bot, rngRef.current);
+        if (runRef.current !== run) return;
         if (!prepared.ok) {
           setProblem(prepared.message);
           return;
         }
         await engine.playOpening(prepared.client);
+        if (runRef.current !== run) return;
         setSnap(engine.snapshot());
       } catch {
         // The opening is nice to have. The game goes on without it.
@@ -261,17 +272,20 @@ function PersonaTable({
   // The persona plays its own moves with its model and difficulty.
   const playPersonaTurn = useCallback(async () => {
     if (busyRef.current) return;
+    const run = runRef.current;
     busyRef.current = true;
     setBusy(true);
     setThinking(true);
     try {
       const bot = engine.botFor(personaSide);
       const prepared = await prepareClient(bot, rngRef.current);
+      if (runRef.current !== run) return;
       if (!prepared.ok) {
         setProblem(prepared.message);
         return;
       }
       const result = await engine.playTurn(prepared.client);
+      if (runRef.current !== run) return;
       if (result.fatal) setProblem(result.fatal);
       setSnap(engine.snapshot());
     } finally {
@@ -448,6 +462,7 @@ function PersonaTable({
     if (!line) return;
     setInput('');
     setSnap(engine.snapshot());
+    const run = runRef.current;
     enqueueTalk(async () => {
       const bot = engine.botFor(personaSide);
       let client = null;
@@ -458,17 +473,23 @@ function PersonaTable({
         client = null;
       }
       await engine.playChatReply(client);
+      if (runRef.current !== run) return;
       setSnap(engine.snapshot());
     });
   };
 
   const startFresh = () => {
+    runRef.current += 1;
     deletePausedGame(gameId);
     const settings = getSettings();
-    const fresh: { white: Bot; black: Bot } = {
-      white: { ...engine.botFor('w') },
-      black: { ...engine.botFor('b') },
-    };
+    // Pick up the Elo and profile written by the finished game.
+    const savedPersona = getMind(personaBot.id);
+    const nextPersona: Bot = savedPersona
+      ? { ...savedPersona, side: personaSide, difficulty: personaBot.difficulty }
+      : { ...personaBot };
+    const nextHuman = makeHumanBot(humanSide);
+    const fresh: { white: Bot; black: Bot } =
+      humanSide === 'w' ? { white: nextHuman, black: nextPersona } : { white: nextPersona, black: nextHuman };
     const next = new GameEngine(fresh, {
       speedMs: settings.speedMs,
       rng: rngRef.current,
@@ -492,6 +513,8 @@ function PersonaTable({
   };
 
   const onResign = (side: Side) => {
+    // Wait for the persona move in flight, so a resignation never lands mid-reply.
+    if (busyRef.current) return;
     engine.resign(side);
     setSheet(null);
     refresh();
