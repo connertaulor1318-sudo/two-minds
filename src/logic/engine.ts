@@ -137,9 +137,10 @@ export class GameEngine {
     if (this.status === 'over') return;
     this.status = 'over';
     this.resigned = side;
-    const winnerName = this.botFor(otherSide(side)).persona.name;
-    this.result = `${this.botFor(side).persona.name} resigns. ${winnerName} wins.`;
     this.winner = otherSide(side);
+    const resignation = side === this.humanSide ? 'You resign' : `${this.botFor(side).persona.name} resigns`;
+    const victory = this.winner === this.humanSide ? 'You win' : `${this.botFor(this.winner).persona.name} wins`;
+    this.result = `${resignation}. ${victory}.`;
   }
 
   /** Table talk, oldest first. One line per move that had something said. */
