@@ -2,7 +2,8 @@ import { GameEngine } from './engine';
 import { MockClient } from '../mock/mockClient';
 import { createRng } from './random';
 import { difficultyFor } from './difficulty';
-import { makeHumanBot } from './human';
+import { currentPlayers, makeHumanBot } from './human';
+import { getPlayer, loadPlayer, savePlayer } from '../state/player';
 import { resultReaction } from './reaction';
 import { makeBot, TEST_PERSONA } from '../testing/fixtures';
 import { HUMAN_ID, otherSide, type Side } from '../types/bot';
@@ -14,8 +15,40 @@ import {
   upsertMind,
 } from '../state/minds';
 import { getHistory, resetHistoryForTests } from '../state/history';
-import { sanitizeEngineState, sanitizePausedGames } from '../state/serialize';
+import { sanitizeBot, sanitizeEngineState, sanitizePausedGames } from '../state/serialize';
 import type { PausedGame } from '../state/paused';
+
+describe('player and persona profiles', () => {
+  const original = getPlayer();
+  const avatar = { kind: 'photo' as const, uri: 'file:///documents/picture.jpg' };
+  const profile = { ...original.profile, bio: 'Endgames', handle: 'rook', gender: 'nonbinary',
+    accent: '#5865F2', bannerPhoto: 'file:///documents/banner.jpg' };
+  const identity = { name: 'Luna', avatar, profile };
+  afterEach(async () => { await savePlayer(original); });
+
+  it('restores the saved player from storage without creating a mind', async () => {
+    const minds = getMinds();
+    await savePlayer(identity);
+    await loadPlayer();
+    expect(getPlayer()).toEqual({ ...identity, joined: original.joined });
+    expect(getMinds()).toEqual(minds);
+  });
+
+  it('keeps persona customization through serialization', () => {
+    const bot = makeBot({ avatar, profile });
+    expect(sanitizeBot(JSON.parse(JSON.stringify(bot)))).toMatchObject({ avatar, profile });
+  });
+
+  it('shows the current name and picture in new and resumed games on either side', async () => {
+    const state = humanEngine('b').exportState();
+    await savePlayer(identity);
+    const resumed = GameEngine.fromState({ ...state, bots: currentPlayers(state.bots) });
+    for (const human of [humanEngine('w').botFor('w'), resumed.botFor('b')]) {
+      expect(human).toMatchObject({ id: HUMAN_ID, persona: { name: 'Luna' }, avatar });
+    }
+    expect(state.bots.black.persona.name).toBe(original.name);
+  });
+});
 
 function humanEngine(humanSide: Side = 'w', rngSeed = 7): GameEngine {
   const personaSide = otherSide(humanSide);
