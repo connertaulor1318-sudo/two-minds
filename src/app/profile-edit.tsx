@@ -1,12 +1,17 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BANNERS, PROFILE_LIMITS, type BannerStyle, type CharacterProfile } from '../types/profile';
 import { getMind, updateMind } from '../state/minds';
 import { generateProfile } from '../logic/profileAI';
 import { useColors, useStyles } from '../state/theme';
-import { R, S, TYPE, type Palette } from '../design/tokens';
+import { S, TYPE, type Palette } from '../design/tokens';
+import { HUMAN_ID } from '../types/bot';
+import { makeHumanBot } from '../logic/human';
+import { savePlayer } from '../state/player';
+import { pickProfilePhoto } from '../ui/profilePhoto';
+import { Monogram } from '../ui/Avatar';
 import { Banner } from '../ui/Banner';
 import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
@@ -20,12 +25,15 @@ export default function ProfileEditScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
-  const mind = getMind(id);
+  const player = id === HUMAN_ID;
+  const mind = player ? makeHumanBot('w') : getMind(id);
+  const [name, setName] = useState(mind?.persona.name ?? '');
+  const [avatar, setAvatar] = useState(mind?.avatar);
   const [draft, setDraft] = useState<CharacterProfile | null>(() => (mind ? { ...mind.profile } : null));
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
 
-  if (!mind || !draft) {
+  if (!mind || !draft || !avatar) {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.missing}>
@@ -40,10 +48,18 @@ export default function ProfileEditScreen() {
     setDraft((current) => (current ? { ...current, ...next } : current));
   };
 
-  const save = () => {
-    updateMind(mind.id, {
-      profile: { ...draft, updatedAt: Date.now(), updatedBy: 'player' },
-    });
+  const photo = async (banner: boolean) => {
+    const uri = await pickProfilePhoto(banner);
+    if (!uri) return;
+    if (banner) patch({ bannerPhoto: uri });
+    else setAvatar({ kind: 'photo', uri });
+  };
+
+  const save = async () => {
+    if (!name.trim() || busy) return;
+    const profile: CharacterProfile = { ...draft, updatedAt: Date.now(), updatedBy: 'player' };
+    if (player) await savePlayer({ name, avatar, profile });
+    else updateMind(id, { persona: { ...mind.persona, name: name.trim() }, avatar, profile });
     router.back();
   };
 
@@ -71,30 +87,48 @@ export default function ProfileEditScreen() {
         <Text style={styles.topTitle} numberOfLines={1}>
           Edit profile
         </Text>
-        <Button label="Save" size="sm" variant="primary" onPress={save} />
+        <Button label="Save" size="sm" variant="primary" disabled={!name.trim() || busy} onPress={save} />
       </View>
 
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <View style={styles.preview}>
-          <Banner style={draft.banner} width={280} height={96} />
+          {draft.bannerPhoto ? <Image source={{ uri: draft.bannerPhoto }} style={{ width: 280, height: 96 }} /> :
+            <Banner style={draft.banner} width={280} height={96} />}
+          <View style={{ marginTop: -36, borderRadius: 40, borderWidth: 3, borderColor: draft.accent || colors.accent }}>
+            <Monogram avatar={avatar} name={name || '?'} size={72} />
+          </View>
           <Text style={styles.previewName} numberOfLines={1}>
-            {mind.persona.name}
+            {name}
           </Text>
           <Text style={styles.previewTitle} numberOfLines={1}>
-            {draft.title || 'No title yet'}
+            @{draft.handle || (player ? 'player' : name.toLowerCase().replace(/\s+/g, '_'))}
           </Text>
         </View>
 
         <Card>
-          <SectionTitle>Banner</SectionTitle>
+          <SectionTitle>Appearance</SectionTitle>
+          <View style={styles.chips}>
+            <Chip label="Choose picture" onPress={() => void photo(false)} />
+            <Chip label="Use initials" onPress={() => setAvatar({ kind: 'monogram', color: 'blue' })} />
+            <Chip label="Choose banner photo" onPress={() => void photo(true)} />
+          </View>
+          <SectionTitle>Accent colour</SectionTitle>
+          <View style={styles.chips}>
+            {['#5865F2', '#20A480', '#DC8B28', '#A36BDE', '#DE587A', '#65778E'].map(accent => (
+              <Pressable key={accent} accessibilityRole="button" accessibilityLabel={`Accent ${accent}`}
+                accessibilityState={{ selected: draft.accent === accent }} onPress={() => patch({ accent })}
+                style={{ backgroundColor: accent, width: 36, height: 36, borderRadius: 18, borderWidth: draft.accent === accent ? 3 : 0, borderColor: colors.text }} />
+            ))}
+          </View>
+          <SectionTitle>Banner patterns</SectionTitle>
           <View style={styles.chips}>
             {BANNERS.map((banner) => (
               <Chip
                 key={banner.id}
                 label={banner.label}
-                active={draft.banner === banner.id}
+                active={!draft.bannerPhoto && draft.banner === banner.id}
                 small
-                onPress={() => patch({ banner: banner.id as BannerStyle })}
+                onPress={() => patch({ banner: banner.id as BannerStyle, bannerPhoto: undefined })}
               />
             ))}
           </View>
@@ -102,6 +136,9 @@ export default function ProfileEditScreen() {
 
         <Card>
           <SectionTitle>Public profile</SectionTitle>
+          <TextField label="Display name" value={name} onChangeText={setName} maxLength={28} />
+          <TextField label="Handle" value={draft.handle ?? ''} onChangeText={text => patch({ handle: text.replace(/[@\s]/g, '') })} maxLength={24} />
+          <TextField label="Gender" value={draft.gender ?? ''} onChangeText={gender => patch({ gender })} maxLength={48} />
           <TextField
             label="Title"
             value={draft.title}
@@ -140,6 +177,7 @@ export default function ProfileEditScreen() {
           />
         </Card>
 
+        {!player && <>
         <Card>
           <SectionTitle>Private notes and mood</SectionTitle>
           <TextField
@@ -174,7 +212,8 @@ export default function ProfileEditScreen() {
           With the Mock provider or no key, the profile is written locally from the character sheet
           and costs no calls. With a real key, one model call writes it.
         </Hint>
-        <Button label="Save profile" variant="primary" onPress={save} />
+        </>}
+        <Button label="Save profile" variant="primary" disabled={!name.trim() || busy} onPress={save} />
       </ScrollView>
     </SafeAreaView>
   );
