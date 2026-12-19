@@ -170,6 +170,7 @@ export default function SettingsScreen() {
           <Text style={styles.title}>Settings</Text>
         </View>
 
+        <Button label="Player profile" onPress={() => router.push('/mind?id=human-player')} />
         <Segmented options={SECTIONS} value={section} onChange={setSection} />
 
         {section === 'archive' ? (
