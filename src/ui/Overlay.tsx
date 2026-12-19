@@ -59,7 +59,6 @@ interface DialogProps {
   onRequestClose?: () => void;
 }
 
-/** A centred dialog that fades in over the screen. */
 export function Dialog({ visible, title, children, onClose, onRequestClose }: DialogProps) {
   const colors = useColors();
   const styles = useStyles(makeStyles);
@@ -100,6 +99,7 @@ const makeStyles = (colors: Palette) =>
     sheetCard: {
       borderTopLeftRadius: R.xl,
       borderTopRightRadius: R.xl,
+      borderTopColor: colors.accent,
       borderWidth: 1,
       borderBottomWidth: 0,
       paddingHorizontal: S.xl,
@@ -141,6 +141,7 @@ const makeStyles = (colors: Palette) =>
       maxWidth: 420,
       borderRadius: R.xl,
       borderWidth: 1,
+      borderTopColor: colors.accent,
       padding: S.xl,
       gap: S.md,
     },
