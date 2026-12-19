@@ -196,7 +196,7 @@ jobs:
           body: |
             Two Minds 3.4.0 brings an editorial chess refresh: warm paper and ink palettes, tournament-inspired board presentation, and a striking red accent in both light and dark themes.
 
-This release preserves your existing minds, games, and saved data.
+            This release preserves your existing minds, games, and saved data.
           draft: false
           prerelease: false
           generate_release_notes: false
