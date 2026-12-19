@@ -1,8 +1,14 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
-import type { Bot } from '../types/bot';
+import { HUMAN_ID } from '../types/bot';
+import { makeHumanBot } from '../logic/human';
+import { getPlayer } from '../state/player';
+import { archiveMind, burnMind } from '../state/archived';
+import { BurnDialog } from '../components/BurnDialog';
+import { DIFFICULTY_LABELS } from '../logic/difficulty';
+
 import { getMind, setSlot, updateMind } from '../state/minds';
 import { historyForMind, rivalriesFor } from '../state/history';
 import { generateProfile } from '../logic/profileAI';
@@ -15,6 +21,10 @@ import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
+
+function profileFor(id: string) {
+  return id === HUMAN_ID ? makeHumanBot('w') : getMind(id);
+}
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   const styles = useStyles(makeStyles);
@@ -34,12 +44,14 @@ export default function MindProfileScreen() {
   const { width } = useWindowDimensions();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
-  const [mind, setMind] = useState<Bot | null>(() => getMind(id));
+  const player = id === HUMAN_ID;
+  const [confirmBurn, setConfirmBurn] = useState(false);
+  const [mind, setMind] = useState(() => profileFor(id));
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const refresh = useCallback(() => {
-    setMind(getMind(id));
+    setMind(profileFor(id));
   }, [id]);
 
   useFocusEffect(
@@ -61,8 +73,13 @@ export default function MindProfileScreen() {
   }
 
   const profile = mind.profile;
-  const record = mind.record;
-  const rivalries = rivalriesFor(mind.id);
+  const rivals = rivalriesFor(id, Infinity);
+  const record = player ? rivals.reduce((total, rival) => ({
+    games: total.games + rival.games, wins: total.wins + rival.wins,
+    losses: total.losses + rival.losses, draws: total.draws + rival.draws,
+  }), mind.record) : mind.record;
+  const rivalries = rivals.slice(0, 5);
+  const accent = profile.accent || colors.accent;
   const recent = historyForMind(mind.id).slice(0, 8);
   const bannerWidth = Math.max(240, width - S.lg * 2 - 2);
 
@@ -93,7 +110,7 @@ export default function MindProfileScreen() {
         >
           <Icon name="back" size={22} color={colors.text} />
         </Pressable>
-        <Text style={styles.topTitle}>Mind profile</Text>
+        <Text style={styles.topTitle}>{player ? 'Player' : 'Mind'} profile</Text>
         <Pressable
           onPress={() => router.push(`/profile-edit?id=${mind.id}`)}
           accessibilityRole="button"
@@ -106,10 +123,11 @@ export default function MindProfileScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.hero}>
-          <Banner style={profile.banner} width={bannerWidth} height={128} />
+        <View style={[styles.hero, { borderColor: accent }]}>
+          {profile.bannerPhoto ? <Image source={{ uri: profile.bannerPhoto }} style={{ width: '100%', height: 128 }} /> :
+            <Banner style={profile.banner} width={bannerWidth} height={128} />}
           <View style={styles.heroBody}>
-            <View style={styles.avatarRing}>
+            <View style={[styles.avatarRing, { borderColor: accent }]}>
               <Monogram avatar={mind.avatar} name={mind.persona.name} size={72} />
             </View>
             <View style={styles.heroInfo}>
@@ -117,18 +135,18 @@ export default function MindProfileScreen() {
                 {mind.persona.name}
               </Text>
               <Text style={styles.title} numberOfLines={1}>
-                {profile.title || 'No title yet'}
+                @{profile.handle || (player ? 'player' : mind.persona.name.toLowerCase().replace(/\s+/g, '_'))}
               </Text>
               <Text style={styles.tagline} numberOfLines={2}>
-                {mind.persona.tagline || profile.motto || 'A mind on the board.'}
+                {profile.title || mind.persona.tagline || profile.motto}
               </Text>
             </View>
           </View>
           <View style={styles.statsRow}>
-            <View style={styles.eloBadge}>
+            {!player && <View style={styles.eloBadge}>
               <Text style={styles.eloLabel}>ELO</Text>
               <Text style={styles.eloValue}>{mind.elo ?? 1200}</Text>
-            </View>
+            </View>}
             <Text style={styles.recordText}>
               {record.wins}W · {record.draws}D · {record.losses}L
             </Text>
@@ -138,22 +156,33 @@ export default function MindProfileScreen() {
 
         {profile.motto ? <Text style={styles.motto}>“{profile.motto}”</Text> : null}
 
-        <View style={styles.actionRow}>
+        {!player && <View style={styles.actionRow}>
           <Chip label="White" small onPress={() => { setSlot('w', mind.id); setNote(`${mind.persona.name} now plays White.`); }} />
           <Chip label="Black" small onPress={() => { setSlot('b', mind.id); setNote(`${mind.persona.name} now plays Black.`); }} />
           <Chip label="Play" small active onPress={play} />
           <Chip label="Edit profile" small onPress={() => router.push(`/profile-edit?id=${mind.id}`)} />
           <Chip label={busy ? 'Writing…' : 'Regenerate with AI'} small onPress={() => void regenerate()} />
-        </View>
+        </View>}
         {note ? <Text style={styles.note}>{note}</Text> : null}
 
         <Card>
-          <SectionTitle>About</SectionTitle>
-          <Text style={styles.bio}>{profile.bio || 'No bio yet. Tap Regenerate with AI or edit the profile.'}</Text>
+          <SectionTitle>About me</SectionTitle>
+          <Text style={styles.bio}>{profile.bio || 'Edit your profile to add a bio.'}</Text>
+          <InfoRow label="Gender" value={profile.gender || 'Not specified'} />
+          {player && <>
+            <InfoRow label="Member since" value={formatShortDate(getPlayer().joined)} />
+            <InfoRow label="Likes" value={profile.likes} />
+            <InfoRow label="Dislikes" value={profile.dislikes} />
+            <Hint>Record based on saved game history.</Hint>
+          </>}
         </Card>
 
+        {!player && <>
         <Card>
           <SectionTitle>Personality</SectionTitle>
+          <InfoRow label="Difficulty" value={DIFFICULTY_LABELS[mind.difficulty.preset]} />
+          <InfoRow label="Default model" value={`${mind.provider} · ${mind.model}`} />
+          <Button label="Edit character and model" onPress={() => router.push(`/editor?id=${id}`)} />
           <InfoRow label="Temperament" value={mind.persona.temperament} />
           <InfoRow label="Voice" value={mind.persona.voice} />
           <InfoRow label="Speech style" value={mind.persona.speechStyle} />
@@ -194,6 +223,7 @@ export default function MindProfileScreen() {
           <Hint>Elo starts at 1200. It changes after every finished game against another mind.</Hint>
         </Card>
 
+        </>}
         <Card>
           <SectionTitle>Rivalries</SectionTitle>
           {rivalries.length === 0 ? (
@@ -259,7 +289,7 @@ export default function MindProfileScreen() {
           )}
         </Card>
 
-        <Card>
+        {!player && <Card>
           <SectionTitle>Notes</SectionTitle>
           {profile.moodNote ? (
             <Text style={styles.mood}>Mood right now: {profile.moodNote}</Text>
@@ -271,7 +301,7 @@ export default function MindProfileScreen() {
               {profile.updatedAt ? ` on ${formatShortDate(profile.updatedAt)}` : ''}.
             </Hint>
           ) : null}
-        </Card>
+        </Card>}
 
         <Button
           label="Edit profile"
@@ -279,7 +309,12 @@ export default function MindProfileScreen() {
           variant="primary"
           onPress={() => router.push(`/profile-edit?id=${mind.id}`)}
         />
+        {!player && <View style={styles.actionRow}>
+          <Chip label="Archive" onPress={() => { archiveMind(id); router.back(); }} />
+          <Chip label="Burn" onPress={() => setConfirmBurn(true)} />
+        </View>}
       </ScrollView>
+      <BurnDialog mind={confirmBurn ? mind : null} onCancel={() => setConfirmBurn(false)} onConfirm={() => { burnMind(id); router.back(); }} />
     </SafeAreaView>
   );
 }
@@ -313,14 +348,14 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surface,
       overflow: 'hidden',
     },
-    heroBody: { flexDirection: 'row', alignItems: 'flex-end', gap: S.md, paddingHorizontal: S.md, marginTop: -28 },
+    heroBody: { alignItems: 'flex-start', gap: S.sm, paddingHorizontal: S.md, marginTop: -28 },
     avatarRing: {
       borderRadius: 40,
       borderWidth: 3,
       borderColor: colors.surface,
       backgroundColor: colors.surface,
     },
-    heroInfo: { flex: 1, paddingBottom: S.sm, gap: 2 },
+    heroInfo: { width: '100%', paddingBottom: S.sm, gap: 2 },
     name: { ...TYPE.headline, color: colors.text, fontSize: 20 },
     title: { ...TYPE.label, color: colors.accent },
     tagline: { ...TYPE.caption, color: colors.textMuted, lineHeight: 16 },
