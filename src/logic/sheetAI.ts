@@ -107,6 +107,10 @@ const PERSONA_FIELD_LABELS: Record<keyof Persona, string> = {
 };
 
 const PROFILE_FIELD_LABELS: Record<keyof CharacterProfile, string> = {
+  handle: 'Handle',
+  gender: 'Gender',
+  accent: 'Accent colour',
+  bannerPhoto: 'Banner photo',
   title: 'Public title',
   bio: 'Public bio',
   motto: 'Motto',
