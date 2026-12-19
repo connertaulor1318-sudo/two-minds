@@ -1,4 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRoute } from 'expo-router';
+import { useRef, type ComponentRef } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { AvatarChoice, Side } from '../types/bot';
 import type { TalkLine } from '../types/game';
@@ -6,21 +8,75 @@ import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Monogram } from './Avatar';
 import { Icon } from './Icons';
+import { atLatestLine } from './chatScroll';
 
 interface Props {
   lines: readonly TalkLine[];
   bots: Record<Side, { name: string; avatar: AvatarChoice }>;
   onPress: () => void;
-  /** Show the latest two lines (default) or just the latest one. */
+  /** Number of lines in the tournament preview. */
   count?: number;
 }
 
-/** The live chat strip under the board. It shows the newest lines and opens the full talk. */
 export function ChatStrip({ lines, bots, onPress, count = 2 }: Props) {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const reduce = useReducedMotion();
-  const shown = lines.slice(-count);
+  const table = useRoute().name === 'game';
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const follow = useRef(true);
+  const shown = table ? lines : lines.slice(-count);
+  const content = shown.length === 0 ? (
+    <View style={styles.emptyRow}>
+      <Icon name="chat" size={16} color={colors.textFaint} />
+      <Text style={styles.emptyText}>The minds are watching each other.</Text>
+    </View>
+  ) : (
+    <View style={table ? styles.history : styles.lines}>
+      {shown.map((line) => {
+        const bot = bots[line.side];
+        return (
+          <Animated.View
+            key={line.id}
+            entering={reduce ? undefined : FadeIn.duration(220)}
+            style={styles.line}
+          >
+            <View style={[styles.rail, { backgroundColor: line.side === 'b' ? colors.blackSide : colors.accent }]} />
+            <Monogram avatar={bot.avatar} name={bot.name} size={24} />
+            <View style={styles.body}>
+              <Text style={styles.name} numberOfLines={1}>
+                {bot.name}
+                {line.phase === 'opening' ? ' · opening' : line.phase === 'closing' ? ' · after the game' : line.san ? ` · ${line.san}` : ''}
+              </Text>
+              <Text style={styles.text} numberOfLines={table ? undefined : 2}>
+                “{line.text}”
+              </Text>
+            </View>
+          </Animated.View>
+        );
+      })}
+    </View>
+  );
+
+  if (table) {
+    return (
+      <View style={[styles.wrap, styles.table]}>
+        <ScrollView
+          ref={scroll}
+          accessibilityLabel="Conversation"
+          contentContainerStyle={styles.content}
+          scrollEventThrottle={16}
+          onScroll={({ nativeEvent }) => { follow.current = atLatestLine(nativeEvent); }}
+          onContentSizeChange={() => {
+            if (!lines.length) follow.current = true;
+            if (follow.current) scroll.current?.scrollToEnd({ animated: false });
+          }}
+        >
+          {content}
+        </ScrollView>
+      </View>
+    );
+  }
 
   return (
     <Pressable
@@ -29,37 +85,7 @@ export function ChatStrip({ lines, bots, onPress, count = 2 }: Props) {
       accessibilityLabel="Open the conversation"
       style={({ pressed }) => [styles.wrap, pressed && { opacity: 0.85 }]}
     >
-      {shown.length === 0 ? (
-        <View style={styles.emptyRow}>
-          <Icon name="chat" size={16} color={colors.textFaint} />
-          <Text style={styles.emptyText}>The minds are watching each other.</Text>
-        </View>
-      ) : (
-        <View style={styles.lines}>
-          {shown.map((line) => {
-            const bot = bots[line.side];
-            return (
-              <Animated.View
-                key={line.id}
-                entering={reduce ? undefined : FadeIn.duration(220)}
-                style={styles.line}
-              >
-                <View style={[styles.rail, { backgroundColor: line.side === 'b' ? colors.blackSide : colors.accent }]} />
-                <Monogram avatar={bot.avatar} name={bot.name} size={24} />
-                <View style={styles.body}>
-                  <Text style={styles.name} numberOfLines={1}>
-                    {bot.name}
-                    {line.phase === 'opening' ? ' · opening' : line.phase === 'closing' ? ' · after the game' : line.san ? ` · ${line.san}` : ''}
-                  </Text>
-                  <Text style={styles.text} numberOfLines={2}>
-                    “{line.text}”
-                  </Text>
-                </View>
-              </Animated.View>
-            );
-          })}
-        </View>
-      )}
+      {content}
       <Icon name="chevron" size={16} color={colors.textFaint} />
     </Pressable>
   );
@@ -80,6 +106,9 @@ const makeStyles = (colors: Palette) =>
       marginBottom: S.sm,
       minHeight: 52,
     },
+    table: { height: 104, flexDirection: 'column', alignItems: 'stretch' },
+    content: { flexGrow: 1, justifyContent: 'flex-end' },
+    history: { gap: 4 },
     lines: { flex: 1, gap: 4 },
     line: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     rail: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
