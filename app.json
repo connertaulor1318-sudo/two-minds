@@ -3,7 +3,7 @@
     "name": "Two Minds",
     "slug": "two-minds",
     "scheme": "twominds",
-    "version": "3.4.4",
+    "version": "3.4.5",
     "orientation": "portrait",
     "icon": "./assets/icon.jpg",
     "userInterfaceStyle": "automatic",
@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.twominds.app",
-      "versionCode": 15,
+      "versionCode": 16,
       "adaptiveIcon": {
         "backgroundColor": "#171411",
         "foregroundImage": "./assets/icon-foreground.png",
