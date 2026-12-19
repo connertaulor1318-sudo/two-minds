@@ -2,7 +2,7 @@ import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as ImagePicker from 'expo-image-picker';
+import { pickProfilePhoto } from '../ui/profilePhoto';
 import type { Bot, Difficulty, DifficultyId, MonogramColor } from '../types/bot';
 import { MONOGRAM_COLORS } from '../types/bot';
 import { PERSONA_LIMITS, type Persona, type Risk } from '../types/persona';
@@ -152,15 +152,8 @@ export default function EditorScreen() {
   };
 
   const pickPhoto = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.7,
-    });
-    if (!result.canceled && result.assets[0]?.uri) {
-      patch({ avatar: { kind: 'photo', uri: result.assets[0].uri } });
-    }
+    const uri = await pickProfilePhoto();
+    if (uri) patch({ avatar: { kind: 'photo', uri } });
   };
 
   const custom = draft.difficulty.preset === 'custom';
