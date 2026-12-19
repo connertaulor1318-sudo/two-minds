@@ -26,6 +26,7 @@ import {
   loadSettings,
   loadTable,
   loadTournaments,
+  saveSettings,
 } from './storage';
 
 import { loadPlayer } from './player';
@@ -66,7 +67,12 @@ export async function hydrateAppState(): Promise<void> {
     ]);
 
     if (savedSettings) setSettings(sanitizeSettings(savedSettings));
-    else if (legacySettings) setSettings(sanitizeSettings(legacySettings));
+    else if (legacySettings) {
+      const migrated = sanitizeSettings(legacySettings);
+      setSettings(migrated);
+      // Keep the migrated v1 settings before the v1 keys are removed below.
+      await saveSettings(migrated);
+    }
 
     const minds = sanitizeMinds(savedMinds);
     setMindsState(minds);

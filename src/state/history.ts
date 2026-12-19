@@ -11,10 +11,16 @@ const listeners = new Set<() => void>();
 const notify = (): void => listeners.forEach((listener) => listener());
 
 export function getHistory(): GameSummary[] {
-  return history.map(game => {
-    if (game.whiteId === HUMAN_ID) return { ...game, whiteName: getPlayer().name };
-    if (game.blackId === HUMAN_ID) return { ...game, blackName: getPlayer().name };
-    return game;
+  return history.map((game) => {
+    const white = game.whiteId === HUMAN_ID;
+    const black = game.blackId === HUMAN_ID;
+    if (!white && !black) return game;
+    const name = getPlayer().name;
+    return {
+      ...game,
+      ...(white ? { whiteName: name } : {}),
+      ...(black ? { blackName: name } : {}),
+    };
   });
 }
 
@@ -76,7 +82,7 @@ export interface Rivalry {
 /** Rivalries for one mind, built from the local history. Biggest first. */
 export function rivalriesFor(mindId: string, limit = 5): Rivalry[] {
   const map = new Map<string, Rivalry>();
-  for (const game of historyForMind(mindId)) {
+  for (const game of getHistory().filter((item) => item.whiteId === mindId || item.blackId === mindId)) {
     const isWhite = game.whiteId === mindId;
     const opponentId = isWhite ? game.blackId : game.whiteId;
     const opponentName = isWhite ? game.blackName : game.whiteName;

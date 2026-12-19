@@ -35,7 +35,11 @@ export function BurnableCard({ children, burning, onFinished, style }: BurnableC
   const [size, setSize] = useState({ width: 0, height: 0 });
   const finishedRef = useRef(onFinished);
   finishedRef.current = onFinished;
+  // Set once per burn, so a confirmed burn finishes only once.
+  const completedRef = useRef(false);
   const notifyFinished = useCallback(() => {
+    if (completedRef.current) return;
+    completedRef.current = true;
     finishedRef.current();
   }, []);
 
@@ -45,6 +49,7 @@ export function BurnableCard({ children, burning, onFinished, style }: BurnableC
       progress.value = 0;
       return;
     }
+    completedRef.current = false;
     progress.value = 0;
     progress.value = withTiming(
       BURN_DURATION,
@@ -55,6 +60,12 @@ export function BurnableCard({ children, burning, onFinished, style }: BurnableC
     );
     return () => {
       cancelAnimation(progress);
+      // The card left the screen or another card took over the burn.
+      // The player already confirmed it, so finish the burn now.
+      if (!completedRef.current) {
+        completedRef.current = true;
+        runOnJS(finishedRef.current)();
+      }
     };
   }, [burning, progress, notifyFinished]);
 
@@ -68,7 +79,11 @@ export function BurnableCard({ children, burning, onFinished, style }: BurnableC
     <View
       onLayout={(event) => {
         const next = event.nativeEvent.layout;
-        setSize({ width: next.width, height: next.height });
+        setSize((current) =>
+          current.width === next.width && current.height === next.height
+            ? current
+            : { width: next.width, height: next.height },
+        );
       }}
     >
       <Animated.View style={[styles.card, style, cardStyle]} pointerEvents={burning ? 'none' : 'auto'}>
