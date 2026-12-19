@@ -19,7 +19,7 @@ import { Board, type PromotionPiece } from '../board/Board';
 import { GameEngine } from '../logic/engine';
 import { difficultyFor } from '../logic/difficulty';
 import { detectReaction, resultReaction } from '../logic/reaction';
-import { makeHumanBot } from '../logic/human';
+import { currentPlayers, makeHumanBot } from '../logic/human';
 import { prepareClient } from '../providers';
 import { formatEloChange } from '../logic/elo';
 import { createRng } from '../logic/random';
@@ -68,7 +68,7 @@ export default function PersonaGameScreen() {
   const config = useMemo<StartConfig | null>(() => {
     if (paused) {
       return {
-        bots: paused.state.bots,
+        bots: currentPlayers(paused.state.bots),
         humanSide: parseSide(paused.state.humanSide ?? 'w'),
       };
     }
@@ -143,7 +143,7 @@ function PersonaTable({
   const [engine, setEngine] = useState(() => {
     const settings = getSettings();
     if (paused) {
-      const restored = GameEngine.fromState(paused.state, {
+      const restored = GameEngine.fromState({ ...paused.state, bots: currentPlayers(paused.state.bots) }, {
         speedMs: settings.speedMs,
         rng: rngRef.current,
       });
@@ -173,6 +173,8 @@ function PersonaTable({
   } | null>(null);
   const [leftResult, setLeftResult] = useState(false);
 
+  const humanBot = engine.botFor(humanSide);
+  const humanName = humanBot.persona.name;
   const personaBot = engine.botFor(personaSide);
   const personaName = personaBot.persona.name;
 
@@ -366,7 +368,7 @@ function PersonaTable({
           { ...bot, side: personaSide },
           {
             outcome,
-            opponentName: 'You',
+            opponentName: humanName,
             result: snap.result ?? 'Game over.',
             moves: snap.moves.length,
           },
@@ -379,7 +381,7 @@ function PersonaTable({
     return () => {
       alive = false;
     };
-  }, [snap.status, snap.winner, snap.result, snap.moves.length, engine, personaSide]);
+  }, [snap.status, snap.winner, snap.result, snap.moves.length, engine, personaSide, humanName]);
 
   // Keep the last game for the log screen.
   useEffect(() => {
@@ -534,7 +536,7 @@ function PersonaTable({
         </Pressable>
         <View style={styles.topTitles}>
           <Text style={styles.topTitle} numberOfLines={1}>
-            You vs {personaName}
+            {humanName} vs {personaName}
           </Text>
           <Text style={styles.topMeta} numberOfLines={1}>
             {metaText} · {snap.moves.length} {snap.moves.length === 1 ? 'move' : 'moves'}
@@ -583,8 +585,9 @@ function PersonaTable({
           </View>
         </View>
         <View style={styles.boardFooter}>
-          <Text style={styles.youTag}>
-            You · {sideLabel(humanSide)}
+          <Monogram avatar={humanBot.avatar} name={humanName} size={28} />
+          <Text numberOfLines={1} style={[styles.youTag, { flex: 1 }]}>
+            {humanName} · {sideLabel(humanSide)}
             {yourTurn ? ' · your move' : ''}
           </Text>
           <Pressable
@@ -635,7 +638,8 @@ function PersonaTable({
                 return (
                   <View key={line.id} style={styles.chatRowMine}>
                     <View style={styles.chatBubbleMine}>
-                      <Text style={styles.chatMineName}>You</Text>
+                      <Monogram avatar={humanBot.avatar} name={humanName} size={24} />
+                      <Text style={styles.chatMineName}>{humanName}</Text>
                       <Text style={styles.chatText}>{line.text}</Text>
                     </View>
                   </View>
