@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { getPlayer } from '../../state/player';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { Bot, Side } from '../../types/bot';
-import { sideLabel } from '../../types/bot';
+import { HUMAN_ID, sideLabel } from '../../types/bot';
 import { DIFFICULTY_LABELS } from '../../logic/difficulty';
 import { formatDuration } from '../../logic/format';
 import {
@@ -85,6 +86,7 @@ export default function TableScreen() {
   const [minds, setMinds] = useState<Bot[]>(() => getMinds());
   const [slots, setSlots] = useState(() => getTableSlots());
   const [archive, setArchive] = useState(() => getArchive());
+  const [player, setPlayer] = useState(getPlayer);
   const [ongoing, setOngoing] = useState<PausedGame[]>(() => getPausedGames());
   const [speed, setSpeed] = useState(() => String(getSettings().speedMs));
   const [picker, setPicker] = useState<Side | null>(null);
@@ -95,7 +97,11 @@ export default function TableScreen() {
     setMinds(getMinds());
     setSlots(getTableSlots());
     setArchive(getArchive());
-    setOngoing(getPausedGames());
+    setPlayer(getPlayer());
+    setOngoing(getPausedGames().map(game => ({ ...game,
+      whiteName: game.whiteId === HUMAN_ID ? getPlayer().name : game.whiteName,
+      blackName: game.blackId === HUMAN_ID ? getPlayer().name : game.blackName,
+    })));
     setSpeed(String(getSettings().speedMs));
   }, []);
 
@@ -164,6 +170,18 @@ export default function TableScreen() {
           <Text style={styles.wordmark}>Two Minds</Text>
           <Text style={styles.subtitle}>Two minds. One board.</Text>
         </View>
+
+        <Pressable accessibilityRole="button" accessibilityLabel={`Player profile: ${player.name}`}
+          onPress={() => router.push(`/mind?id=${HUMAN_ID}`)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+          <View style={{ borderRadius: 28, borderWidth: 2, borderColor: player.profile.accent || colors.accent }}>
+            <Monogram avatar={player.avatar} name={player.name} size={44} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.chestTitle} numberOfLines={1}>{player.name}</Text>
+            <Text style={styles.chestText}>@{player.profile.handle || 'player'} · View profile</Text>
+          </View>
+        </Pressable>
 
         {ongoing.length > 0 ? (
           <Card>
