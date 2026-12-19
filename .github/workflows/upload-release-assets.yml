@@ -10,6 +10,8 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-24.04
+    env:
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Download APK artifact
         env:
