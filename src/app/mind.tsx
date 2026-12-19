@@ -86,11 +86,14 @@ export default function MindProfileScreen() {
   const regenerate = async () => {
     if (busy) return;
     setBusy(true);
-    const result = await generateProfile(mind);
-    updateMind(mind.id, { profile: result.profile });
-    setNote(result.note);
-    setBusy(false);
-    refresh();
+    try {
+      const result = await generateProfile(mind);
+      updateMind(mind.id, { profile: result.profile });
+      setNote(result.note);
+    } finally {
+      setBusy(false);
+      refresh();
+    }
   };
 
   const play = () => {

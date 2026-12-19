@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Platform,
   Pressable,
@@ -84,10 +84,20 @@ export default function LogScreen() {
   const [flipped, setFlipped] = useState(false);
   const [evalOn, setEvalOn] = useState(() => getSettings().showEvalBar);
   const [note, setNote] = useState<string | null>(null);
+  const shownGame = useRef<number | null>(null);
 
   useFocusEffect(
     useCallback(() => {
-      setArchive(getArchive());
+      const next = getArchive();
+      // A different game is in the log now: drop the old move pick and note.
+      const nextStart = next ? next.startedAt : null;
+      if (nextStart !== shownGame.current) {
+        shownGame.current = nextStart;
+        setSelectedPly(null);
+        setFlipped(false);
+        setNote(null);
+      }
+      setArchive(next);
       setEvalOn(getSettings().showEvalBar);
     }, []),
   );
