@@ -117,6 +117,11 @@ export class GameEngine {
     return this.status === 'over';
   }
 
+  /** A call can change the status while an async model call is in flight. */
+  private endedNow(): boolean {
+    return this.status === 'over';
+  }
+
   get callTotal(): number {
     return this.callCount;
   }
@@ -580,6 +585,11 @@ export class GameEngine {
     const first = await this.ask(client, request);
     calls += 1;
     this.callCount += 1;
+    // The game can end while the model is thinking (for example a resignation).
+    // Never put a move on the board after that.
+    if (this.endedNow()) {
+      return { done: true, record: null, snapshot: this.snapshot() };
+    }
     if (first.ok) {
       reply = first.reply;
     } else if (first.fatal) {
@@ -596,6 +606,9 @@ export class GameEngine {
       const retry = await this.ask(client, { ...request, retryNote: first.error });
       calls += 1;
       this.callCount += 1;
+      if (this.endedNow()) {
+        return { done: true, record: null, snapshot: this.snapshot() };
+      }
       if (retry.ok) {
         reply = retry.reply;
         source = 'retry';

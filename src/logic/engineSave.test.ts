@@ -91,6 +91,44 @@ describe('pause and resume: full game state', () => {
   });
 });
 
+describe('a model reply that arrives after the game ended', () => {
+  it('does not put a move on the board when the game is resigned while the model thinks', async () => {
+    const engine = engineWith();
+    const client = {
+      id: 'slow',
+      complete: async () => {
+        engine.resign('w');
+        return JSON.stringify({ move: 'e2e4', say: 'Too late.', mood: 'calm', reason: 'late' });
+      },
+    };
+    const result = await engine.playTurn(client);
+    expect(result.done).toBe(true);
+    expect(result.record).toBeNull();
+    expect(engine.snapshot().moves).toHaveLength(0);
+    expect(engine.snapshot().fen).toBe('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+    expect(engine.snapshot().winner).toBe('b');
+    expect(engine.snapshot().result).toContain('resigns');
+  });
+
+  it('does not retry or move after a resignation during the first failed call', async () => {
+    const engine = engineWith();
+    let calls = 0;
+    const client = {
+      id: 'slow',
+      complete: async () => {
+        calls += 1;
+        engine.resign('w');
+        throw new Error('offline');
+      },
+    };
+    const result = await engine.playTurn(client);
+    expect(calls).toBe(1);
+    expect(result.record).toBeNull();
+    expect(engine.snapshot().moves).toHaveLength(0);
+    expect(engine.isOver).toBe(true);
+  });
+});
+
 describe('opening and closing conversation', () => {
   it('runs a two-line opening, with the second line answering the first', async () => {
     const engine = engineWith();
