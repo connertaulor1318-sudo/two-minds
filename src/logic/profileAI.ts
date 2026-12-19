@@ -48,7 +48,8 @@ export async function generateProfile(bot: Bot, current?: CharacterProfile): Pro
   const model = await chooseProfileModel();
   if (!model) return { profile: current ?? bot.profile, calls: 0, usedModel: false, note: '' };
   const raw = await callProfileModel(bot, { ...model, fromDefault: false }, 'generate');
-  const base = current ?? autoProfile(bot.persona);
+  const { handle, gender, accent, bannerPhoto } = bot.profile;
+  const base = current ?? { ...autoProfile(bot.persona), handle, gender, accent, bannerPhoto };
   if (raw) {
     const patch = parseProfileReply(raw);
     if (Object.keys(patch).length > 0) {
@@ -74,7 +75,7 @@ export async function generateProfile(bot: Bot, current?: CharacterProfile): Pro
     };
   }
   return {
-    profile: { ...autoProfile(bot.persona), ...(current ?? {}), updatedAt: Date.now(), updatedBy: 'ai' },
+    profile: { ...autoProfile(bot.persona), ...base, updatedAt: Date.now(), updatedBy: 'ai' },
     calls: 0,
     usedModel: false,
     note: model.provider === 'mock' ? 'A local profile was written from the character sheet.' : 'A local profile was written. Add a key and model to use AI.',
