@@ -10,7 +10,8 @@ import {
 } from './profile';
 import { buildClient, loadProviderKey } from '../providers';
 import { getSettings } from '../state/settings';
-import { resolveModel } from './defaultModel';
+import { resolveModel, type ResolvedModel } from './defaultModel';
+import { chooseProfileModel } from '../state/profilePicker';
 
 export interface ProfileUpdateResult {
   profile: CharacterProfile;
@@ -21,11 +22,10 @@ export interface ProfileUpdateResult {
   note: string;
 }
 
-async function callProfileModel(bot: Bot, mode: 'generate' | 'self', context?: string): Promise<string | null> {
-  const model = resolveModel(bot, getSettings());
+async function callProfileModel(bot: Bot, model: ResolvedModel, mode: 'generate' | 'self', context?: string): Promise<string | null> {
   if (model.provider === 'mock') return null;
   if (model.model.trim().length === 0) return null;
-  const key = await loadProviderKey(model.provider, model.fromDefault ? undefined : bot.side);
+  const key = await loadProviderKey(model.provider, model.fromDefault ? undefined : bot.side).catch(() => null);
   if (!key) return null;
   try {
     const client = buildClient({
@@ -43,10 +43,11 @@ async function callProfileModel(bot: Bot, mode: 'generate' | 'self', context?: s
   }
 }
 
-/** Make or refresh a profile from the persona, with the mind's own model when it has one. */
+/** Make or refresh a profile from the persona, using the selected helper model. */
 export async function generateProfile(bot: Bot, current?: CharacterProfile): Promise<ProfileUpdateResult> {
-  const model = resolveModel(bot, getSettings());
-  const raw = await callProfileModel(bot, 'generate');
+  const model = await chooseProfileModel();
+  if (!model) return { profile: current ?? bot.profile, calls: 0, usedModel: false, note: '' };
+  const raw = await callProfileModel(bot, { ...model, fromDefault: false }, 'generate');
   const base = current ?? autoProfile(bot.persona);
   if (raw) {
     const patch = parseProfileReply(raw);
@@ -62,7 +63,7 @@ export async function generateProfile(bot: Bot, current?: CharacterProfile): Pro
         },
         calls: 1,
         usedModel: true,
-        note: 'The profile was regenerated with the mind\'s model.',
+        note: 'The profile was regenerated with the selected model.',
       };
     }
     return {
@@ -89,7 +90,7 @@ export async function selfUpdateProfile(
   const text = `Result: ${context.result}. Opponent: ${context.opponentName}. Moves: ${context.moves}.${
     context.tournamentName ? ` Tournament: ${context.tournamentName}.` : ''
   }`;
-  const raw = await callProfileModel(bot, 'self', text);
+  const raw = await callProfileModel(bot, resolveModel(bot, getSettings()), 'self', text);
   if (raw) {
     const patch = parseProfileReply(raw);
     if (Object.keys(patch).length > 0) {

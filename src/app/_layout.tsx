@@ -1,4 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { currentPicker, subscribePicker } from '../state/profilePicker';
+import { HelperPicker } from '../components/HelperPicker';
+import { Sheet } from '../ui/Overlay';
 import { ActivityIndicator, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -6,6 +9,16 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { hydrateAppState } from '../state/hydrate';
 import { ThemeProvider, useColors, useThemeMode } from '../state/theme';
+
+function ProfilePicker() {
+  const request = useSyncExternalStore(subscribePicker, currentPicker, () => null);
+  if (!request) return null;
+  return (
+    <Sheet visible title="Regenerate with AI" onClose={() => request.finish(null)}>
+      <HelperPicker action="regenerate" onRun={request.finish} />
+    </Sheet>
+  );
+}
 
 function RootNavigator() {
   const colors = useColors();
@@ -34,6 +47,7 @@ function RootNavigator() {
         <Stack.Screen name="profile-edit" />
         <Stack.Screen name="tournament" />
       </Stack>
+      <ProfilePicker />
     </>
   );
 }

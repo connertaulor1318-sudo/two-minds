@@ -7,7 +7,6 @@ import type { CharacterProfile } from '../types/profile';
 import {
   SHEET_AI_PERSONA_FIELDS,
   SHEET_AI_PROFILE_FIELDS,
-  runSheetAI,
   type SheetAiMode,
   type SheetAiPreview,
 } from '../logic/sheetAI';
@@ -16,6 +15,9 @@ import { S, TYPE, type Palette } from '../design/tokens';
 import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Sheet } from '../ui/Overlay';
+import { HelperPicker } from './HelperPicker';
+import { runSelectedSheet } from '../logic/selectedSheet';
+import type { HelperModel } from '../state/helperModels';
 
 interface Props {
   bot: Bot;
@@ -58,7 +60,7 @@ export function SheetAI({ bot, persona, profile, onApply }: Props) {
     setError(null);
   };
 
-  const start = async (nextMode: SheetAiMode) => {
+  const start = async (nextMode: SheetAiMode, choice: HelperModel) => {
     if (busy) return;
     const run = runRef.current + 1;
     runRef.current = run;
@@ -66,7 +68,7 @@ export function SheetAI({ bot, persona, profile, onApply }: Props) {
     setStatus('loading');
     setProposal(null);
     setError(null);
-    const result = await runSheetAI(bot, nextMode, { persona, profile });
+    const result = await runSelectedSheet(bot, nextMode, { persona, profile }, choice);
     if (runRef.current !== run) return;
     if (result.ok) {
       setProposal(result.preview);
@@ -102,21 +104,20 @@ export function SheetAI({ bot, persona, profile, onApply }: Props) {
       <Card>
         <SectionTitle>Sheet helpers</SectionTitle>
         <Hint>
-          Both buttons work on this sheet and use the model from the Model tab, or the default model in
-          Settings. Format fixes the format and the latest persona rules. Improve makes the voice and
+          Each helper remembers its own model. Format fixes the format and the latest persona rules. Improve makes the voice and
           details richer. Nothing changes until you confirm.
         </Hint>
         <View style={styles.actions}>
           <Button
             label={busy && mode === 'format' ? 'Formatting…' : 'Format with AI'}
-            onPress={() => void start('format')}
+            onPress={() => setMode('format')}
             disabled={busy}
             style={styles.flex}
             wrapLabel
           />
           <Button
             label={busy && mode === 'improve' ? 'Improving…' : 'Improve with AI'}
-            onPress={() => void start('improve')}
+            onPress={() => setMode('improve')}
             disabled={busy}
             style={styles.flex}
             wrapLabel
@@ -125,6 +126,9 @@ export function SheetAI({ bot, persona, profile, onApply }: Props) {
       </Card>
 
       <Sheet visible={mode !== null} title={title} onClose={close}>
+        {status === 'idle' && mode ? (
+          <HelperPicker action={mode} onRun={choice => void start(mode, choice)} />
+        ) : null}
         {status === 'loading' ? (
           <View style={styles.loadingBlock}>
             {reduce ? null : (
@@ -145,12 +149,12 @@ export function SheetAI({ bot, persona, profile, onApply }: Props) {
             <Text style={styles.error} accessibilityLiveRegion="polite">
               {error}
             </Text>
-            <Hint>The sheet is unchanged. Check the Model tab or Settings, then try again.</Hint>
+            <Hint>The sheet is unchanged. Check your provider key or try another model.</Hint>
             <View style={styles.actions}>
               <Button
                 label="Try again"
                 variant="primary"
-                onPress={() => void start(mode ?? 'format')}
+                onPress={() => setStatus('idle')}
                 style={styles.flex}
               />
               <Button label="Close" onPress={close} style={styles.flex} />
