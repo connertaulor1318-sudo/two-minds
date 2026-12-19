@@ -3,6 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useReducedMotion } from 'react-native-reanimated';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
+import { Result } from './Result';
 import { Icon } from './Icons';
 
 interface SheetProps {
@@ -65,6 +66,10 @@ export function Dialog({ visible, title, children, onClose, onRequestClose }: Di
   const styles = useStyles(makeStyles);
   const reduce = useReducedMotion();
   const back = onRequestClose ?? onClose;
+  // Both game dialogs supply hardware back and the same final action row.
+  if (visible && onRequestClose && !onClose && title) {
+    return <Result reason={title} back={onRequestClose}>{children}</Result>;
+  }
   return (
     <Modal
       visible={visible}
