@@ -191,7 +191,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.tag }}
-          target_commitish: ${{ github.sha }}
           name: Two Minds ${{ inputs.tag }}
           body: |
             Two Minds 3.5.0 adds a Windows desktop app with a PC layout, and keeps the self-play fix from 3.4.7.
