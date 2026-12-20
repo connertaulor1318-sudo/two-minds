@@ -11,6 +11,7 @@ import { Card, Hint, SectionTitle } from '../../ui/Card';
 import { Chip } from '../../ui/Controls';
 import { Dialog } from '../../ui/Overlay';
 import { Icon } from '../../ui/Icons';
+import { desktopPageStyle, useDesktopLayout } from '../../design/layout';
 
 const FORMAT_LABEL: Record<Tournament['format'], string> = {
   roundRobin: 'Round robin',
@@ -27,6 +28,7 @@ export default function TournamentsScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const [list, setList] = useState<Tournament[]>(() => getTournaments());
   const [pendingDelete, setPendingDelete] = useState<Tournament | null>(null);
 
@@ -45,7 +47,7 @@ export default function TournamentsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
         <View style={styles.header}>
           <Text style={styles.title}>Tournaments</Text>
           <Text style={styles.subtitle}>Host a cup for 3 to 8 minds. Watch every game or step through.</Text>
@@ -67,11 +69,12 @@ export default function TournamentsScreen() {
             </Text>
           </Card>
         ) : (
-          list.map((tournament) => {
+          <View style={[styles.list, wide && styles.grid]}>
+          {list.map((tournament) => {
             const done = tournament.games.filter((game) => game.status === 'over').length;
             const champion = championName(tournament);
             return (
-              <Card key={tournament.id} style={styles.card}>
+              <Card key={tournament.id} style={[styles.card, wide && styles.gridCard]}>
                 <View style={styles.cardHead}>
                   <View style={styles.trophy}>
                     <Icon name="trophy" size={22} color={colors.accent} />
@@ -107,7 +110,8 @@ export default function TournamentsScreen() {
                 </View>
               </Card>
             );
-          })
+          })}
+          </View>
         )}
 
         <Hint>
@@ -153,6 +157,9 @@ const makeStyles = (colors: Palette) =>
     emptyTitle: { ...TYPE.headline, color: colors.text },
     emptyText: { ...TYPE.body, color: colors.textMuted },
     card: { gap: S.sm },
+    list: { gap: S.md },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
+    gridCard: { flexGrow: 1, flexBasis: '46%', minWidth: 380, maxWidth: '49%' },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: S.md },
     trophy: {
       width: 42,

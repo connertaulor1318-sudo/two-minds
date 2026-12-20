@@ -20,6 +20,7 @@ import { getArchive } from '../../state/lastGame';
 import { getSettings, updateSettings } from '../../state/settings';
 import { useColors, useStyles } from '../../state/theme';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
+import { desktopPageStyle, useDesktopLayout } from '../../design/layout';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
@@ -83,6 +84,7 @@ export default function TableScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const [minds, setMinds] = useState<Bot[]>(() => getMinds());
   const [slots, setSlots] = useState(() => getTableSlots());
   const [archive, setArchive] = useState(() => getArchive());
@@ -167,154 +169,194 @@ export default function TableScreen() {
     return parts.join(' · ');
   };
 
+  const header = (
+    <View style={styles.header}>
+      <Text style={styles.wordmark}>Two Minds</Text>
+      <Text style={styles.subtitle}>Two minds. One board.</Text>
+    </View>
+  );
+
+  const profile = (
+    <Pressable accessibilityRole="button" accessibilityLabel={`Player profile: ${player.name}`}
+      onPress={() => router.push(`/mind?id=${HUMAN_ID}`)}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+      <View style={{ borderRadius: 28, borderWidth: 2, borderColor: player.profile.accent || colors.accent }}>
+        <Monogram avatar={player.avatar} name={player.name} size={44} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.chestTitle} numberOfLines={1}>{player.name}</Text>
+        <Text style={styles.chestText}>@{player.profile.handle || 'player'} · View profile</Text>
+      </View>
+    </Pressable>
+  );
+
+  const ongoingCard = ongoing.length > 0 ? (
+    <Card>
+      <SectionTitle style={styles.ongoingHeading}>Ongoing games</SectionTitle>
+      {ongoing.map((game) => (
+        <View key={game.id} style={styles.ongoingRow}>
+          <View style={styles.ongoingBody}>
+            <Text style={styles.ongoingTitle} numberOfLines={1}>
+              {game.whiteName} vs {game.blackName}
+            </Text>
+            <Text style={styles.ongoingMeta} numberOfLines={2}>
+              {subtitle(game)}
+            </Text>
+          </View>
+          <View style={styles.ongoingButtons}>
+            <Chip label="Resume" active small onPress={() => resume(game)} />
+            <Chip label="Delete" small onPress={() => setPendingDelete(game)} />
+          </View>
+        </View>
+      ))}
+      <Hint>Tap Resume to continue exactly where the game stopped. Saved on this device.</Hint>
+    </Card>
+  ) : null;
+
+  const tableCard = (
+    <Card>
+      <SectionTitle>On the table</SectionTitle>
+      <View style={styles.slotRow}>
+        <MindSlot side="w" mind={whiteMind} onPress={() => setPicker('w')} />
+        <Text style={styles.vs}>vs</Text>
+        <MindSlot side="b" mind={blackMind} onPress={() => setPicker('b')} />
+      </View>
+      {sameMindOnTable ? (
+        <Hint>A mind cannot play against itself. Pick a different mind for one side.</Hint>
+      ) : null}
+      <View style={styles.heroActions}>
+        <Button
+          label="Swap sides"
+          icon="swap"
+          size="sm"
+          variant="quiet"
+          onPress={() => {
+            swapSlots();
+            refresh();
+          }}
+        />
+        <Button
+          label="Edit minds"
+          icon="edit"
+          size="sm"
+          variant="quiet"
+          onPress={() => router.push('/minds')}
+        />
+      </View>
+    </Card>
+  );
+
+  const startRow = (
+    <View style={styles.startRow}>
+      <Button
+        label="Two minds"
+        icon="play"
+        variant="primary"
+        disabled={sameMindOnTable}
+        onPress={() => router.push('/game')}
+        style={styles.flex}
+      />
+      <Button
+        label="Play a persona"
+        icon="chat"
+        onPress={() => router.push('/versus')}
+        style={styles.flex}
+      />
+    </View>
+  );
+
+  const tournamentCard = (
+    <Card>
+      <View style={styles.tourCardHead}>
+        <View style={styles.chestIcon}>
+          <Icon name="trophy" size={22} color={colors.accent} />
+        </View>
+        <View style={styles.tourBody}>
+          <Text style={styles.chestTitle}>Host a tournament</Text>
+          <Text style={styles.chestText}>
+            Round robin or knockout with 3 to 8 minds. Every game changes Elo.
+          </Text>
+        </View>
+      </View>
+      <Button
+        label="Open Tournaments"
+        icon="trophy"
+        size="sm"
+        onPress={() => router.push('/tournaments')}
+      />
+    </Card>
+  );
+
+  const speedCard = (
+    <Card>
+      <SectionTitle>Speed between moves</SectionTitle>
+      <Segmented
+        options={SPEEDS}
+        value={speed as '1800' | '900' | '400'}
+        onChange={(value) => {
+          updateSettings({ speedMs: Number(value) });
+          setSpeed(value);
+        }}
+      />
+    </Card>
+  );
+
+  const lastCard = archive ? (
+    <Card>
+      <SectionTitle>Last game</SectionTitle>
+      <Text style={styles.lastTitle} numberOfLines={1}>
+        {logTitle(archive)}
+      </Text>
+      <Text style={styles.lastResult}>{archive.result ?? 'In progress'}</Text>
+      <View style={styles.lastFoot}>
+        <Text style={styles.lastMeta}>
+          {archive.moves.length} {archive.moves.length === 1 ? 'move' : 'moves'}
+        </Text>
+        <Button
+          label="Open log"
+          icon="log"
+          size="sm"
+          variant="quiet"
+          onPress={() => router.push('/log')}
+        />
+      </View>
+    </Card>
+  ) : (
+    <Hint>
+      Both minds play offline on the Mock provider until you add a key in Settings →
+      White mind. No key is needed to watch a game.
+    </Hint>
+  );
+
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <Text style={styles.wordmark}>Two Minds</Text>
-          <Text style={styles.subtitle}>Two minds. One board.</Text>
-        </View>
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
+        {header}
 
-        <Pressable accessibilityRole="button" accessibilityLabel={`Player profile: ${player.name}`}
-          onPress={() => router.push(`/mind?id=${HUMAN_ID}`)}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
-          <View style={{ borderRadius: 28, borderWidth: 2, borderColor: player.profile.accent || colors.accent }}>
-            <Monogram avatar={player.avatar} name={player.name} size={44} />
-          </View>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.chestTitle} numberOfLines={1}>{player.name}</Text>
-            <Text style={styles.chestText}>@{player.profile.handle || 'player'} · View profile</Text>
-          </View>
-        </Pressable>
-
-        {ongoing.length > 0 ? (
-          <Card>
-            <SectionTitle style={styles.ongoingHeading}>Ongoing games</SectionTitle>
-            {ongoing.map((game) => (
-              <View key={game.id} style={styles.ongoingRow}>
-                <View style={styles.ongoingBody}>
-                  <Text style={styles.ongoingTitle} numberOfLines={1}>
-                    {game.whiteName} vs {game.blackName}
-                  </Text>
-                  <Text style={styles.ongoingMeta} numberOfLines={2}>
-                    {subtitle(game)}
-                  </Text>
-                </View>
-                <View style={styles.ongoingButtons}>
-                  <Chip label="Resume" active small onPress={() => resume(game)} />
-                  <Chip label="Delete" small onPress={() => setPendingDelete(game)} />
-                </View>
-              </View>
-            ))}
-            <Hint>Tap Resume to continue exactly where the game stopped. Saved on this phone.</Hint>
-          </Card>
-        ) : null}
-
-        <Card>
-          <SectionTitle>On the table</SectionTitle>
-          <View style={styles.slotRow}>
-            <MindSlot side="w" mind={whiteMind} onPress={() => setPicker('w')} />
-            <Text style={styles.vs}>vs</Text>
-            <MindSlot side="b" mind={blackMind} onPress={() => setPicker('b')} />
-          </View>
-          {sameMindOnTable ? (
-            <Hint>A mind cannot play against itself. Pick a different mind for one side.</Hint>
-          ) : null}
-          <View style={styles.heroActions}>
-            <Button
-              label="Swap sides"
-              icon="swap"
-              size="sm"
-              variant="quiet"
-              onPress={() => {
-                swapSlots();
-                refresh();
-              }}
-            />
-            <Button
-              label="Edit minds"
-              icon="edit"
-              size="sm"
-              variant="quiet"
-              onPress={() => router.push('/minds')}
-            />
-          </View>
-        </Card>
-
-        <View style={styles.startRow}>
-          <Button
-            label="Two minds"
-            icon="play"
-            variant="primary"
-            disabled={sameMindOnTable}
-            onPress={() => router.push('/game')}
-            style={styles.flex}
-          />
-          <Button
-            label="Play a persona"
-            icon="chat"
-            onPress={() => router.push('/versus')}
-            style={styles.flex}
-          />
-        </View>
-
-        <Card>
-          <View style={styles.tourCardHead}>
-            <View style={styles.chestIcon}>
-              <Icon name="trophy" size={22} color={colors.accent} />
+        {wide ? (
+          <View style={styles.columns}>
+            <View style={styles.column}>
+              {profile}
+              {tableCard}
+              {startRow}
+              {speedCard}
             </View>
-            <View style={styles.tourBody}>
-              <Text style={styles.chestTitle}>Host a tournament</Text>
-              <Text style={styles.chestText}>
-                Round robin or knockout with 3 to 8 minds. Every game changes Elo.
-              </Text>
+            <View style={styles.column}>
+              {ongoingCard}
+              {tournamentCard}
+              {lastCard}
             </View>
           </View>
-          <Button
-            label="Open Tournaments"
-            icon="trophy"
-            size="sm"
-            onPress={() => router.push('/tournaments')}
-          />
-        </Card>
-
-        <Card>
-          <SectionTitle>Speed between moves</SectionTitle>
-          <Segmented
-            options={SPEEDS}
-            value={speed as '1800' | '900' | '400'}
-            onChange={(value) => {
-              updateSettings({ speedMs: Number(value) });
-              setSpeed(value);
-            }}
-          />
-        </Card>
-
-        {archive ? (
-          <Card>
-            <SectionTitle>Last game</SectionTitle>
-            <Text style={styles.lastTitle} numberOfLines={1}>
-              {logTitle(archive)}
-            </Text>
-            <Text style={styles.lastResult}>{archive.result ?? 'In progress'}</Text>
-            <View style={styles.lastFoot}>
-              <Text style={styles.lastMeta}>
-                {archive.moves.length} {archive.moves.length === 1 ? 'move' : 'moves'}
-              </Text>
-              <Button
-                label="Open log"
-                icon="log"
-                size="sm"
-                variant="quiet"
-                onPress={() => router.push('/log')}
-              />
-            </View>
-          </Card>
         ) : (
-          <Hint>
-            Both minds play offline on the Mock provider until you add a key in Settings →
-            White mind. No key is needed to watch a game.
-          </Hint>
+          <>
+            {profile}
+            {ongoingCard}
+            {tableCard}
+            {startRow}
+            {tournamentCard}
+            {speedCard}
+            {lastCard}
+          </>
         )}
       </ScrollView>
 
@@ -390,6 +432,8 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { padding: S.lg, gap: S.lg, paddingBottom: S.huge },
+    columns: { flexDirection: 'row', alignItems: 'flex-start', gap: S.xl },
+    column: { flex: 1, gap: S.lg, minWidth: 0 },
     header: { gap: 4, marginTop: S.sm },
     wordmark: { ...TYPE.display, color: colors.text },
     subtitle: { ...TYPE.body, color: colors.textMuted },
