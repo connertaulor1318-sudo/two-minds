@@ -38,6 +38,7 @@ import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
+import { desktopBoardSize, useDesktopLayout } from '../design/layout';
 
 const PRESETS: Exclude<DifficultyId, 'custom'>[] = ['beginner', 'casual', 'club', 'expert'];
 
@@ -138,6 +139,7 @@ function PersonaTable({
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const { width, height } = useWindowDimensions();
   const personaSide: Side = humanSide === 'w' ? 'b' : 'w';
   const rngRef = useRef(createRng(Date.now() % 1000000007));
@@ -191,10 +193,21 @@ function PersonaTable({
   const personaName = personaBot.persona.name;
 
   const boardSize = useMemo(() => {
+    if (wide) {
+      const sideWidth = Math.max(420, width - 420 - S.xl * 3);
+      return desktopBoardSize({
+        width: sideWidth - S.xl * 2,
+        height: height - 180,
+        showEval,
+        evalSpace: EVAL_BAR_SPACE,
+        max: 660,
+        min: 320,
+      });
+    }
     const usable = width - S.md * 2 - (showEval ? EVAL_BAR_SPACE : 0);
     const raw = Math.min(usable, height * 0.36, 400);
     return Math.max(200, Math.floor(raw / 8) * 8);
-  }, [width, height, showEval]);
+  }, [width, height, showEval, wide]);
 
   useFocusEffect(
     useCallback(() => {
@@ -558,9 +571,8 @@ function PersonaTable({
       )}`
     : null;
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.topBar}>
+  const topBar = (
+    <View style={styles.topBar}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -587,8 +599,10 @@ function PersonaTable({
         >
           <Icon name="more" size={22} color={colors.text} />
         </Pressable>
-      </View>
+    </View>
+  );
 
+  const middle = (
       <View style={styles.middle}>
         <View style={styles.personaPanel}>
           <Monogram avatar={personaBot.avatar} name={personaName} size={36} />
@@ -638,8 +652,9 @@ function PersonaTable({
           </Pressable>
         </View>
       </View>
+  );
 
-      {problem ? (
+  const problemCard = problem ? (
         <Card style={[styles.problem, { borderColor: colors.danger }]}>
           <Text style={styles.problemTitle}>The game is paused</Text>
           <Text style={styles.problemText}>{problem}</Text>
@@ -655,9 +670,10 @@ function PersonaTable({
             />
           </View>
         </Card>
-      ) : null}
+      ) : null;
 
-      <View style={styles.chatCard}>
+  const chatCard = (
+    <View style={[styles.chatCard, wide && styles.chatCardWide]}>
         <ScrollView
           ref={scrollRef}
           style={styles.chatScroll}
@@ -712,6 +728,29 @@ function PersonaTable({
           <Button label="Send" icon="chat" size="sm" variant="primary" onPress={sendChat} disabled={input.trim().length === 0 || over} />
         </View>
       </View>
+  );
+
+  return (
+    <SafeAreaView style={[styles.safe, wide && styles.safeWide]} edges={['top', 'bottom']}>
+      {wide ? (
+        <View style={styles.desktopShell}>
+          <View style={styles.desktopMain}>
+            {topBar}
+            <View style={styles.desktopBoardArea}>{middle}</View>
+          </View>
+          <View style={styles.desktopSide}>
+            {problemCard}
+            {chatCard}
+          </View>
+        </View>
+      ) : (
+        <>
+          {topBar}
+          {middle}
+          {problemCard}
+          {chatCard}
+        </>
+      )}
 
       {/* Result dialog */}
       <Dialog visible={over && !leftResult} title={snap.result ?? 'Game over'} onRequestClose={() => router.back()}>
@@ -767,6 +806,12 @@ function PersonaTable({
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: S.md },
+    safeWide: { paddingHorizontal: S.xl },
+    desktopShell: { flex: 1, flexDirection: 'row', gap: S.xl, paddingTop: S.xs, paddingBottom: S.md },
+    desktopMain: { flex: 1, minWidth: 0 },
+    desktopBoardArea: { flex: 1, justifyContent: 'center' },
+    desktopSide: { width: 400, gap: S.sm },
+    chatCardWide: { marginTop: 0, marginBottom: 0, flex: 1 },
     topBar: { flexDirection: 'row', alignItems: 'center', gap: S.md, paddingVertical: S.sm },
     iconButton: {
       width: 40,
