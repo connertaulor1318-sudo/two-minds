@@ -21,6 +21,7 @@ import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
+import { desktopFormStyle, useDesktopLayout } from '../design/layout';
 
 function profileFor(id: string) {
   return id === HUMAN_ID ? makeHumanBot('w') : getMind(id);
@@ -41,6 +42,7 @@ export default function MindProfileScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const { width } = useWindowDimensions();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
@@ -81,7 +83,7 @@ export default function MindProfileScreen() {
   const rivalries = rivals.slice(0, 5);
   const accent = profile.accent || colors.accent;
   const recent = historyForMind(mind.id).slice(0, 8);
-  const bannerWidth = Math.max(240, width - S.lg * 2 - 2);
+  const bannerWidth = Math.max(240, (wide ? Math.min(width, 860) : width) - S.lg * 2 - 2);
 
   const regenerate = async () => {
     if (busy) return;
@@ -125,7 +127,7 @@ export default function MindProfileScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]}>
         <View style={[styles.hero, { borderColor: accent }]}>
           {profile.bannerPhoto ? <Image source={{ uri: profile.bannerPhoto }} style={{ width: '100%', height: 128 }} /> :
             <Banner style={profile.banner} width={bannerWidth} height={128} />}

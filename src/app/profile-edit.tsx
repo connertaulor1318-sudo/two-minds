@@ -18,11 +18,13 @@ import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
+import { desktopFormStyle, useDesktopLayout } from '../design/layout';
 
 export default function ProfileEditScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' ? params.id : '';
   const player = id === HUMAN_ID;
@@ -93,7 +95,7 @@ export default function ProfileEditScreen() {
         <Button label="Save" size="sm" variant="primary" disabled={!name.trim() || busy} onPress={save} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         <View style={styles.preview}>
           {draft.bannerPhoto ? <Image source={{ uri: draft.bannerPhoto }} style={{ width: 280, height: 96 }} /> :
             <Banner style={draft.banner} width={280} height={96} />}
