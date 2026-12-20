@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import * as Clipboard from 'expo-clipboard';
 import * as Haptics from 'expo-haptics';
 import Animated, { FadeInDown, useReducedMotion } from 'react-native-reanimated';
 import type { Bot, Side } from '../types/bot';
@@ -22,12 +21,15 @@ import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
 import { ChestArt } from '../ui/ChestArt';
+import { copyText } from '../ui/clipboard';
+import { useDesktopLayout, desktopFormStyle } from '../design/layout';
 
 export default function ChestScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const reduce = useReducedMotion();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const params = useLocalSearchParams<{ slot?: string }>();
   const slot: Side | null = params.slot === 'w' ? 'w' : params.slot === 'b' ? 'b' : null;
 
@@ -61,13 +63,11 @@ export default function ChestScreen() {
   };
 
   const copyPrompt = async () => {
-    try {
-      await Clipboard.setStringAsync(SHEET_PROMPT);
-      setCopied(true);
+    const ok = await copyText(SHEET_PROMPT);
+    setCopied(ok);
+    if (ok) {
       if (copyTimer.current) clearTimeout(copyTimer.current);
       copyTimer.current = setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
     }
   };
 
@@ -112,7 +112,7 @@ export default function ChestScreen() {
         <Text style={styles.topTitle}>The Chest</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         {!opened ? (
           <Pressable onPress={openChest} accessibilityRole="button" style={styles.intro}>
             <ChestArt opened={false} />

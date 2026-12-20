@@ -12,6 +12,7 @@ import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, Segmented } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
+import { desktopFormStyle, useDesktopLayout } from '../design/layout';
 
 const PRESETS: Exclude<DifficultyId, 'custom'>[] = ['beginner', 'casual', 'club', 'expert'];
 
@@ -30,6 +31,7 @@ export default function VersusScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const [minds] = useState<Bot[]>(() => getMinds());
   const [selectedId, setSelectedId] = useState<string | null>(() => minds[0]?.id ?? null);
   const [colour, setColour] = useState<Side>('w');
@@ -65,7 +67,7 @@ export default function VersusScreen() {
         <View style={styles.iconSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]}>
         <Hint>Pick one of your personas, your colour and its difficulty. You play on the board and can chat with it at any time.</Hint>
 
         <Card>
