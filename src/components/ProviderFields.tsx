@@ -13,6 +13,7 @@ import {
   removeProviderKey,
   saveProviderKey,
 } from '../providers';
+import { isDesktopApp } from '../state/desktop';
 import { useColors, useStyles } from '../state/theme';
 import { S, TYPE, type Palette } from '../design/tokens';
 import { Button } from '../ui/Button';
@@ -220,9 +221,11 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
                 : 'No key saved for this provider yet.'}
           </Text>
           <Hint>
-            {keysAreLocalOnly
-              ? 'On the web, keys are kept in this browser. That is not secure.'
-              : 'Keys live in the phone secure storage and are never written to the game log or a saved mind.'}
+            {isDesktopApp()
+              ? 'Keys are kept in this app on this PC and are never written to the game log or a saved mind.'
+              : keysAreLocalOnly
+                ? 'On the web, keys are kept in this browser. That is not secure.'
+                : 'Keys live in the phone secure storage and are never written to the game log or a saved mind.'}
           </Hint>
         </View>
       ) : null}
