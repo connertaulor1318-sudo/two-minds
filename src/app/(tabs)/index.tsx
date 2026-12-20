@@ -125,9 +125,14 @@ export default function TableScreen() {
   const whiteMind = minds.find((mind) => mind.id === slots.white) ?? null;
   const blackMind = minds.find((mind) => mind.id === slots.black) ?? null;
 
+  const otherSlotId = picker === 'w' ? slots.black : slots.white;
+  const sameMindOnTable = slots.white !== null && slots.white === slots.black;
+
   const choose = (mind: Bot) => {
     if (!picker) return;
-    setSlot(picker, mind.id);
+    // A mind cannot play against itself.
+    if (mind.id === otherSlotId) return;
+    if (!setSlot(picker, mind.id)) return;
     setPicker(null);
     refresh();
   };
@@ -212,6 +217,9 @@ export default function TableScreen() {
             <Text style={styles.vs}>vs</Text>
             <MindSlot side="b" mind={blackMind} onPress={() => setPicker('b')} />
           </View>
+          {sameMindOnTable ? (
+            <Hint>A mind cannot play against itself. Pick a different mind for one side.</Hint>
+          ) : null}
           <View style={styles.heroActions}>
             <Button
               label="Swap sides"
@@ -238,6 +246,7 @@ export default function TableScreen() {
             label="Two minds"
             icon="play"
             variant="primary"
+            disabled={sameMindOnTable}
             onPress={() => router.push('/game')}
             style={styles.flex}
           />
@@ -314,16 +323,31 @@ export default function TableScreen() {
         title={picker === 'w' ? 'White mind' : 'Black mind'}
         onClose={() => setPicker(null)}
       >
+        <Hint>A mind cannot play against itself. Pick a different mind for each side.</Hint>
         {minds.length === 0 ? (
           <Hint>No minds yet. Create one in the Minds tab.</Hint>
         ) : (
           minds.map((mind) => {
             const active = picker === 'w' ? slots.white === mind.id : slots.black === mind.id;
+            const blocked = mind.id === otherSlotId;
             return (
               <Pressable
                 key={mind.id}
+                disabled={blocked}
+                accessibilityRole="button"
+                accessibilityState={{ selected: active, disabled: blocked }}
+                accessibilityLabel={
+                  blocked
+                    ? `${mind.persona.name} is on the other side. A mind cannot play against itself.`
+                    : `Choose ${mind.persona.name}`
+                }
                 onPress={() => choose(mind)}
-                style={({ pressed }) => [styles.pickRow, active && styles.pickRowActive, pressed && { opacity: 0.8 }]}
+                style={({ pressed }) => [
+                  styles.pickRow,
+                  active && styles.pickRowActive,
+                  blocked && styles.pickRowBlocked,
+                  pressed && !blocked && { opacity: 0.8 },
+                ]}
               >
                 <Monogram avatar={mind.avatar} name={mind.persona.name} size={40} />
                 <View style={styles.pickBody}>
@@ -331,7 +355,9 @@ export default function TableScreen() {
                     {mind.persona.name}
                   </Text>
                   <Text style={styles.pickMeta} numberOfLines={1}>
-                    Elo {mind.elo ?? 1200} · {DIFFICULTY_LABELS[mind.difficulty.preset]} · risk {mind.persona.risk}
+                    {blocked
+                      ? 'A mind cannot play against itself.'
+                      : `Elo ${mind.elo ?? 1200} · ${DIFFICULTY_LABELS[mind.difficulty.preset]} · risk ${mind.persona.risk}`}
                   </Text>
                 </View>
                 {active ? <Icon name="check" size={20} color={colors.accent} /> : null}
@@ -433,6 +459,7 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surfaceRaised,
     },
     pickRowActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    pickRowBlocked: { opacity: 0.45 },
     pickBody: { flex: 1, gap: 2 },
     pickName: { ...TYPE.bodyStrong, color: colors.text },
     pickMeta: { ...TYPE.caption, color: colors.textMuted },

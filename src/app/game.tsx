@@ -13,7 +13,7 @@ import { postGameTalk } from '../logic/postgame';
 import { formatEloChange } from '../logic/elo';
 import { createRng } from '../logic/random';
 import { selfUpdateProfile } from '../logic/profileAI';
-import { getMind, getTableBots, recordGameResult, swapSlots, updateMind } from '../state/minds';
+import { getMind, getTableBots, getTableSlots, recordGameResult, swapSlots, updateMind } from '../state/minds';
 import { deletePausedGame, getPausedGame, savePausedGame, type PausedGame } from '../state/paused';
 import { setArchive } from '../state/lastGame';
 import { getSettings, updateSettings } from '../state/settings';
@@ -86,6 +86,22 @@ export default function GameScreen() {
   const pausedId = typeof params.id === 'string' && params.id.length > 0 ? params.id : null;
   const paused: PausedGame | null = getPausedGame(pausedId);
   const bots: { white: Bot; black: Bot } | null = paused ? paused.state.bots : getTableBots();
+  const slots = getTableSlots();
+  const sameMindOnTable = !paused && slots.white !== null && slots.white === slots.black;
+
+  if (sameMindOnTable) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.missing}>
+          <Text style={styles.missingTitle}>A mind cannot play against itself</Text>
+          <Text style={styles.missingText}>
+            Pick a different mind for White or Black on the table, then start the game.
+          </Text>
+          <Button label="Back to the table" variant="primary" onPress={() => router.replace('/')} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   if (pausedId && !paused) {
     return (
@@ -99,7 +115,7 @@ export default function GameScreen() {
     );
   }
 
-  if (!bots) {
+  if (!bots || bots.white.id === bots.black.id) {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
         <View style={styles.missing}>
@@ -325,6 +341,8 @@ function GameTable({
     if (!getSettings().profileUpdates) return;
     const whiteId = engine.botFor('w').id;
     const blackId = engine.botFor('b').id;
+    // An old saved self-game must not write the same profile twice.
+    if (whiteId === blackId) return;
     let alive = true;
     void (async () => {
       let calls = 0;
@@ -398,10 +416,12 @@ function GameTable({
   const refresh = () => setSnap(engine.snapshot());
 
   const startFresh = () => {
-    runRef.current += 1;
-    deletePausedGame(gameId);
+    // Never start a game where a mind plays against itself.
     const nextBots =
       getTableBots() ?? { white: engine.botFor('w'), black: engine.botFor('b') };
+    if (nextBots.white.id === nextBots.black.id) return;
+    runRef.current += 1;
+    deletePausedGame(gameId);
     const settings = getSettings();
     const next = new GameEngine(nextBots, {
       speedMs: settings.speedMs,

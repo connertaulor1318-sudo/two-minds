@@ -87,6 +87,17 @@ export default function PersonaGameScreen() {
   }, [paused, params.mind, params.color, params.preset]);
 
   const loaded = useRef(false);
+  if (config && config.bots.white.id === config.bots.black.id) {
+    return (
+      <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
+        <View style={styles.missing}>
+          <Text style={styles.missingTitle}>A mind cannot play against itself</Text>
+          <Text style={styles.missingText}>Pick a different persona for this game.</Text>
+          <Button label="Pick a persona" variant="primary" onPress={() => router.replace('/versus')} />
+        </View>
+      </SafeAreaView>
+    );
+  }
   if (!config && !loaded.current) {
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -479,8 +490,6 @@ function PersonaTable({
   };
 
   const startFresh = () => {
-    runRef.current += 1;
-    deletePausedGame(gameId);
     const settings = getSettings();
     // Pick up the Elo and profile written by the finished game.
     const savedPersona = getMind(personaBot.id);
@@ -490,6 +499,10 @@ function PersonaTable({
     const nextHuman = makeHumanBot(humanSide);
     const fresh: { white: Bot; black: Bot } =
       humanSide === 'w' ? { white: nextHuman, black: nextPersona } : { white: nextPersona, black: nextHuman };
+    // Never start a game where a mind plays against itself.
+    if (fresh.white.id === fresh.black.id) return;
+    runRef.current += 1;
+    deletePausedGame(gameId);
     const next = new GameEngine(fresh, {
       speedMs: settings.speedMs,
       rng: rngRef.current,
