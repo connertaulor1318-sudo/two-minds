@@ -21,11 +21,13 @@ import { Card, Hint, SectionTitle } from '../../ui/Card';
 import { Chip } from '../../ui/Controls';
 import { Icon } from '../../ui/Icons';
 import { BurnDialog } from '../../components/BurnDialog';
+import { desktopPageStyle, useDesktopLayout } from '../../design/layout';
 
 export default function MindsScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const reduce = useReducedMotion();
   const [minds, setMinds] = useState<Bot[]>(() => getMinds());
   const [slots, setSlots] = useState(() => getTableSlots());
@@ -81,7 +83,7 @@ export default function MindsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
         <View style={styles.header}>
           <Text style={styles.title}>Minds</Text>
           <Text style={styles.subtitle}>
@@ -134,7 +136,8 @@ export default function MindsScreen() {
             </Text>
           </Card>
         ) : (
-          minds.map((mind) => {
+          <View style={[styles.list, wide && styles.grid]}>
+          {minds.map((mind) => {
             const onWhite = slots.white === mind.id;
             const onBlack = slots.black === mind.id;
             const record = mind.record;
@@ -143,7 +146,7 @@ export default function MindsScreen() {
                 key={mind.id}
                 burning={burningId === mind.id}
                 onFinished={() => burnNow(mind.id, mind.persona.name)}
-                style={styles.mindCard}
+                style={[styles.mindCard, wide && styles.gridCard]}
               >
                 <View style={styles.mindHead}>
                   <Pressable
@@ -194,7 +197,8 @@ export default function MindsScreen() {
                 </View>
               </BurnableCard>
             );
-          })
+          })}
+          </View>
         )}
 
         <Hint>
@@ -266,4 +270,7 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surfaceRaised,
     },
     mindActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+    list: { gap: S.md },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
+    gridCard: { flexGrow: 1, flexBasis: '46%', minWidth: 380, maxWidth: '49%' },
   });

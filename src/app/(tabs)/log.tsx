@@ -11,7 +11,6 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
-import * as Clipboard from 'expo-clipboard';
 import { Chess } from 'chess.js';
 import type { GameArchive } from '../../types/archive';
 import type { Side } from '../../types/bot';
@@ -31,6 +30,8 @@ import { Card, Hint, SectionTitle } from '../../ui/Card';
 import { Chip, MoodTag, SideTag } from '../../ui/Controls';
 import { EvalBar, EVAL_BAR_SPACE } from '../../ui/EvalBar';
 import { Icon } from '../../ui/Icons';
+import { copyText } from '../../ui/clipboard';
+import { useDesktopLayout, desktopPageStyle } from '../../design/layout';
 
 const SOURCE_LABEL: Record<MoveRecord['source'], string> = {
   model: 'model',
@@ -78,6 +79,7 @@ export default function LogScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const { width } = useWindowDimensions();
   const [archive, setArchive] = useState<GameArchive | null>(() => getArchive());
   const [selectedPly, setSelectedPly] = useState<number | null>(null);
@@ -111,21 +113,17 @@ export default function LogScreen() {
   );
 
   const boardSize = useMemo(() => {
-    const usable = width - S.lg * 4 - (evalOn ? EVAL_BAR_SPACE + 6 : 0);
-    const raw = Math.min(usable, 360);
+    const usable = Math.min(width, wide ? 1040 : width) - S.lg * 4 - (evalOn ? EVAL_BAR_SPACE + 6 : 0);
+    const raw = Math.min(usable, wide ? 480 : 360);
     return Math.max(200, Math.floor(raw / 8) * 8);
-  }, [width, evalOn]);
+  }, [width, evalOn, wide]);
 
   const share = async () => {
     if (!archive) return;
     const text = buildLogText(archive);
     if (Platform.OS === 'web') {
-      try {
-        await Clipboard.setStringAsync(text);
-        setNote('The log is on the clipboard.');
-      } catch {
-        setNote('The log could not be copied in this browser.');
-      }
+      const ok = await copyText(text);
+      setNote(ok ? 'The log is on the clipboard.' : 'The log could not be copied in this browser.');
       return;
     }
     try {
@@ -138,12 +136,8 @@ export default function LogScreen() {
 
   const copy = async () => {
     if (!archive) return;
-    try {
-      await Clipboard.setStringAsync(buildLogText(archive));
-      setNote('The log is on the clipboard.');
-    } catch {
-      setNote('The log could not be copied.');
-    }
+    const ok = await copyText(buildLogText(archive));
+    setNote(ok ? 'The log is on the clipboard.' : 'The log could not be copied.');
   };
 
   if (!archive || archive.moves.length === 0) {
@@ -217,7 +211,7 @@ export default function LogScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
         <View style={styles.header}>
           <Text style={styles.title}>Game log</Text>
         </View>
