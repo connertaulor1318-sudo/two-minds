@@ -40,6 +40,7 @@ import { ChatStrip } from '../ui/ChatStrip';
 import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
+import { desktopPageStyle, useDesktopLayout } from '../design/layout';
 import { TextField } from '../ui/TextField';
 
 const FORMAT_LABEL: Record<TournamentFormat, string> = {
@@ -83,6 +84,7 @@ function SetupView() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const minds = useMemo<Bot[]>(() => getMinds(), []);
   const [selected, setSelected] = useState<string[]>(() => {
     const ids: string[] = [];
@@ -184,7 +186,7 @@ function SetupView() {
         <Button label="Start" size="sm" variant="primary" onPress={start} disabled={!canStart} />
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]} keyboardShouldPersistTaps="handled">
         <Card>
           <SectionTitle>Name</SectionTitle>
           <TextField
@@ -280,6 +282,7 @@ function SetupView() {
 }
 
 function RunView({ id }: { id: string }) {
+  const wide = useDesktopLayout();
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
@@ -748,7 +751,7 @@ function RunView({ id }: { id: string }) {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
         {over ? (
           <Card style={[styles.championCard, { borderColor: colors.accent }]}>
             <View style={styles.championHead}>
