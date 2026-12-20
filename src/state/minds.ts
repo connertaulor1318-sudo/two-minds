@@ -42,13 +42,15 @@ export function setTableState(next: TableSlots): void {
   table = next;
 }
 
-/** Keep only slot ids that exist in the library. */
+/**
+ * Keep only slot ids that exist in the library.
+ * A mind cannot sit on both slots, so a duplicate clears the Black slot.
+ */
 export function validTable(next: TableSlots, list: Bot[] = minds): TableSlots {
   const ids = new Set(list.map((mind) => mind.id));
-  return {
-    white: next.white && ids.has(next.white) ? next.white : null,
-    black: next.black && ids.has(next.black) ? next.black : null,
-  };
+  const white = next.white && ids.has(next.white) ? next.white : null;
+  const black = next.black && ids.has(next.black) && next.black !== white ? next.black : null;
+  return { white, black };
 }
 
 export function newMindId(name: string): string {
@@ -145,10 +147,13 @@ export function duplicateMind(id: string): Bot | null {
   return copy;
 }
 
-export function setSlot(side: Side, mindId: string | null): void {
+/** Put a mind in one slot. Returns false when that mind is already on the other side. */
+export function setSlot(side: Side, mindId: string | null): boolean {
   const valid = mindId && getMind(mindId) ? mindId : null;
+  if (valid && (side === 'w' ? table.black === valid : table.white === valid)) return false;
   table = side === 'w' ? { ...table, white: valid } : { ...table, black: valid };
   void saveTable(table);
+  return true;
 }
 
 export function swapSlots(): void {
@@ -156,11 +161,15 @@ export function swapSlots(): void {
   void saveTable(table);
 }
 
-/** The two minds on the table, as game bots with their slot side. Null until both slots are set. */
+/**
+ * The two minds on the table, as game bots with their slot side.
+ * Null until both slots are set with two different minds.
+ */
 export function getTableBots(): { white: Bot; black: Bot } | null {
   const white = getMind(table.white);
   const black = getMind(table.black);
   if (!white || !black) return null;
+  if (white.id === black.id) return null;
   return { white: { ...white, side: 'w' }, black: { ...black, side: 'b' } };
 }
 
@@ -211,21 +220,31 @@ export function recordGameResult(input: GameRecordInput): GameRecordResult | nul
   const black = input.blackId === HUMAN_ID ? null : getMind(input.blackId);
   if ((input.whiteId !== HUMAN_ID && !white) || (input.blackId !== HUMAN_ID && !black)) return null;
   if (!white && !black) return null;
-  const change = eloForGame(
-    white?.elo ?? START_ELO,
-    black?.elo ?? START_ELO,
-    input.winner,
-  );
+  // A mind cannot play itself. Old saved games like this keep their data and get no rating change.
+  const sameMind = input.whiteId === input.blackId && input.whiteId !== HUMAN_ID;
+  const sameElo = white?.elo ?? START_ELO;
+  const change = sameMind
+    ? {
+        whiteBefore: sameElo,
+        blackBefore: sameElo,
+        whiteAfter: sameElo,
+        blackAfter: sameElo,
+        whiteDelta: 0,
+        blackDelta: 0,
+      }
+    : eloForGame(white?.elo ?? START_ELO, black?.elo ?? START_ELO, input.winner);
   const whiteOutcome = input.winner === 'w' ? 'win' : input.winner === 'b' ? 'loss' : 'draw';
   const blackOutcome = input.winner === 'b' ? 'win' : input.winner === 'w' ? 'loss' : 'draw';
-  const whiteNext = white ? withOutcome(white, whiteOutcome, change.whiteAfter) : null;
-  const blackNext = black ? withOutcome(black, blackOutcome, change.blackAfter) : null;
-  minds = minds.map((mind) => {
-    if (whiteNext && mind.id === white?.id) return whiteNext;
-    if (blackNext && mind.id === black?.id) return blackNext;
-    return mind;
-  });
-  void saveMinds(minds);
+  const whiteNext = white && !sameMind ? withOutcome(white, whiteOutcome, change.whiteAfter) : null;
+  const blackNext = black && !sameMind ? withOutcome(black, blackOutcome, change.blackAfter) : null;
+  if (whiteNext || blackNext) {
+    minds = minds.map((mind) => {
+      if (whiteNext && mind.id === white?.id) return whiteNext;
+      if (blackNext && mind.id === black?.id) return blackNext;
+      return mind;
+    });
+    void saveMinds(minds);
+  }
 
   let summary: GameSummary | null = null;
   if (input.addToHistory !== false) {
@@ -252,7 +271,7 @@ export function recordGameResult(input: GameRecordInput): GameRecordResult | nul
 
 /** Add one game to both table minds, with Elo and the record. */
 export function recordTableResult(winner: Side | null): GameRecordResult | null {
-  if (!table.white || !table.black) return null;
+  if (!table.white || !table.black || table.white === table.black) return null;
   return recordGameResult({
     whiteId: table.white,
     blackId: table.black,

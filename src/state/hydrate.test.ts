@@ -76,6 +76,17 @@ describe('hydrateAppState', () => {
     expect(getTableSlots()).toEqual({ white: 'saved-white', black: null });
   });
 
+  it('clears one slot when the saved table holds the same mind on both sides', async () => {
+    await AsyncStorage.setItem(STORAGE_KEYS.minds, JSON.stringify([savedWhite]));
+    await AsyncStorage.setItem(
+      STORAGE_KEYS.table,
+      JSON.stringify({ white: 'saved-white', black: 'saved-white' }),
+    );
+    await hydrateAppState();
+    expect(getTableSlots()).toEqual({ white: 'saved-white', black: null });
+    expect(getTableBots()).toBeNull();
+  });
+
   it('keeps v1 settings and removes every v1 bot, preset and game', async () => {
     await AsyncStorage.setItem(
       LEGACY_KEYS.settings,

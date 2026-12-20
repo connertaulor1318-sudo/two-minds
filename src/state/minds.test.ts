@@ -8,9 +8,11 @@ import {
   getMinds,
   getTableBots,
   getTableSlots,
+  recordGameResult,
   recordTableResult,
   resetMinds,
   setSlot,
+  setTableState,
   swapSlots,
   updateMind,
   upsertMind,
@@ -133,5 +135,45 @@ describe('the minds library and the table', () => {
       black: null,
     });
     expect(difficultyFor('club').preset).toBe('club');
+  });
+
+  it('refuses to put the same mind on both table slots', () => {
+    upsertMind(mind('Light', 'a'));
+    upsertMind(mind('Night', 'b'));
+    setSlot('w', 'a');
+    expect(setSlot('b', 'a')).toBe(false);
+    expect(getTableSlots()).toEqual({ white: 'a', black: null });
+    expect(setSlot('b', 'b')).toBe(true);
+    expect(setSlot('w', 'b')).toBe(false);
+    expect(getTableSlots()).toEqual({ white: 'a', black: 'b' });
+    expect(getTableBots()).not.toBeNull();
+  });
+
+  it('validTable clears one slot when both hold the same mind', () => {
+    expect(validTable({ white: 'a', black: 'a' }, [mind('A', 'a')])).toEqual({
+      white: 'a',
+      black: null,
+    });
+    expect(validTable({ white: 'a', black: 'a' }, [])).toEqual({ white: null, black: null });
+  });
+
+  it('getTableBots returns null when saved slots hold the same mind', () => {
+    upsertMind(mind('Light', 'a'));
+    setTableState({ white: 'a', black: 'a' });
+    expect(getTableBots()).toBeNull();
+  });
+
+  it('skips the rating update for a game where a mind plays itself', () => {
+    upsertMind(mind('Light', 'a'));
+    const record = recordGameResult({
+      whiteId: 'a',
+      blackId: 'a',
+      winner: 'w',
+      result: 'White wins.',
+    });
+    expect(record?.whiteDelta).toBe(0);
+    expect(record?.blackDelta).toBe(0);
+    expect(getMind('a')?.elo).toBe(1200);
+    expect(getMind('a')?.record).toEqual({ games: 0, wins: 0, losses: 0, draws: 0 });
   });
 });
