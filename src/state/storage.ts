@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { getDesktopBridge } from './desktop';
 
 /**
  * Everything that survives a restart, except keys.
@@ -25,9 +26,11 @@ export const LEGACY_KEYS = {
   lastGame: 'twominds.lastgame.v1',
 } as const;
 
+/** On the desktop shell, data goes to the app's own local store file with the same keys. */
 export async function readStored<T>(key: string): Promise<T | null> {
   try {
-    const raw = await AsyncStorage.getItem(key);
+    const bridge = getDesktopBridge();
+    const raw = bridge ? await bridge.storage.getItem(key) : await AsyncStorage.getItem(key);
     if (!raw) return null;
     return JSON.parse(raw) as T;
   } catch {
@@ -37,7 +40,9 @@ export async function readStored<T>(key: string): Promise<T | null> {
 
 export async function writeStored(key: string, value: unknown): Promise<void> {
   try {
-    await AsyncStorage.setItem(key, JSON.stringify(value));
+    const bridge = getDesktopBridge();
+    if (bridge) await bridge.storage.setItem(key, JSON.stringify(value));
+    else await AsyncStorage.setItem(key, JSON.stringify(value));
   } catch {
     // A full disk or a broken store must not stop the game.
   }
@@ -45,7 +50,9 @@ export async function writeStored(key: string, value: unknown): Promise<void> {
 
 export async function removeStored(key: string): Promise<void> {
   try {
-    await AsyncStorage.removeItem(key);
+    const bridge = getDesktopBridge();
+    if (bridge) await bridge.storage.removeItem(key);
+    else await AsyncStorage.removeItem(key);
   } catch {
     // Nothing to do: the value is gone from the app's memory anyway.
   }

@@ -1,0 +1,188 @@
+# Two Minds Windows desktop installer (v3.5.0)
+name: Build Windows Desktop Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create (must match the app version, or leave empty for a build only)
+        required: false
+        default: v3.5.0
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-release-${{ github.ref }}-${{ inputs.tag || 'build-only' }}
+  cancel-in-progress: false
+
+env:
+  CI: true
+  EXPO_NO_SKIA: '1'
+  NPM_CONFIG_AUDIT: 'false'
+  NPM_CONFIG_FUND: 'false'
+
+jobs:
+  desktop:
+    name: Windows desktop installer
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          check-latest: false
+
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-node20-${{ runner.os }}-${{ hashFiles('package.json') }}
+          restore-keys: |
+            npm-node20-${{ runner.os }}-
+
+      - name: Read and validate app version
+        id: app
+        shell: bash
+        env:
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          app_version="$(node -p "require('./app.json').expo.version")"
+          package_version="$(node -p "require('./package.json').version")"
+          test "$app_version" = "$package_version" || {
+            echo "app.json ($app_version) and package.json ($package_version) do not match." >&2
+            exit 1
+          }
+          if [ -n "$RELEASE_TAG" ] && [ "$RELEASE_TAG" != "v$app_version" ]; then
+            echo "Release tag '$RELEASE_TAG' must be v$app_version." >&2
+            exit 1
+          fi
+          installer_name="Two.Minds.${app_version}.Setup.exe"
+          echo "version=$app_version" >> "$GITHUB_OUTPUT"
+          echo "installer_name=$installer_name" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Build inputs"
+            echo "- App version: \">$app_version\""
+            echo "- Release tag: \">${RELEASE_TAG:-none}\""
+            echo "- Installer: \">$installer_name\""
+            echo "- Runner: Windows x64"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # package-lock.json is intentionally not tracked in this repository.
+      # Generate it before npm ci so the install is exact for this run.
+      - name: Make the lock file
+        run: npm install --package-lock-only --ignore-scripts
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test -- --ci --runInBand
+
+      - name: Export the shared web build
+        run: npx expo export --platform web --output-dir dist-web
+
+      - name: Build Windows installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run desktop:dist
+
+      - name: Name and checksum installer
+        id: package
+        shell: pwsh
+        env:
+          INSTALLER_NAME: ${{ steps.app.outputs.installer_name }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $built = Join-Path 'electron-out' $env:INSTALLER_NAME
+          if (-not (Test-Path $built)) {
+            Write-Host 'Files in electron-out:'
+            Get-ChildItem 'electron-out' -Recurse | ForEach-Object { Write-Host $_.FullName }
+            throw "Installer not found: $built"
+          }
+          Copy-Item $built $env:INSTALLER_NAME
+          $hash = (Get-FileHash $env:INSTALLER_NAME -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($env:INSTALLER_NAME)" | Out-File -Encoding ascii "$($env:INSTALLER_NAME).sha256"
+          Get-Item $env:INSTALLER_NAME | Format-List Name, Length
+          {
+            echo "### Installer output"
+            echo '- File: `'"$env:INSTALLER_NAME"'`'
+            echo '- SHA-256:'
+            echo '```'
+            Get-Content "$($env:INSTALLER_NAME).sha256"
+            echo '```'
+          } >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload installer artifact
+        if: ${{ success() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: two-minds-${{ steps.app.outputs.version }}-windows-x64
+          path: |
+            ${{ steps.app.outputs.installer_name }}
+            ${{ steps.app.outputs.installer_name }}.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+      - name: Publish GitHub release
+        id: release
+        if: ${{ success() && inputs.tag != '' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Two Minds ${{ inputs.tag }}
+          body: |
+            Two Minds 3.5.0 adds a Windows desktop app with a PC layout, and keeps the self-play fix from 3.4.7.
+
+            This release preserves your existing minds, games, and saved data.
+          draft: false
+          prerelease: false
+          generate_release_notes: false
+          fail_on_unmatched_files: true
+          files: |
+            ${{ steps.app.outputs.installer_name }}
+            ${{ steps.app.outputs.installer_name }}.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Collect diagnostics
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path diag | Out-Null
+          Get-ChildItem 'electron-out' -Recurse -ErrorAction SilentlyContinue |
+            Select-Object FullName, Length |
+            Out-File -Encoding utf8 diag/electron-out.txt
+          Get-ChildItem 'electron-out' -Filter '*.log' -Recurse -ErrorAction SilentlyContinue |
+            ForEach-Object { Get-Content $_.FullName -Tail 200 } |
+            Out-File -Encoding utf8 diag/builder-logs.txt
+          {
+            echo "### Final runner state"
+            echo "- Job status: ${{ job.status }}"
+            echo "- Installer step: ${{ steps.package.outcome }}"
+            echo "- Release step: ${{ steps.release.outcome }}"
+          } >> $env:GITHUB_STEP_SUMMARY
+
+      - name: Upload diagnostics
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-diagnostics-${{ github.run_id }}
+          path: diag
+          if-no-files-found: ignore
+          retention-days: 14
+          compression-level: 9

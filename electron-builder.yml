@@ -1,0 +1,29 @@
+appId: com.twominds.desktop
+productName: Two Minds
+copyright: Copyright © 2026 Two Minds
+directories:
+  output: electron-out
+  buildResources: assets
+files:
+  - desktop/**/*
+  - dist-web/**/*
+  - package.json
+  - '!node_modules/**/*'
+extraMetadata:
+  main: desktop/main.js
+asar: true
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: assets/icon-foreground.png
+  artifactName: Two.Minds.${version}.Setup.exe
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: Two Minds
+  uninstallDisplayName: Two Minds

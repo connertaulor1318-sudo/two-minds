@@ -2,6 +2,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { ProviderId, Side } from '../types/bot';
+import { getDesktopBridge } from '../state/desktop';
 
 /**
  * On the phone, keys live in the system secure store.
@@ -16,11 +17,18 @@ export function keyName(provider: ProviderId, side?: Side): string {
 }
 
 async function readRaw(name: string): Promise<string | null> {
+  const bridge = getDesktopBridge();
+  if (bridge) return bridge.storage.getItem(name);
   if (Platform.OS === 'web') return AsyncStorage.getItem(name);
   return SecureStore.getItemAsync(name);
 }
 
 async function writeRaw(name: string, value: string): Promise<void> {
+  const bridge = getDesktopBridge();
+  if (bridge) {
+    await bridge.storage.setItem(name, value);
+    return;
+  }
   if (Platform.OS === 'web') {
     await AsyncStorage.setItem(name, value);
     return;
@@ -29,6 +37,11 @@ async function writeRaw(name: string, value: string): Promise<void> {
 }
 
 async function removeRaw(name: string): Promise<void> {
+  const bridge = getDesktopBridge();
+  if (bridge) {
+    await bridge.storage.removeItem(name);
+    return;
+  }
   if (Platform.OS === 'web') {
     await AsyncStorage.removeItem(name);
     return;

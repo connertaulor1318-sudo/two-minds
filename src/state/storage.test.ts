@@ -64,3 +64,54 @@ describe('storage helpers', () => {
     expect(await AsyncStorage.getItem(STORAGE_KEYS.minds)).toBe('[]');
   });
 });
+
+describe('desktop local store', () => {
+  const values = new Map<string, string>();
+  const bridge = {
+    isDesktop: true as const,
+    storage: {
+      getItem: jest.fn(async (key: string) => (values.has(key) ? values.get(key)! : null)),
+      setItem: jest.fn(async (key: string, value: string) => {
+        values.set(key, value);
+      }),
+      removeItem: jest.fn(async (key: string) => {
+        values.delete(key);
+      }),
+    },
+  };
+
+  beforeEach(async () => {
+    values.clear();
+    jest.clearAllMocks();
+    await AsyncStorage.clear();
+    (globalThis as unknown as { twomindsDesktop?: unknown }).twomindsDesktop = bridge;
+  });
+
+  afterEach(() => {
+    delete (globalThis as unknown as { twomindsDesktop?: unknown }).twomindsDesktop;
+  });
+
+  it('uses the desktop bridge with the same storage keys and leaves web storage alone', async () => {
+    await saveMinds([{ id: 'm1' }]);
+    expect(values.has(STORAGE_KEYS.minds)).toBe(true);
+    expect(values.get(STORAGE_KEYS.minds)).toBe(JSON.stringify([{ id: 'm1' }]));
+    expect(await AsyncStorage.getItem(STORAGE_KEYS.minds)).toBeNull();
+    expect(await loadMinds()).toEqual([{ id: 'm1' }]);
+
+    await saveProviderKey('openrouter', 'sk-desktop');
+    expect(values.get('twominds.key.openrouter')).toBe('sk-desktop');
+    expect(await hasProviderKey('openrouter')).toBe(true);
+
+    await clearSavedData();
+    expect(values.has(STORAGE_KEYS.minds)).toBe(false);
+    expect(values.has('twominds.key.openrouter')).toBe(true);
+  });
+
+  it('keeps keys and settings when saved data is cleared', async () => {
+    await writeStored(STORAGE_KEYS.settings, { theme: 'light' });
+    await saveProviderKey('openrouter', 'sk-keep');
+    await clearSavedData();
+    expect(await readStored(STORAGE_KEYS.settings)).toEqual({ theme: 'light' });
+    expect(values.get('twominds.key.openrouter')).toBe('sk-keep');
+  });
+});

@@ -1,4 +1,4 @@
-# Two Minds Android release build (v3.4.7)
+# Two Minds Android release build (v3.5.0)
 name: Build Android APK
 
 on:
@@ -7,7 +7,7 @@ on:
       tag:
         description: Release tag to create (must match the app version, or leave empty for a build only)
         required: false
-        default: v3.4.7
+        default: v3.5.0
         type: string
 
 permissions:
@@ -194,7 +194,7 @@ jobs:
           target_commitish: ${{ github.sha }}
           name: Two Minds ${{ inputs.tag }}
           body: |
-            Two Minds 3.4.7 stops a mind from playing against itself on the table, and handles old saved games with the same mind on both sides safely.
+            Two Minds 3.5.0 adds a Windows desktop app with a PC layout, and keeps the self-play fix from 3.4.7.
 
             This release preserves your existing minds, games, and saved data.
           draft: false
