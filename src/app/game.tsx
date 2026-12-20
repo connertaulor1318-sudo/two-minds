@@ -28,6 +28,7 @@ import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
+import { desktopBoardSize, useDesktopLayout } from '../design/layout';
 
 const SPEEDS = [
   { label: 'Slow', ms: 1800 },
@@ -140,6 +141,7 @@ function GameTable({
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const { width, height } = useWindowDimensions();
   const rngRef = useRef(createRng(Date.now() % 1000000007));
   const startedAtRef = useRef(paused ? Date.now() - paused.elapsedMs : Date.now());
@@ -189,10 +191,21 @@ function GameTable({
 
   // The board makes room for the eval bar and, when it appears, the problem card.
   const boardSize = useMemo(() => {
+    if (wide) {
+      const sideWidth = Math.max(420, width - 420 - S.xl * 3);
+      return desktopBoardSize({
+        width: sideWidth - S.xl * 2,
+        height: height - 190,
+        showEval,
+        evalSpace: EVAL_BAR_SPACE,
+        max: 680,
+        min: 320,
+      });
+    }
     const usable = width - S.md * 2 - (showEval ? EVAL_BAR_SPACE : 0);
     const raw = Math.min(usable, height * (problem ? 0.3 : 0.42), 440);
     return Math.max(200, Math.floor(raw / 8) * 8);
-  }, [width, height, problem, showEval]);
+  }, [width, height, problem, showEval, wide]);
 
   useFocusEffect(
     useCallback(() => {
@@ -549,9 +562,8 @@ function GameTable({
   const sheetTitle = sheet === 'menu' ? 'Game menu' : sheet === 'moves' ? 'Moves' : 'Conversation';
   const hasWork = snap.status !== 'over' || !snap.closingDone;
 
-  return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.topBar}>
+  const topBar = (
+    <View style={styles.topBar}>
         <Pressable
           onPress={() => router.back()}
           accessibilityRole="button"
@@ -584,8 +596,10 @@ function GameTable({
         >
           <Icon name="more" size={22} color={colors.text} />
         </Pressable>
-      </View>
+    </View>
+  );
 
+  const middle = (
       <View style={styles.middle}>
         <SidePanel
           side="b"
@@ -621,17 +635,21 @@ function GameTable({
           materialDiff={snap.material.w - snap.material.b}
         />
       </View>
+  );
 
-      <ChatStrip
-        lines={snap.conversation}
-        bots={{
-          w: { name: whiteBot.persona.name, avatar: whiteBot.avatar },
-          b: { name: blackBot.persona.name, avatar: blackBot.avatar },
-        }}
-        onPress={() => setSheet('talk')}
-      />
+  const chat = (
+    <ChatStrip
+      lines={snap.conversation}
+      bots={{
+        w: { name: whiteBot.persona.name, avatar: whiteBot.avatar },
+        b: { name: blackBot.persona.name, avatar: blackBot.avatar },
+      }}
+      onPress={() => setSheet('talk')}
+      fill={wide}
+    />
+  );
 
-      {problem ? (
+  const problemCard = problem ? (
         <Card style={[styles.problem, { borderColor: colors.danger }]}>
           <Text style={styles.problemTitle}>The game is paused</Text>
           <Text style={styles.problemText}>{problem.message}</Text>
@@ -654,9 +672,10 @@ function GameTable({
             />
           </View>
         </Card>
-      ) : null}
+      ) : null;
 
-      <View style={styles.dock}>
+  const dock = (
+    <View style={styles.dock}>
         <View style={styles.dockRow}>
           <Button
             label={playing ? 'Pause' : 'Resume'}
@@ -708,6 +727,32 @@ function GameTable({
           </Pressable>
         </View>
       </View>
+  );
+
+  return (
+    <SafeAreaView style={[styles.safe, wide && styles.safeWide]} edges={['top', 'bottom']}>
+      {wide ? (
+        <View style={styles.desktopShell}>
+          <View style={styles.desktopMain}>
+            {topBar}
+            <View style={styles.desktopBoardArea}>{middle}</View>
+          </View>
+          <View style={styles.desktopSide}>
+            <Text style={styles.desktopSideTitle}>Conversation</Text>
+            <View style={styles.desktopChat}>{chat}</View>
+            {problemCard}
+            {dock}
+          </View>
+        </View>
+      ) : (
+        <>
+          {topBar}
+          {middle}
+          {chat}
+          {problemCard}
+          {dock}
+        </>
+      )}
 
       {/* Result dialog */}
       <Dialog
@@ -901,6 +946,17 @@ function GameTable({
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: S.md },
+    safeWide: { paddingHorizontal: S.xl },
+    desktopShell: { flex: 1, flexDirection: 'row', gap: S.xl, paddingTop: S.xs, paddingBottom: S.md },
+    desktopMain: { flex: 1, minWidth: 0 },
+    desktopBoardArea: { flex: 1, justifyContent: 'center' },
+    desktopSide: { width: 400, gap: S.md, paddingTop: S.xs },
+    desktopSideTitle: {
+      ...TYPE.overline,
+      color: colors.textFaint,
+      textTransform: 'uppercase',
+    },
+    desktopChat: { flex: 1, minHeight: 180 },
     topBar: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -945,7 +1001,7 @@ const makeStyles = (colors: Palette) =>
     problemText: { ...TYPE.body, color: colors.text, fontSize: 14 },
     problemButtons: { flexDirection: 'row', gap: S.sm, flexWrap: 'wrap' },
     dock: { gap: S.sm, paddingBottom: S.xs },
-    dockRow: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
+    dockRow: { flexDirection: 'row', alignItems: 'center', gap: S.sm, flexWrap: 'wrap' },
     flex: { flex: 1 },
     speedLabel: { ...TYPE.caption, color: colors.textFaint, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
     movesButton: {
