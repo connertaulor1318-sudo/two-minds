@@ -29,6 +29,7 @@ import { Card, Hint, SectionTitle } from '../../ui/Card';
 import { Chip, Segmented } from '../../ui/Controls';
 import { Dialog } from '../../ui/Overlay';
 import { TextField } from '../../ui/TextField';
+import { desktopFormStyle, useDesktopLayout } from '../../design/layout';
 
 const SPEEDS = [
   { value: '1800', label: 'Slow' },
@@ -65,6 +66,7 @@ export default function SettingsScreen() {
   const colors = useColors();
   const styles = useStyles(makeStyles);
   const router = useRouter();
+  const wide = useDesktopLayout();
   const [table, setTable] = useState(() => getTableBots());
   const [settings, setLocalSettings] = useState(() => getSettings());
   const [section, setSection] = useState<Section>('general');
@@ -165,7 +167,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Text style={styles.title}>Settings</Text>
         </View>

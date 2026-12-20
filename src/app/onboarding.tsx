@@ -14,12 +14,14 @@ import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, SideTag, Stepper } from '../ui/Controls';
 import { TextField } from '../ui/TextField';
+import { desktopFormStyle, useDesktopLayout } from '../design/layout';
 
 const PRESETS: DifficultyId[] = ['beginner', 'casual', 'club', 'expert'];
 
 function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
   const styles = useStyles(makeStyles);
   const router = useRouter();
+  const wide = useDesktopLayout();
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [voice, setVoice] = useState('');
@@ -54,7 +56,7 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
       <View style={styles.preview}>
         <Monogram avatar={{ kind: 'monogram', color }} name={name || '?'} size={76} />
         <Text style={styles.previewName} numberOfLines={1}>
@@ -138,6 +140,7 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
 export default function OnboardingScreen() {
   const styles = useStyles(makeStyles);
   const router = useRouter();
+  const wide = useDesktopLayout();
   const [slots, setSlots] = useState(() => getTableSlots());
 
   const refresh = useCallback(() => {
@@ -167,7 +170,7 @@ export default function OnboardingScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.top}>
+      <View style={[styles.top, wide && desktopFormStyle]}>
         <View style={styles.topRow}>
           <Text style={styles.wordmark}>Two Minds</Text>
           <Text style={styles.stepText}>Step {stepNumber} of 2</Text>
