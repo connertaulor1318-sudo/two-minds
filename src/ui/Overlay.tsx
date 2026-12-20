@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
@@ -18,6 +18,9 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
   const colors = useColors();
   const styles = useStyles(makeStyles);
   const reduce = useReducedMotion();
+  const { width } = useWindowDimensions();
+  // On a desktop window the sheet is a centred card above the bottom edge.
+  const desktop = Platform.OS === 'web' && width >= 700;
   return (
     <Modal
       visible={visible}
@@ -27,7 +30,13 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
     >
       <View style={styles.sheetRoot}>
         <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close sheet" />
-        <View style={[styles.sheetCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+        <View
+          style={[
+            styles.sheetCard,
+            desktop && styles.sheetCardDesktop,
+            { backgroundColor: colors.surface, borderColor: colors.line },
+          ]}
+        >
           <View style={[styles.grabber, { backgroundColor: colors.lineStrong }]} />
           <View style={styles.sheetHead}>
             <Text style={[styles.sheetTitle, { color: colors.text }]} numberOfLines={1}>
@@ -113,6 +122,16 @@ const makeStyles = (colors: Palette) =>
       paddingBottom: S.xxl,
       maxHeight: '86%',
       gap: S.md,
+    },
+    sheetCardDesktop: {
+      width: '100%',
+      maxWidth: 560,
+      alignSelf: 'center',
+      borderWidth: 1,
+      borderColor: colors.line,
+      borderRadius: R.xl,
+      marginBottom: S.xxl,
+      paddingBottom: S.xl,
     },
     grabber: {
       alignSelf: 'center',

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, Text, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -39,6 +40,8 @@ export function Button({
   const colors = useColors();
   const styles = useStyles(makeStyles);
   const reduce = useReducedMotion();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const scale = useSharedValue(1);
   const pressIn = () => {
     if (!reduce) scale.value = withTiming(0.97, { duration: 90 });
@@ -65,6 +68,10 @@ export function Button({
         onPress={onPress}
         onPressIn={pressIn}
         onPressOut={pressOut}
+        onHoverIn={() => setHovered(true)}
+        onHoverOut={() => setHovered(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         disabled={disabled}
         hitSlop={size === 'sm' ? 4 : 0}
         style={({ pressed }) => [
@@ -74,6 +81,8 @@ export function Button({
           variant === 'secondary' && styles.secondary,
           variant === 'danger' && styles.danger,
           variant === 'quiet' && styles.quiet,
+          hovered && !disabled && styles.hover,
+          focused && !disabled && styles.focused,
           pressed && !disabled && styles.pressed,
         ]}
       >
@@ -119,6 +128,8 @@ const makeStyles = (colors: Palette) =>
     secondary: { backgroundColor: colors.surface, borderColor: colors.line },
     quiet: { backgroundColor: 'transparent', borderColor: 'transparent' },
     danger: { backgroundColor: 'transparent', borderColor: colors.danger },
+    hover: { opacity: 0.92 },
+    focused: { borderColor: colors.accent },
     pressed: { opacity: 0.82 },
     label: { ...TYPE.bodyStrong },
     labelSmall: { ...TYPE.label },

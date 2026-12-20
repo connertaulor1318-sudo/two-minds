@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useColors, useStyles } from '../state/theme';
 import { MOOD_COLORS, MOOD_LABELS, R, S, TYPE, type Palette } from '../design/tokens';
@@ -15,17 +16,25 @@ interface ChipProps {
 export function Chip({ label, active = false, onPress, disabled = false, small = false }: ChipProps) {
   const styles = useStyles(makeStyles);
   const colors = useColors();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       onPress={onPress}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       disabled={disabled || !onPress}
       hitSlop={{ top: small ? 7 : 5, bottom: small ? 7 : 5, left: 2, right: 2 }}
       style={({ pressed }) => [
         styles.chip,
         small && styles.chipSmall,
         active && styles.chipActive,
+        hovered && !active && !disabled && styles.chipHover,
+        focused && styles.chipFocused,
         pressed && !disabled && { opacity: 0.75 },
         disabled && { opacity: 0.45 },
       ]}
@@ -171,6 +180,8 @@ const makeStyles = (colors: Palette) =>
     },
     chipSmall: { minHeight: 30, paddingHorizontal: 10, paddingVertical: 4 },
     chipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    chipHover: { borderColor: colors.lineStrong, backgroundColor: colors.surface },
+    chipFocused: { borderColor: colors.accent },
     chipText: { ...TYPE.label, color: colors.textMuted, fontSize: 12 },
     chipTextSmall: { ...TYPE.caption, color: colors.textMuted, fontWeight: '600' },
     segmented: {

@@ -16,9 +16,11 @@ interface Props {
   onPress: () => void;
   /** Number of lines in the tournament preview. */
   count?: number;
+  /** On desktop the game chat fills the side panel instead of a short strip. */
+  fill?: boolean;
 }
 
-export function ChatStrip({ lines, bots, onPress, count = 2 }: Props) {
+export function ChatStrip({ lines, bots, onPress, count = 2, fill = false }: Props) {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const reduce = useReducedMotion();
@@ -60,7 +62,7 @@ export function ChatStrip({ lines, bots, onPress, count = 2 }: Props) {
 
   if (table) {
     return (
-      <View style={[styles.wrap, styles.table]}>
+      <View style={[styles.wrap, styles.table, fill && styles.tableFill]}>
         <ScrollView
           ref={scroll}
           accessibilityLabel="Conversation"
@@ -107,6 +109,7 @@ const makeStyles = (colors: Palette) =>
       minHeight: 52,
     },
     table: { height: 104, flexDirection: 'column', alignItems: 'stretch' },
+    tableFill: { height: undefined, flex: 1, marginBottom: 0, minHeight: 180 },
     content: { flexGrow: 1, justifyContent: 'flex-end' },
     history: { gap: 4 },
     lines: { flex: 1, gap: 4 },
