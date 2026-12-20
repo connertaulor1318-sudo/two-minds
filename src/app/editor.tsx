@@ -26,6 +26,7 @@ import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, Segmented, Stepper } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
+import { desktopFormStyle, useDesktopLayout } from '../design/layout';
 
 type Tab = 'identity' | 'play' | 'voice' | 'profile' | 'model';
 
@@ -58,6 +59,7 @@ export default function EditorScreen() {
   const styles = useStyles(makeStyles);
   const colors = useColors();
   const router = useRouter();
+  const wide = useDesktopLayout();
   const params = useLocalSearchParams<{ id?: string }>();
   const id = typeof params.id === 'string' && params.id.length > 0 ? params.id : 'new';
 
@@ -176,11 +178,11 @@ export default function EditorScreen() {
         <Button label="Save" size="sm" variant="primary" onPress={save} disabled={!canSave} />
       </View>
 
-      <View style={styles.tabs}>
+      <View style={[styles.tabs, wide && desktopFormStyle]}>
         <Segmented options={TABS} value={tab} onChange={changeTab} />
       </View>
 
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         {tab === 'identity' ? (
           <>
             <View style={styles.preview}>
