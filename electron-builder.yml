@@ -7,9 +7,7 @@ directories:
 files:
   - desktop/**/*
   - dist-web/**/*
-  - assets/icon.ico
-  - assets/icon.png
-  - assets/icon-rounded.png
+  - assets/icon-foreground.png
   - package.json
   - '!node_modules/**/*'
 extraMetadata:
@@ -20,7 +18,7 @@ win:
     - target: nsis
       arch:
         - x64
-  icon: assets/icon.ico
+  icon: assets/icon-foreground.png
   artifactName: Two.Minds.${version}.Setup.exe
 nsis:
   oneClick: false
@@ -30,6 +28,3 @@ nsis:
   createStartMenuShortcut: true
   shortcutName: Two Minds
   uninstallDisplayName: Two Minds
-  installerIcon: assets/icon.ico
-  uninstallerIcon: assets/icon.ico
-  installerHeaderIcon: assets/icon.ico

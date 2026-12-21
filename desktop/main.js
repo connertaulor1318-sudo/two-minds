@@ -10,7 +10,7 @@ const APP_SCHEME = 'twominds';
 const APP_HOST = 'app';
 const ROOT = path.join(__dirname, '..');
 const WEB_ROOT = path.join(ROOT, 'dist-web');
-const APP_ICON = path.join(ROOT, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
+const APP_ICON = path.join(ROOT, 'assets', 'icon-foreground.png');
 const APP_USER_MODEL_ID = 'com.twominds.desktop';
 
 protocol.registerSchemesAsPrivileged([

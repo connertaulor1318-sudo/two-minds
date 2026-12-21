@@ -29,7 +29,7 @@ export const DESKTOP_TABS: {
 
 const ITEM_HEIGHT = 48;
 const ITEM_GAP = 6;
-const LOGO = require('../../assets/icon-rounded.png');
+const LOGO = require('../../assets/icon.jpg');
 
 interface KeyEvent {
   key: string;

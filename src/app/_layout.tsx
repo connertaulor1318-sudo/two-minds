@@ -16,7 +16,7 @@ import { ToastHost } from '../ui/Toast';
 import { useStyles } from '../state/theme';
 import { S, TYPE, type Palette } from '../design/tokens';
 
-const LOGO = require('../../assets/icon-rounded.png');
+const LOGO = require('../../assets/icon.jpg');
 
 function ProfilePicker() {
   const request = useSyncExternalStore(subscribePicker, currentPicker, () => null);
