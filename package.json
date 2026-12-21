@@ -48,7 +48,7 @@
     "desktop:export": "expo export --platform web --output-dir dist-web",
     "desktop:start": "electron desktop/main.js",
     "desktop:pack": "electron-builder --dir",
-    "desktop:dist": "electron-builder --win nsis --x64",
+    "desktop:dist": "electron-builder --win nsis --x64 --publish never",
     "test": "jest",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
