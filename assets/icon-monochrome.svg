@@ -1,43 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <g transform="translate(512 512) scale(0.94) translate(-512 -548)">
-  <g transform="translate(352 248) rotate(5 120 185) scale(1.58)">
-    <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round">
-      <!-- cross -->
-      <rect x="108" y="0" width="24" height="74" rx="7"/>
-      <rect x="84" y="24" width="72" height="24" rx="7"/>
-      <!-- crown -->
-      <path d="M54 142 C54 104 78 84 106 81 L106 68 L134 68 L134 81 C162 84 186 104 186 142 Z"/>
-      <!-- collar -->
-      <rect x="46" y="140" width="148" height="26" rx="13"/>
-      <!-- body -->
-      <path d="M82 166 C82 222 101 246 105 302 L135 302 C139 246 158 222 158 166 Z"/>
-      <!-- base -->
-      <rect x="68" y="298" width="104" height="32" rx="14"/>
-      <rect x="50" y="326" width="140" height="40" rx="17"/>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  
+  <g>
+    <path d="M272 616 H752 L692 742 H332 Z" fill="#FFFFFF"/>
+    <g transform="translate(358 513.3) rotate(5) scale(8.6) translate(-22.5 -27)" fill="#FFFFFF">
+      <path d="M22.5 11.63V6M20 8h5" fill="none" stroke="#FFFFFF" stroke-width="2.05" stroke-linecap="round"/>
+      <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/>
     </g>
-    <!-- soft inner highlight on the left edge -->
-    <path d="M66 140 C67 108 86 92 106 89 L106 80 L110 80 L110 89 C89 92 74 108 72 140 Z" fill="#FFFFFF" fill-opacity="0"/>
-    <rect x="58" y="331" width="124" height="8" rx="4" fill="#FFFFFF" fill-opacity="0" />
-  </g>
-
-  <g transform="translate(672 248) rotate(-5 120 185) scale(1.58)">
-    <g fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round">
-      <!-- cross -->
-      <rect x="108" y="0" width="24" height="74" rx="7"/>
-      <rect x="84" y="24" width="72" height="24" rx="7"/>
-      <!-- crown -->
-      <path d="M54 142 C54 104 78 84 106 81 L106 68 L134 68 L134 81 C162 84 186 104 186 142 Z"/>
-      <!-- collar -->
-      <rect x="46" y="140" width="148" height="26" rx="13"/>
-      <!-- body -->
-      <path d="M82 166 C82 222 101 246 105 302 L135 302 C139 246 158 222 158 166 Z"/>
-      <!-- base -->
-      <rect x="68" y="298" width="104" height="32" rx="14"/>
-      <rect x="50" y="326" width="140" height="40" rx="17"/>
+    <g transform="translate(666 513.3) rotate(-5) scale(8.6) translate(-22.5 -27)" fill="#FFFFFF">
+      <path d="M22.5 11.63V6M20 8h5" fill="none" stroke="#FFFFFF" stroke-width="2.05" stroke-linecap="round"/>
+      <path d="M22.5 25s4.5-7.5 3-10.5c0 0-1-2.5-3-2.5s-3 2.5-3 2.5c-1.5 3 3 10.5 3 10.5"/><path d="M11.5 37c5.5 3.5 15.5 3.5 21 0v-7s9-4.5 6-10.5c-4-6.5-13.5-3.5-16 4V27v-3.5c-3.5-7.5-13-10.5-16-4-3 6 5 10 5 10z"/>
     </g>
-    <!-- soft inner highlight on the left edge -->
-    <path d="M66 140 C67 108 86 92 106 89 L106 80 L110 80 L110 89 C89 92 74 108 72 140 Z" fill="#FFFFFF" fill-opacity="0"/>
-    <rect x="58" y="331" width="124" height="8" rx="4" fill="#FFFFFF" fill-opacity="0" />
   </g>
-<path d="M512 490 l18 34 34 18 -34 18 -18 34 -18 -34 -34 -18 34 -18z" fill="#FFFFFF"/></g>
 </svg>
