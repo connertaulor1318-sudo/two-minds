@@ -169,7 +169,14 @@ export default function TableScreen() {
     return parts.join(' · ');
   };
 
-  const header = (
+  const header = wide ? (
+    <View style={styles.pageHeader}>
+      <View style={styles.flex}>
+        <Text style={styles.pageTitle}>Table</Text>
+        <Text style={styles.subtitle}>Set the pairing, then watch two minds play.</Text>
+      </View>
+    </View>
+  ) : (
     <View style={styles.header}>
       <Text style={styles.wordmark}>Two Minds</Text>
       <Text style={styles.subtitle}>Two minds. One board.</Text>
@@ -179,7 +186,7 @@ export default function TableScreen() {
   const profile = (
     <Pressable accessibilityRole="button" accessibilityLabel={`Player profile: ${player.name}`}
       onPress={() => router.push(`/mind?id=${HUMAN_ID}`)}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: S.md }}>
+      style={({ pressed }) => [styles.profileRow, wide && styles.profileCard, pressed && { opacity: 0.85 }]}>
       <View style={{ borderRadius: 28, borderWidth: 2, borderColor: player.profile.accent || colors.accent }}>
         <Monogram avatar={player.avatar} name={player.name} size={44} />
       </View>
@@ -191,7 +198,7 @@ export default function TableScreen() {
   );
 
   const ongoingCard = ongoing.length > 0 ? (
-    <Card>
+    <Card hoverable={wide}>
       <SectionTitle style={styles.ongoingHeading}>Ongoing games</SectionTitle>
       {ongoing.map((game) => (
         <View key={game.id} style={styles.ongoingRow}>
@@ -214,7 +221,7 @@ export default function TableScreen() {
   ) : null;
 
   const tableCard = (
-    <Card>
+    <Card hoverable={wide}>
       <SectionTitle>On the table</SectionTitle>
       <View style={styles.slotRow}>
         <MindSlot side="w" mind={whiteMind} onPress={() => setPicker('w')} />
@@ -266,7 +273,7 @@ export default function TableScreen() {
   );
 
   const tournamentCard = (
-    <Card>
+    <Card hoverable={wide}>
       <View style={styles.tourCardHead}>
         <View style={styles.chestIcon}>
           <Icon name="trophy" size={22} color={colors.accent} />
@@ -288,7 +295,7 @@ export default function TableScreen() {
   );
 
   const speedCard = (
-    <Card>
+    <Card hoverable={wide}>
       <SectionTitle>Speed between moves</SectionTitle>
       <Segmented
         options={SPEEDS}
@@ -302,7 +309,7 @@ export default function TableScreen() {
   );
 
   const lastCard = archive ? (
-    <Card>
+    <Card hoverable={wide}>
       <SectionTitle>Last game</SectionTitle>
       <Text style={styles.lastTitle} numberOfLines={1}>
         {logTitle(archive)}
@@ -330,7 +337,7 @@ export default function TableScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
+      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
         {header}
 
         {wide ? (
@@ -432,11 +439,26 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { padding: S.lg, gap: S.lg, paddingBottom: S.huge },
+    desktopContent: { paddingHorizontal: 28, paddingTop: S.xl, paddingBottom: S.giant, gap: S.xl },
     columns: { flexDirection: 'row', alignItems: 'flex-start', gap: S.xl },
     column: { flex: 1, gap: S.lg, minWidth: 0 },
     header: { gap: 4, marginTop: S.sm },
+    pageHeader: { flexDirection: 'row', alignItems: 'flex-end', gap: S.lg },
+    pageTitle: { ...TYPE.title, fontSize: 34, lineHeight: 40, color: colors.text, fontWeight: '900', letterSpacing: -0.9 },
     wordmark: { ...TYPE.display, color: colors.text },
-    subtitle: { ...TYPE.body, color: colors.textMuted },
+    subtitle: { ...TYPE.body, color: colors.textMuted, marginTop: 2 },
+    profileRow: { flexDirection: 'row', alignItems: 'center', gap: S.md },
+    profileCard: {
+      padding: S.md,
+      borderRadius: R.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+      shadowColor: colors.shadow,
+      shadowOpacity: 0.16,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+    },
     ongoingRow: {
       flexDirection: 'row',
       alignItems: 'center',

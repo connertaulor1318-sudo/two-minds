@@ -25,6 +25,8 @@ export interface AppSettings {
   defaultModel: string;
   /** Custom gateway base URL for the default model. */
   defaultBaseUrl?: string;
+  /** Turn off animations even when the OS does not ask for it. */
+  reduceMotion: boolean;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -38,6 +40,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   useDefaultModel: false,
   defaultProvider: 'openrouter',
   defaultModel: 'openai/gpt-4.1-mini',
+  reduceMotion: false,
 };
 
 let settings: AppSettings = { ...DEFAULT_SETTINGS };

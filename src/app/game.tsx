@@ -20,7 +20,7 @@ import { getSettings, updateSettings } from '../state/settings';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Monogram } from '../ui/Avatar';
-import { Button } from '../ui/Button';
+import { Button, IconButton } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, MoodTag, SideTag } from '../ui/Controls';
 import { ChatStrip } from '../ui/ChatStrip';
@@ -28,7 +28,7 @@ import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
-import { desktopBoardSize, useDesktopLayout } from '../design/layout';
+import { desktopGameMetrics, useDesktopLayout } from '../design/layout';
 
 const SPEEDS = [
   { label: 'Slow', ms: 1800 },
@@ -189,23 +189,28 @@ function GameTable({
   const [capDismissed, setCapDismissed] = useState(false);
   const [leftResult, setLeftResult] = useState(false);
 
-  // The board makes room for the eval bar and, when it appears, the problem card.
+  // The board makes room for the sidebar, the side panel, the eval bar and the player panels.
+  const desktop = useMemo(
+    () =>
+      wide
+        ? desktopGameMetrics({
+            width,
+            height,
+            wide,
+            showEval,
+            evalSpace: EVAL_BAR_SPACE,
+            maxBoard: 680,
+            minBoard: 280,
+          })
+        : null,
+    [wide, width, height, showEval],
+  );
   const boardSize = useMemo(() => {
-    if (wide) {
-      const sideWidth = Math.max(420, width - 420 - S.xl * 3);
-      return desktopBoardSize({
-        width: sideWidth - S.xl * 2,
-        height: height - 190,
-        showEval,
-        evalSpace: EVAL_BAR_SPACE,
-        max: 680,
-        min: 320,
-      });
-    }
+    if (desktop) return desktop.boardSize;
     const usable = width - S.md * 2 - (showEval ? EVAL_BAR_SPACE : 0);
     const raw = Math.min(usable, height * (problem ? 0.3 : 0.42), 440);
     return Math.max(200, Math.floor(raw / 8) * 8);
-  }, [width, height, problem, showEval, wide]);
+  }, [desktop, width, height, problem, showEval]);
 
   useFocusEffect(
     useCallback(() => {
@@ -564,38 +569,22 @@ function GameTable({
 
   const topBar = (
     <View style={styles.topBar}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          style={styles.iconButton}
-        >
-          <Icon name="back" size={22} color={colors.text} />
-        </Pressable>
-        <View style={styles.topTitles}>
-          <Text style={styles.topTitle} numberOfLines={1}>
-            {whiteBot.persona.name} vs {blackBot.persona.name}
-          </Text>
-          <Text style={styles.topMeta} numberOfLines={1}>
-            {snap.status === 'over'
-              ? snap.closingDone
-                ? 'Game over'
-                : 'Game over · last words…'
-              : mode === 'step'
-                ? `Step mode · ${snap.status === 'paused' ? 'paused' : `${sideLabel(snap.turn)} to move`}`
-                : `${sideLabel(snap.turn)} to move · ${snap.moves.length} ${snap.moves.length === 1 ? 'move' : 'moves'}`}
-          </Text>
-        </View>
-        <Pressable
-          onPress={() => setSheet('menu')}
-          accessibilityRole="button"
-          accessibilityLabel="Open game menu"
-          hitSlop={8}
-          style={styles.iconButton}
-        >
-          <Icon name="more" size={22} color={colors.text} />
-        </Pressable>
+      <IconButton icon="back" label="Back" onPress={() => router.back()} size={40} />
+      <View style={styles.topTitles}>
+        <Text style={styles.topTitle} numberOfLines={1}>
+          {whiteBot.persona.name} vs {blackBot.persona.name}
+        </Text>
+        <Text style={styles.topMeta} numberOfLines={1}>
+          {snap.status === 'over'
+            ? snap.closingDone
+              ? 'Game over'
+              : 'Game over · last words…'
+            : mode === 'step'
+              ? `Step mode · ${snap.status === 'paused' ? 'paused' : `${sideLabel(snap.turn)} to move`}`
+              : `${sideLabel(snap.turn)} to move · ${snap.moves.length} ${snap.moves.length === 1 ? 'move' : 'moves'}`}
+        </Text>
+      </View>
+      <IconButton icon="more" label="Game menu" onPress={() => setSheet('menu')} size={40} />
     </View>
   );
 
@@ -648,6 +637,7 @@ function GameTable({
       fill={wide}
     />
   );
+  const talkCount = snap.conversation.length;
 
   const problemCard = problem ? (
         <Card style={[styles.problem, { borderColor: colors.danger }]}>
@@ -737,11 +727,18 @@ function GameTable({
             {topBar}
             <View style={styles.desktopBoardArea}>{middle}</View>
           </View>
-          <View style={styles.desktopSide}>
-            <Text style={styles.desktopSideTitle}>Conversation</Text>
-            <View style={styles.desktopChat}>{chat}</View>
+          <View style={[styles.desktopSide, { width: desktop?.sideWidth ?? 380 }]}>
+            <View style={styles.desktopPanel}>
+              <View style={styles.desktopSideHead}>
+                <Text style={styles.desktopSideTitle}>Conversation</Text>
+                <Text style={styles.desktopSideCount}>
+                  {talkCount} {talkCount === 1 ? 'line' : 'lines'}
+                </Text>
+              </View>
+              <View style={styles.desktopChat}>{chat}</View>
+            </View>
             {problemCard}
-            {dock}
+            <View style={styles.dockCard}>{dock}</View>
           </View>
         </View>
       ) : (
@@ -877,7 +874,7 @@ function GameTable({
               This game made {snap.callCount} model {snap.callCount === 1 ? 'call' : 'calls'}.
               {cap > 0 ? ` Cap: ${cap}.` : ' No cap set.'} {snap.moves.length}{' '}
               {snap.moves.length === 1 ? 'move' : 'moves'} played. Unfinished games are saved on this
-              phone and listed under Ongoing games on the Table tab.
+              device and listed under Ongoing games on the Table tab.
             </Hint>
           </>
         ) : null}
@@ -946,17 +943,48 @@ function GameTable({
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: S.md },
-    safeWide: { paddingHorizontal: S.xl },
-    desktopShell: { flex: 1, flexDirection: 'row', gap: S.xl, paddingTop: S.xs, paddingBottom: S.md },
+    safeWide: { paddingHorizontal: S.lg },
+    desktopShell: { flex: 1, flexDirection: 'row', gap: S.lg, paddingTop: S.xs, paddingBottom: S.md },
     desktopMain: { flex: 1, minWidth: 0 },
-    desktopBoardArea: { flex: 1, justifyContent: 'center' },
-    desktopSide: { width: 400, gap: S.md, paddingTop: S.xs },
+    desktopBoardArea: { flex: 1, justifyContent: 'center', minHeight: 0 },
+    desktopSide: { gap: S.md, paddingTop: S.xs, minHeight: 0 },
+    desktopPanel: {
+      flex: 1,
+      minHeight: 140,
+      borderRadius: R.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+      paddingHorizontal: S.md,
+      paddingTop: S.md,
+      paddingBottom: S.sm,
+      gap: S.xs,
+      shadowColor: colors.shadow,
+      shadowOpacity: 0.2,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 1,
+    },
+    desktopSideHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: S.xs },
     desktopSideTitle: {
       ...TYPE.overline,
-      color: colors.textFaint,
+      color: colors.textMuted,
       textTransform: 'uppercase',
     },
-    desktopChat: { flex: 1, minHeight: 180 },
+    desktopSideCount: { ...TYPE.caption, color: colors.textFaint, fontSize: 10 },
+    desktopChat: { flex: 1, minHeight: 110, minWidth: 0 },
+    dockCard: {
+      borderRadius: R.lg,
+      borderWidth: 1,
+      borderColor: colors.line,
+      backgroundColor: colors.surface,
+      padding: S.md,
+      shadowColor: colors.shadow,
+      shadowOpacity: 0.18,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 5 },
+      elevation: 1,
+    },
     topBar: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -985,11 +1013,15 @@ const makeStyles = (colors: Palette) =>
       gap: S.md,
       paddingHorizontal: S.md,
       paddingVertical: S.sm,
-      borderRadius: R.md,
+      borderRadius: R.lg,
       borderWidth: 1,
       borderColor: colors.line,
       backgroundColor: colors.surface,
-      minHeight: 58,
+      minHeight: 54,
+      shadowColor: colors.shadow,
+      shadowOpacity: 0.14,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 3 },
     },
     panelBody: { flex: 1, gap: 3 },
     panelName: { ...TYPE.bodyStrong, color: colors.text, fontSize: 14 },

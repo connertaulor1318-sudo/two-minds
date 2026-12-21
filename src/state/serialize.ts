@@ -234,6 +234,7 @@ export function sanitizeSettings(raw: unknown): AppSettings {
       : DEFAULT_SETTINGS.defaultProvider,
     defaultModel: text(data.defaultModel, 120, DEFAULT_SETTINGS.defaultModel),
     defaultBaseUrl: text(data.defaultBaseUrl, 300) || undefined,
+    reduceMotion: flag(data.reduceMotion),
   };
 }
 

@@ -22,6 +22,7 @@ import { Chip } from '../../ui/Controls';
 import { Icon } from '../../ui/Icons';
 import { BurnDialog } from '../../components/BurnDialog';
 import { desktopPageStyle, useDesktopLayout } from '../../design/layout';
+import { showToast } from '../../state/toast';
 
 export default function MindsScreen() {
   const styles = useStyles(makeStyles);
@@ -53,7 +54,9 @@ export default function MindsScreen() {
   const putOn = (side: 'w' | 'b', mind: Bot) => {
     setSlot(side, mind.id);
     refresh();
-    setNote(`${mind.persona.name} now plays ${side === 'w' ? 'White' : 'Black'}.`);
+    const message = `${mind.persona.name} now plays ${side === 'w' ? 'White' : 'Black'}.`;
+    setNote(message);
+    showToast(message, 'success', 2200);
   };
 
   const archive = (mind: Bot) => {
@@ -83,52 +86,56 @@ export default function MindsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Minds</Text>
-          <Text style={styles.subtitle}>
-            {minds.length === 0
-              ? 'Your players. You make each one.'
-              : `${minds.length} ${minds.length === 1 ? 'mind' : 'minds'} in your library`}
-          </Text>
+      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
+        <View style={styles.headerRow}>
+          <View style={styles.header}>
+            <Text style={[styles.title, wide && styles.desktopTitle]}>Minds</Text>
+            <Text style={styles.subtitle}>
+              {minds.length === 0
+                ? 'Your players. You make each one.'
+                : `${minds.length} ${minds.length === 1 ? 'mind' : 'minds'} in your library`}
+            </Text>
+          </View>
+          <Button
+            label="New mind"
+            icon="plus"
+            variant="primary"
+            onPress={() => router.push('/editor?id=new')}
+            style={wide ? styles.newMindWide : undefined}
+          />
         </View>
 
-        {note ? <Text style={styles.note}>{note}</Text> : null}
+        {note && !wide ? <Text style={styles.note}>{note}</Text> : null}
 
-        <Button
-          label="New mind"
-          icon="plus"
-          variant="primary"
-          onPress={() => router.push('/editor?id=new')}
-        />
+        <View style={[styles.topCards, wide && styles.topCardsWide]}>
+          <Card hoverable={wide} style={wide ? styles.topCardWide : undefined}>
+            <SectionTitle>On the table</SectionTitle>
+            <Text style={styles.tableLine}>
+              White: <Text style={styles.tableName}>{whiteName ?? 'not set'}</Text>
+            </Text>
+            <Text style={styles.tableLine}>
+              Black: <Text style={styles.tableName}>{blackName ?? 'not set'}</Text>
+            </Text>
+          </Card>
 
-        <Card>
-          <SectionTitle>On the table</SectionTitle>
-          <Text style={styles.tableLine}>
-            White: <Text style={styles.tableName}>{whiteName ?? 'not set'}</Text>
-          </Text>
-          <Text style={styles.tableLine}>
-            Black: <Text style={styles.tableName}>{blackName ?? 'not set'}</Text>
-          </Text>
-        </Card>
-
-        <Pressable
-          onPress={() => router.push('/chest')}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.chestCard, pressed && { opacity: 0.85 }]}
-        >
-          <View style={styles.chestIcon}>
-            <Icon name="chest" size={24} color={colors.accent} />
-          </View>
-          <View style={styles.chestBody}>
-            <Text style={styles.chestTitle}>The Chest</Text>
-            <Text style={styles.chestText}>Make a mind with AI help, then paste the sheet back.</Text>
-          </View>
-          <Icon name="chevron" size={20} color={colors.textFaint} />
-        </Pressable>
+          <Pressable
+            onPress={() => router.push('/chest')}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.chestCard, wide && styles.chestCardWide, pressed && { opacity: 0.85, transform: [{ translateY: 1 }] }]}
+          >
+            <View style={styles.chestIcon}>
+              <Icon name="chest" size={24} color={colors.accent} />
+            </View>
+            <View style={styles.chestBody}>
+              <Text style={styles.chestTitle}>The Chest</Text>
+              <Text style={styles.chestText}>Make a mind with AI help, then paste the sheet back.</Text>
+            </View>
+            <Icon name="chevron" size={20} color={colors.textFaint} />
+          </Pressable>
+        </View>
 
         {minds.length === 0 ? (
-          <Card>
+          <Card hoverable={wide}>
             <Text style={styles.emptyTitle}>No minds yet</Text>
             <Text style={styles.emptyText}>
               Create the White mind and the Black mind. Give each one a name, a voice and a
@@ -216,8 +223,16 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { padding: S.lg, gap: S.md, paddingBottom: S.huge },
-    header: { gap: 4, marginTop: S.sm },
+    desktopContent: { paddingHorizontal: 28, paddingTop: S.xl, paddingBottom: S.giant, gap: S.lg },
+    headerRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: S.lg },
+    header: { gap: 4, marginTop: S.sm, flex: 1 },
+    newMindWide: { minWidth: 150 },
     title: { ...TYPE.display, color: colors.text },
+    desktopTitle: { ...TYPE.title, fontSize: 34, lineHeight: 40, fontWeight: '900', letterSpacing: -0.9 },
+    topCards: { gap: S.md },
+    topCardsWide: { flexDirection: 'row', alignItems: 'stretch', gap: S.lg },
+    topCardWide: { flex: 1, minWidth: 260 },
+    chestCardWide: { flex: 1, minWidth: 260 },
     subtitle: { ...TYPE.body, color: colors.textMuted },
     note: {
       ...TYPE.caption,
@@ -271,6 +286,6 @@ const makeStyles = (colors: Palette) =>
     },
     mindActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     list: { gap: S.md },
-    grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
-    gridCard: { flexGrow: 1, flexBasis: '46%', minWidth: 380, maxWidth: '49%' },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: S.md },
+    gridCard: { flexGrow: 1, flexBasis: '46%', minWidth: 280, maxWidth: '49%' },
   });

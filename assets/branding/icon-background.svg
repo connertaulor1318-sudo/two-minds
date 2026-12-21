@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1416"/>
+      <stop offset="55%" stop-color="#132022"/>
+      <stop offset="100%" stop-color="#1D2C2B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="58%" r="52%">
+      <stop offset="0%" stop-color="#E7B85C" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#E7B85C" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#E7B85C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kingLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBF2"/>
+      <stop offset="100%" stop-color="#D9CDB8"/>
+    </linearGradient>
+    <linearGradient id="kingAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD98A"/>
+      <stop offset="100%" stop-color="#C88E32"/>
+    </linearGradient>
+    <linearGradient id="split" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7B85C" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#E7B85C" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#E7B85C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect x="512" y="160" width="3" height="700" fill="url(#split)" opacity="0.6"/>
+  <g opacity="0.5"><g><rect x="328.0" y="852" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.10"/><rect x="450.7" y="852" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.10"/><rect x="573.3" y="852" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.10"/></g></g>
+</svg>

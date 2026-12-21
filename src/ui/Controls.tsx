@@ -28,14 +28,15 @@ export function Chip({ label, active = false, onPress, disabled = false, small =
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       disabled={disabled || !onPress}
-      hitSlop={{ top: small ? 7 : 5, bottom: small ? 7 : 5, left: 2, right: 2 }}
+      hitSlop={{ top: small ? 6 : 4, bottom: small ? 6 : 4, left: 2, right: 2 }}
       style={({ pressed }) => [
         styles.chip,
         small && styles.chipSmall,
         active && styles.chipActive,
-        hovered && !active && !disabled && styles.chipHover,
+        hovered && !disabled && !active && styles.chipHover,
+        hovered && !disabled && active && styles.chipActiveHover,
         focused && styles.chipFocused,
-        pressed && !disabled && { opacity: 0.75 },
+        pressed && !disabled && styles.chipPressed,
         disabled && { opacity: 0.45 },
       ]}
     >
@@ -55,28 +56,57 @@ interface SegmentedProps<T extends string> {
   onChange: (value: T) => void;
 }
 
+function SegmentOption<T extends string>({
+  label,
+  active,
+  onPress,
+}: {
+  label: string;
+  active: boolean;
+  onPress: () => void;
+}) {
+  const styles = useStyles(makeStyles);
+  const colors = useColors();
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected: active }}
+      onPress={onPress}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      hitSlop={{ top: 3, bottom: 3 }}
+      style={({ pressed }) => [
+        styles.segment,
+        hovered && !active && styles.segmentHover,
+        active && styles.segmentActive,
+        focused && styles.segmentFocused,
+        pressed && { opacity: 0.85 },
+      ]}
+    >
+      <Text style={[styles.segmentText, active && { color: colors.onAccent }, active && styles.segmentTextActive]} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
 /** A two-or-more-way switch with one active pill. */
 export function Segmented<T extends string>({ options, value, onChange }: SegmentedProps<T>) {
   const styles = useStyles(makeStyles);
   return (
     <View style={styles.segmented}>
-      {options.map((option) => {
-        const active = option.value === value;
-        return (
-          <Pressable
-            key={option.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            onPress={() => onChange(option.value)}
-            hitSlop={{ top: 3, bottom: 3 }}
-            style={[styles.segment, active && styles.segmentActive]}
-          >
-            <Text style={[styles.segmentText, active && styles.segmentTextActive]} numberOfLines={1}>
-              {option.label}
-            </Text>
-          </Pressable>
-        );
-      })}
+      {options.map((option) => (
+        <SegmentOption
+          key={option.value}
+          label={option.label}
+          active={option.value === value}
+          onPress={() => onChange(option.value)}
+        />
+      ))}
     </View>
   );
 }
@@ -102,7 +132,7 @@ export function Stepper({ label, text, onDecrease, onIncrease, canDecrease = tru
           onPress={onDecrease}
           disabled={!canDecrease}
           hitSlop={3}
-          style={[styles.stepButton, !canDecrease && { opacity: 0.35 }]}
+          style={({ pressed }) => [styles.stepButton, !canDecrease && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}
         >
           <Text style={styles.stepGlyph}>−</Text>
         </Pressable>
@@ -113,7 +143,7 @@ export function Stepper({ label, text, onDecrease, onIncrease, canDecrease = tru
           onPress={onIncrease}
           disabled={!canIncrease}
           hitSlop={3}
-          style={[styles.stepButton, !canIncrease && { opacity: 0.35 }]}
+          style={({ pressed }) => [styles.stepButton, !canIncrease && { opacity: 0.35 }, pressed && { opacity: 0.7 }]}
         >
           <Text style={styles.stepGlyph}>+</Text>
         </Pressable>
@@ -180,13 +210,15 @@ const makeStyles = (colors: Palette) =>
     },
     chipSmall: { minHeight: 30, paddingHorizontal: 10, paddingVertical: 4 },
     chipActive: { borderColor: colors.accent, backgroundColor: colors.accentSoft },
+    chipActiveHover: { borderColor: colors.accent, backgroundColor: colors.accentSoft, opacity: 0.92 },
     chipHover: { borderColor: colors.lineStrong, backgroundColor: colors.surface },
-    chipFocused: { borderColor: colors.accent },
+    chipFocused: { borderColor: colors.accent, shadowColor: colors.accent, shadowOpacity: 0.35, shadowRadius: 4 },
+    chipPressed: { opacity: 0.78 },
     chipText: { ...TYPE.label, color: colors.textMuted, fontSize: 12 },
     chipTextSmall: { ...TYPE.caption, color: colors.textMuted, fontWeight: '600' },
     segmented: {
       flexDirection: 'row',
-      backgroundColor: colors.surfaceRaised,
+      backgroundColor: colors.surface,
       borderRadius: R.md,
       borderWidth: 1,
       borderColor: colors.line,
@@ -200,10 +232,14 @@ const makeStyles = (colors: Palette) =>
       alignItems: 'center',
       justifyContent: 'center',
       paddingHorizontal: S.sm,
+      borderWidth: 1,
+      borderColor: 'transparent',
     },
-    segmentActive: { backgroundColor: colors.accent },
+    segmentHover: { backgroundColor: colors.surfaceRaised, borderColor: colors.line },
+    segmentActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+    segmentFocused: { borderColor: colors.accent, shadowColor: colors.accent, shadowOpacity: 0.4, shadowRadius: 4 },
     segmentText: { ...TYPE.label, color: colors.textMuted },
-    segmentTextActive: { color: colors.onAccent, fontWeight: '700' },
+    segmentTextActive: { fontWeight: '800' },
     stepperRow: {
       flexDirection: 'row',
       alignItems: 'center',

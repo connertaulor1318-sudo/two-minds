@@ -3,22 +3,22 @@
     "name": "Two Minds",
     "slug": "two-minds",
     "scheme": "twominds",
-    "version": "3.5.0",
+    "version": "3.6.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.jpg",
+    "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "backgroundColor": "#171411",
+    "backgroundColor": "#101A1C",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.twominds.app"
     },
     "android": {
       "package": "com.twominds.app",
-      "versionCode": 19,
+      "versionCode": 20,
       "adaptiveIcon": {
-        "backgroundColor": "#171411",
+        "backgroundColor": "#101A1C",
         "foregroundImage": "./assets/icon-foreground.png",
-        "backgroundImage": "./assets/icon-background.jpg",
+        "backgroundImage": "./assets/icon-background.png",
         "monochromeImage": "./assets/icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
@@ -34,12 +34,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#171411",
+          "backgroundColor": "#101A1C",
           "image": "./assets/icon-foreground.png",
           "imageWidth": 180,
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#171411"
+            "backgroundColor": "#101A1C"
           }
         }
       ]

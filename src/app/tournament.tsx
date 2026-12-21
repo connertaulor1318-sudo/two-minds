@@ -40,7 +40,7 @@ import { ChatStrip } from '../ui/ChatStrip';
 import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
-import { desktopPageStyle, useDesktopLayout } from '../design/layout';
+import { desktopContentWidth, desktopPageStyle, useDesktopLayout } from '../design/layout';
 import { TextField } from '../ui/TextField';
 
 const FORMAT_LABEL: Record<TournamentFormat, string> = {
@@ -318,10 +318,10 @@ function RunView({ id }: { id: string }) {
   useEffect(() => subscribeTournaments(refresh), [refresh]);
 
   const boardSize = useMemo(() => {
-    const usable = width - S.lg * 2 - (showEval ? EVAL_BAR_SPACE : 0);
-    const raw = Math.min(usable, height * 0.36, 400);
+    const usable = desktopContentWidth(width, wide) - S.lg * 4 - (showEval ? EVAL_BAR_SPACE + 6 : 0);
+    const raw = Math.min(usable, height * 0.36, wide ? 520 : 400);
     return Math.max(192, Math.floor(raw / 8) * 8);
-  }, [width, height, showEval]);
+  }, [width, height, showEval, wide]);
 
   // Bring back a saved live game, or put the game back in the queue.
   useEffect(() => {

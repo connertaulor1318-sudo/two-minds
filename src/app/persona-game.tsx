@@ -31,14 +31,14 @@ import { getSettings } from '../state/settings';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Monogram } from '../ui/Avatar';
-import { Button } from '../ui/Button';
+import { Button, IconButton } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { MoodTag } from '../ui/Controls';
 import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
-import { desktopBoardSize, useDesktopLayout } from '../design/layout';
+import { desktopGameMetrics, useDesktopLayout } from '../design/layout';
 
 const PRESETS: Exclude<DifficultyId, 'custom'>[] = ['beginner', 'casual', 'club', 'expert'];
 
@@ -192,22 +192,27 @@ function PersonaTable({
   const personaBot = engine.botFor(personaSide);
   const personaName = personaBot.persona.name;
 
+  const desktop = useMemo(
+    () =>
+      wide
+        ? desktopGameMetrics({
+            width,
+            height,
+            wide,
+            showEval,
+            evalSpace: EVAL_BAR_SPACE,
+            maxBoard: 640,
+            minBoard: 280,
+          })
+        : null,
+    [wide, width, height, showEval],
+  );
   const boardSize = useMemo(() => {
-    if (wide) {
-      const sideWidth = Math.max(420, width - 420 - S.xl * 3);
-      return desktopBoardSize({
-        width: sideWidth - S.xl * 2,
-        height: height - 180,
-        showEval,
-        evalSpace: EVAL_BAR_SPACE,
-        max: 660,
-        min: 320,
-      });
-    }
+    if (desktop) return desktop.boardSize;
     const usable = width - S.md * 2 - (showEval ? EVAL_BAR_SPACE : 0);
     const raw = Math.min(usable, height * 0.36, 400);
     return Math.max(200, Math.floor(raw / 8) * 8);
-  }, [width, height, showEval, wide]);
+  }, [desktop, width, height, showEval]);
 
   useFocusEffect(
     useCallback(() => {
@@ -573,32 +578,16 @@ function PersonaTable({
 
   const topBar = (
     <View style={styles.topBar}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          style={styles.iconButton}
-        >
-          <Icon name="back" size={22} color={colors.text} />
-        </Pressable>
-        <View style={styles.topTitles}>
-          <Text style={styles.topTitle} numberOfLines={1}>
-            {humanName} vs {personaName}
-          </Text>
-          <Text style={styles.topMeta} numberOfLines={1}>
-            {metaText} · {snap.moves.length} {snap.moves.length === 1 ? 'move' : 'moves'}
-          </Text>
-        </View>
-        <Pressable
-          onPress={() => setSheet('menu')}
-          accessibilityRole="button"
-          accessibilityLabel="Open game menu"
-          hitSlop={8}
-          style={styles.iconButton}
-        >
-          <Icon name="more" size={22} color={colors.text} />
-        </Pressable>
+      <IconButton icon="back" label="Back" onPress={() => router.back()} size={40} />
+      <View style={styles.topTitles}>
+        <Text style={styles.topTitle} numberOfLines={1}>
+          {humanName} vs {personaName}
+        </Text>
+        <Text style={styles.topMeta} numberOfLines={1}>
+          {metaText} · {snap.moves.length} {snap.moves.length === 1 ? 'move' : 'moves'}
+        </Text>
+      </View>
+      <IconButton icon="more" label="Game menu" onPress={() => setSheet('menu')} size={40} />
     </View>
   );
 
@@ -738,7 +727,7 @@ function PersonaTable({
             {topBar}
             <View style={styles.desktopBoardArea}>{middle}</View>
           </View>
-          <View style={styles.desktopSide}>
+          <View style={[styles.desktopSide, { width: desktop?.sideWidth ?? 380 }]}>
             {problemCard}
             {chatCard}
           </View>
@@ -795,8 +784,8 @@ function PersonaTable({
         />
         <Hint>
           This game made {snap.callCount} model {snap.callCount === 1 ? 'call' : 'calls'}. {snap.moves.length}{' '}
-          {snap.moves.length === 1 ? 'move' : 'moves'} played. The game and its chat are saved on this phone
-          and listed under Ongoing games on the Table tab.
+          {snap.moves.length === 1 ? 'move' : 'moves'} played. The game and its chat are saved on this
+          device and listed under Ongoing games on the Table tab.
         </Hint>
       </Sheet>
     </SafeAreaView>
@@ -806,11 +795,11 @@ function PersonaTable({
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg, paddingHorizontal: S.md },
-    safeWide: { paddingHorizontal: S.xl },
-    desktopShell: { flex: 1, flexDirection: 'row', gap: S.xl, paddingTop: S.xs, paddingBottom: S.md },
+    safeWide: { paddingHorizontal: S.lg },
+    desktopShell: { flex: 1, flexDirection: 'row', gap: S.lg, paddingTop: S.xs, paddingBottom: S.md },
     desktopMain: { flex: 1, minWidth: 0 },
-    desktopBoardArea: { flex: 1, justifyContent: 'center' },
-    desktopSide: { width: 400, gap: S.sm },
+    desktopBoardArea: { flex: 1, justifyContent: 'center', minHeight: 0 },
+    desktopSide: { gap: S.md, paddingTop: S.xs, minHeight: 0 },
     chatCardWide: { marginTop: 0, marginBottom: 0, flex: 1 },
     topBar: { flexDirection: 'row', alignItems: 'center', gap: S.md, paddingVertical: S.sm },
     iconButton: {

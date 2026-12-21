@@ -1,4 +1,4 @@
-import { DESKTOP_BREAKPOINT, desktopBoardSize, isWideLayout } from './layout';
+import { DESKTOP_BREAKPOINT, SIDEBAR_WIDTH, desktopBoardSize, desktopContentWidth, desktopGameMetrics, isWideLayout } from './layout';
 
 describe('desktop layout helpers', () => {
   it('always uses the wide layout inside the desktop app', () => {
@@ -24,5 +24,36 @@ describe('desktop layout helpers', () => {
   it('clamps the desktop board to the minimum and maximum', () => {
     expect(desktopBoardSize({ width: 100, height: 100, showEval: false, evalSpace: 22 })).toBe(280);
     expect(desktopBoardSize({ width: 2000, height: 2000, showEval: false, evalSpace: 22 })).toBe(640);
+  });
+});
+
+describe('desktop game metrics', () => {
+  it('keeps the sidebar, board, eval bar and side panel inside a 900 px window', () => {
+    const m = desktopGameMetrics({ width: 900, height: 640, wide: true, showEval: true, evalSpace: 22 });
+    expect(m.contentWidth).toBe(900 - SIDEBAR_WIDTH);
+    expect(m.sideWidth).toBeGreaterThanOrEqual(290);
+    expect(m.boardSize % 8).toBe(0);
+    expect(m.sideWidth + m.gap + m.boardSize + 22).toBeLessThanOrEqual(m.contentWidth - m.padding * 2 + 1);
+  });
+
+  it('does not let the board grow taller than the window allows', () => {
+    const short = desktopGameMetrics({ width: 1360, height: 640, wide: true, showEval: true, evalSpace: 22 });
+    const tall = desktopGameMetrics({ width: 1360, height: 900, wide: true, showEval: true, evalSpace: 22 });
+    expect(short.boardSize).toBeLessThan(tall.boardSize);
+    expect(tall.boardSize).toBeLessThanOrEqual(680);
+  });
+
+  it('uses more of the wide screen for the board and keeps the side panel capped', () => {
+    const wide = desktopGameMetrics({ width: 1440, height: 900, wide: true, showEval: false, evalSpace: 22 });
+    expect(wide.sideWidth).toBeLessThanOrEqual(400);
+    expect(wide.boardSize).toBeGreaterThan(560);
+    expect(desktopContentWidth(1440, true)).toBe(1440 - SIDEBAR_WIDTH);
+    expect(desktopContentWidth(700, false)).toBe(700);
+  });
+
+  it('never drops the board below the minimum width', () => {
+    const m = desktopGameMetrics({ width: 700, height: 600, wide: true, showEval: true, evalSpace: 22, minBoard: 240 });
+    expect(m.boardSize).toBeGreaterThanOrEqual(240);
+    expect(m.sideWidth).toBeGreaterThanOrEqual(290);
   });
 });

@@ -31,7 +31,8 @@ import { Chip, MoodTag, SideTag } from '../../ui/Controls';
 import { EvalBar, EVAL_BAR_SPACE } from '../../ui/EvalBar';
 import { Icon } from '../../ui/Icons';
 import { copyText } from '../../ui/clipboard';
-import { useDesktopLayout, desktopPageStyle } from '../../design/layout';
+import { DESKTOP_PAGE_MAX, desktopContentWidth, desktopPageStyle, useDesktopLayout } from '../../design/layout';
+import { showToast } from '../../state/toast';
 
 const SOURCE_LABEL: Record<MoveRecord['source'], string> = {
   model: 'model',
@@ -113,8 +114,12 @@ export default function LogScreen() {
   );
 
   const boardSize = useMemo(() => {
-    const usable = Math.min(width, wide ? 1040 : width) - S.lg * 4 - (evalOn ? EVAL_BAR_SPACE + 6 : 0);
-    const raw = Math.min(usable, wide ? 480 : 360);
+    const contentWidth = desktopContentWidth(width, wide);
+    const page = wide ? Math.min(DESKTOP_PAGE_MAX, Math.max(320, contentWidth - 56)) : contentWidth;
+    const usable = wide
+      ? Math.max(200, Math.floor(page * 0.46) - S.lg * 2 - (evalOn ? EVAL_BAR_SPACE + 6 : 0))
+      : Math.min(width, page) - S.lg * 4 - (evalOn ? EVAL_BAR_SPACE + 6 : 0);
+    const raw = Math.min(usable, wide ? 460 : 360);
     return Math.max(200, Math.floor(raw / 8) * 8);
   }, [width, evalOn, wide]);
 
@@ -124,6 +129,7 @@ export default function LogScreen() {
     if (Platform.OS === 'web') {
       const ok = await copyText(text);
       setNote(ok ? 'The log is on the clipboard.' : 'The log could not be copied in this browser.');
+      if (ok) showToast('Log copied to clipboard', 'success', 2000);
       return;
     }
     try {
@@ -138,6 +144,7 @@ export default function LogScreen() {
     if (!archive) return;
     const ok = await copyText(buildLogText(archive));
     setNote(ok ? 'The log is on the clipboard.' : 'The log could not be copied.');
+    if (ok) showToast('Log copied to clipboard', 'success', 2000);
   };
 
   if (!archive || archive.moves.length === 0) {
@@ -149,7 +156,7 @@ export default function LogScreen() {
           </View>
           <Text style={styles.emptyTitle}>No game yet</Text>
           <Text style={styles.emptyText}>
-            Play a game, then come back. Every move, both minds' lines, the mood and where the
+            Play a game, then come back. Every move, both minds’ lines, the mood and where the
             move came from will be here.
           </Text>
           <Button label="Go to the table" onPress={() => router.push('/')} variant="secondary" />
@@ -211,11 +218,174 @@ export default function LogScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Game log</Text>
-        </View>
+      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
 
+      <View style={styles.header}>
+        <Text style={styles.title}>Game log</Text>
+      </View>
+
+        {wide ? (
+          <View style={styles.columns}>
+            <View style={styles.leftColumn}>
+                  <Card>
+                    <Text style={styles.resultTitle} numberOfLines={2}>
+                      {logTitle(archive)}
+                    </Text>
+                    <Text style={styles.resultLine}>{archive.result ?? 'Still playing.'}</Text>
+                    {archive.tournamentName ? (
+                      <Text style={styles.resultMeta}>Tournament: {archive.tournamentName}</Text>
+                    ) : null}
+                    {archive.elo ? (
+                      <>
+                        <Text style={styles.resultMeta}>
+                          {white.persona.name}: {formatEloChange(archive.elo.whiteBefore, archive.elo.whiteAfter)}
+                        </Text>
+                        <Text style={styles.resultMeta}>
+                          {black.persona.name}: {formatEloChange(archive.elo.blackBefore, archive.elo.blackAfter)}
+                        </Text>
+                      </>
+                    ) : null}
+                    <Text style={styles.resultMeta}>
+                      {archive.moves.length} {archive.moves.length === 1 ? 'move' : 'moves'} ·{' '}
+                      {archive.callCount === 1 ? '1 model call' : `${archive.callCount} model calls`}
+                    </Text>
+                  </Card>
+                  <Card>
+                    <SectionTitle>Board replay</SectionTitle>
+                    <Text style={styles.replayLabel}>{replayLabel}</Text>
+                    <View style={styles.boardWrap}>
+                      <View style={styles.boardRow}>
+                        {evalOn ? (
+                          <EvalBar fen={position.fen} height={boardSize} orientation={flipped ? 'b' : 'w'} />
+                        ) : null}
+                        <Board
+                          fen={position.fen}
+                          size={boardSize}
+                          lastMove={position.lastMove}
+                          checkSquare={position.checkSquare}
+                          moves={[]}
+                          interactive={false}
+                          orientation={flipped ? 'b' : 'w'}
+                        />
+                      </View>
+                    </View>
+                    <View style={styles.replayControls}>
+                      <Chip
+                        label={flipped ? 'Black view' : 'White view'}
+                        small
+                        active={flipped}
+                        onPress={() => setFlipped((value) => !value)}
+                      />
+                      <Chip
+                        label="Start"
+                        small
+                        active={selectedPly === null}
+                        onPress={() => setSelectedPly(null)}
+                      />
+                      <Chip
+                        label="Last move"
+                        small
+                        onPress={() => setSelectedPly(archive.moves[archive.moves.length - 1]?.ply ?? null)}
+                      />
+                    </View>
+                    <Hint>
+                      Tap a move below to see the board at that point. The board is rebuilt from the start
+                      with the same rules as the game.
+                    </Hint>
+                  </Card>
+                  <View style={styles.buttonRow}>
+                    <Button label="Share as text" icon="share" variant="primary" onPress={() => void share()} style={styles.flex} />
+                    <Button label="Copy" icon="copy" onPress={() => void copy()} style={styles.flex} />
+                  </View>
+                  {note ? <Text style={styles.note}>{note}</Text> : null}
+            </View>
+            <View style={styles.rightColumn}>
+                  <Card>
+                    <SectionTitle>Scoresheet</SectionTitle>
+                    {rows.map((row) => (
+                      <View key={row.number} style={styles.scoreGroup}>
+                        <View style={styles.scoreRow}>
+                          <Text style={styles.moveNumber}>{row.number}.</Text>
+                          {([row.white, row.black] as (MoveRecord | undefined)[]).map((record, index) => (
+                            <View key={index} style={styles.scoreCellWrap}>
+                              {record ? (
+                                <Pressable
+                                  accessibilityRole="button"
+                                  accessibilityLabel={`Move ${row.number} ${
+                                    index === 0 ? 'White' : 'Black'
+                                  } ${record.san}`}
+                                  accessibilityState={{ selected: selectedPly === record.ply }}
+                                  onPress={() =>
+                                    setSelectedPly((current) => (current === record.ply ? null : record.ply))
+                                  }
+                                  style={[styles.san, selectedPly === record.ply && styles.sanActive]}
+                                >
+                                  <Text
+                                    numberOfLines={1}
+                                    style={[styles.sanText, selectedPly === record.ply && styles.sanActiveText]}
+                                  >
+                                    {record.san}
+                                  </Text>
+                                </Pressable>
+                              ) : (
+                                <Text style={styles.sanEmpty}>—</Text>
+                              )}
+                            </View>
+                          ))}
+                        </View>
+                        {detail(row.white)}
+                        {detail(row.black)}
+                      </View>
+                    ))}
+                  </Card>
+                  {conversation.length > 0 ? (
+                    <Card>
+                      <SectionTitle>Conversation</SectionTitle>
+                      {conversation.map((line) => {
+                        const mind = line.side === 'w' ? white : black;
+                        const tag = phaseLabel(line.phase, line.san);
+                        return (
+                          <View key={line.id} style={styles.talkRow}>
+                            <Monogram avatar={mind.avatar} name={mind.persona.name} size={28} />
+                            <View style={styles.talkBody}>
+                              <Text style={styles.talkName} numberOfLines={1}>
+                                {mind.persona.name}
+                                {tag ? ` · ${tag}` : ''}
+                              </Text>
+                              <Text style={styles.talkText}>“{line.text}”</Text>
+                            </View>
+                          </View>
+                        );
+                      })}
+                    </Card>
+                  ) : archive.postGame ? (
+                    <Card>
+                      <SectionTitle>After the game</SectionTitle>
+                      <View style={styles.postRow}>
+                        <Monogram avatar={white.avatar} name={white.persona.name} size={32} />
+                        <View style={styles.postBody}>
+                          <Text style={styles.postName} numberOfLines={1}>
+                            {white.persona.name}
+                          </Text>
+                          <Text style={styles.postText}>{archive.postGame.w}</Text>
+                        </View>
+                      </View>
+                      <View style={styles.postRow}>
+                        <Monogram avatar={black.avatar} name={black.persona.name} size={32} />
+                        <View style={styles.postBody}>
+                          <Text style={styles.postName} numberOfLines={1}>
+                            {black.persona.name}
+                          </Text>
+                          <Text style={styles.postText}>{archive.postGame.b}</Text>
+                        </View>
+                      </View>
+                    </Card>
+                  ) : null}
+                  <Hint>Tap any move to see its line, its reason and where the move came from.</Hint>
+            </View>
+          </View>
+        ) : (
+          <>
         <Card>
           <Text style={styles.resultTitle} numberOfLines={2}>
             {logTitle(archive)}
@@ -239,6 +409,7 @@ export default function LogScreen() {
             {archive.callCount === 1 ? '1 model call' : `${archive.callCount} model calls`}
           </Text>
         </Card>
+
 
         <Card>
           <SectionTitle>Board replay</SectionTitle>
@@ -284,11 +455,13 @@ export default function LogScreen() {
           </Hint>
         </Card>
 
+
         <View style={styles.buttonRow}>
           <Button label="Share as text" icon="share" variant="primary" onPress={() => void share()} style={styles.flex} />
           <Button label="Copy" icon="copy" onPress={() => void copy()} style={styles.flex} />
         </View>
         {note ? <Text style={styles.note}>{note}</Text> : null}
+
 
         <Card>
           <SectionTitle>Scoresheet</SectionTitle>
@@ -328,6 +501,7 @@ export default function LogScreen() {
             </View>
           ))}
         </Card>
+
 
         {conversation.length > 0 ? (
           <Card>
@@ -373,7 +547,11 @@ export default function LogScreen() {
           </Card>
         ) : null}
 
+
         <Hint>Tap any move to see its line, its reason and where the move came from.</Hint>
+
+          </>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -383,6 +561,10 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { padding: S.lg, gap: S.md, paddingBottom: S.huge },
+    desktopContent: { paddingHorizontal: 28, paddingTop: S.xl, paddingBottom: S.giant, gap: S.lg },
+    columns: { flexDirection: 'row', alignItems: 'flex-start', gap: S.xl },
+    leftColumn: { flex: 0.46, gap: S.lg, minWidth: 0 },
+    rightColumn: { flex: 0.54, gap: S.lg, minWidth: 0 },
     header: { marginTop: S.sm },
     title: { ...TYPE.display, color: colors.text },
     emptyWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: S.xxl, gap: S.md },

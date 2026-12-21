@@ -1,32 +1,33 @@
-<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#273C5B"/>
-      <stop offset="0.45" stop-color="#162131"/>
-      <stop offset="1" stop-color="#080D14"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1416"/>
+      <stop offset="55%" stop-color="#132022"/>
+      <stop offset="100%" stop-color="#1D2C2B"/>
     </linearGradient>
-    <radialGradient id="warmGlow" gradientUnits="userSpaceOnUse" cx="340" cy="450" r="460">
-      <stop offset="0" stop-color="#FFD08A" stop-opacity="0.30"/>
-      <stop offset="0.5" stop-color="#FFB25E" stop-opacity="0.10"/>
-      <stop offset="1" stop-color="#FFB25E" stop-opacity="0"/>
+    <radialGradient id="glow" cx="50%" cy="58%" r="52%">
+      <stop offset="0%" stop-color="#E7B85C" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#E7B85C" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#E7B85C" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="coolGlow" gradientUnits="userSpaceOnUse" cx="690" cy="450" r="480">
-      <stop offset="0" stop-color="#6FB4FF" stop-opacity="0.50"/>
-      <stop offset="0.5" stop-color="#3F83EA" stop-opacity="0.16"/>
-      <stop offset="1" stop-color="#3F83EA" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="vignette" gradientUnits="userSpaceOnUse" cx="512" cy="512" r="760">
-      <stop offset="0.55" stop-color="#04070C" stop-opacity="0"/>
-      <stop offset="1" stop-color="#04070C" stop-opacity="0.60"/>
-    </radialGradient>
-    <pattern id="checker" width="204.8" height="204.8" patternUnits="userSpaceOnUse">
-      <rect width="102.4" height="102.4" fill="#FFFFFF"/>
-      <rect x="102.4" y="102.4" width="102.4" height="102.4" fill="#FFFFFF"/>
-    </pattern>
+    <linearGradient id="kingLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBF2"/>
+      <stop offset="100%" stop-color="#D9CDB8"/>
+    </linearGradient>
+    <linearGradient id="kingAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD98A"/>
+      <stop offset="100%" stop-color="#C88E32"/>
+    </linearGradient>
+    <linearGradient id="split" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7B85C" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#E7B85C" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#E7B85C" stop-opacity="0"/>
+    </linearGradient>
   </defs>
-  <rect width="1024" height="1024" fill="url(#bgGrad)"/>
-  <rect width="1024" height="1024" fill="url(#checker)" opacity="0.042"/>
-  <rect width="1024" height="1024" fill="url(#warmGlow)"/>
-  <rect width="1024" height="1024" fill="url(#coolGlow)"/>
-  <rect width="1024" height="1024" fill="url(#vignette)"/>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <rect x="512" y="160" width="3" height="700" fill="url(#split)" opacity="0.6"/>
+  <g opacity="0.5"><g><rect x="328.0" y="852" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.10"/><rect x="450.7" y="852" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.10"/><rect x="573.3" y="852" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.10"/></g></g>
 </svg>

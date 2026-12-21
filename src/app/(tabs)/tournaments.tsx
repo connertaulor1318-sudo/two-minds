@@ -47,25 +47,27 @@ export default function TournamentsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Tournaments</Text>
-          <Text style={styles.subtitle}>Host a cup for 3 to 8 minds. Watch every game or step through.</Text>
+      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
+        <View style={styles.headerRow}>
+          <View style={styles.header}>
+            <Text style={[styles.title, wide && styles.desktopTitle]}>Tournaments</Text>
+            <Text style={styles.subtitle}>Host a cup for 3 to 8 minds. Watch every game or step through.</Text>
+          </View>
+          <Button
+            label="New tournament"
+            icon="plus"
+            variant="primary"
+            onPress={() => router.push('/tournament?id=new')}
+            style={wide ? styles.newWide : undefined}
+          />
         </View>
-
-        <Button
-          label="New tournament"
-          icon="plus"
-          variant="primary"
-          onPress={() => router.push('/tournament?id=new')}
-        />
 
         {list.length === 0 ? (
           <Card>
             <Text style={styles.emptyTitle}>No tournaments yet</Text>
             <Text style={styles.emptyText}>
               Pick the minds, pick round robin or knockout, and the app runs every game. Every
-              finished game changes Elo on the minds' profiles.
+              finished game changes Elo on the minds’ profiles.
             </Text>
           </Card>
         ) : (
@@ -74,7 +76,7 @@ export default function TournamentsScreen() {
             const done = tournament.games.filter((game) => game.status === 'over').length;
             const champion = championName(tournament);
             return (
-              <Card key={tournament.id} style={[styles.card, wide && styles.gridCard]}>
+              <Card key={tournament.id} hoverable={wide} style={[styles.card, wide && styles.gridCard]}>
                 <View style={styles.cardHead}>
                   <View style={styles.trophy}>
                     <Icon name="trophy" size={22} color={colors.accent} />
@@ -151,15 +153,19 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { padding: S.lg, gap: S.md, paddingBottom: S.huge },
-    header: { gap: 4, marginTop: S.sm },
+    desktopContent: { paddingHorizontal: 28, paddingTop: S.xl, paddingBottom: S.giant, gap: S.lg },
+    headerRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: S.lg },
+    header: { gap: 4, marginTop: S.sm, flex: 1 },
+    newWide: { minWidth: 170 },
     title: { ...TYPE.display, color: colors.text },
+    desktopTitle: { ...TYPE.title, fontSize: 34, lineHeight: 40, fontWeight: '900', letterSpacing: -0.9 },
     subtitle: { ...TYPE.body, color: colors.textMuted },
     emptyTitle: { ...TYPE.headline, color: colors.text },
     emptyText: { ...TYPE.body, color: colors.textMuted },
     card: { gap: S.sm },
     list: { gap: S.md },
-    grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch' },
-    gridCard: { flexGrow: 1, flexBasis: '46%', minWidth: 380, maxWidth: '49%' },
+    grid: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'stretch', gap: S.md },
+    gridCard: { flexGrow: 1, flexBasis: '46%', minWidth: 280, maxWidth: '49%' },
     cardHead: { flexDirection: 'row', alignItems: 'center', gap: S.md },
     trophy: {
       width: 42,

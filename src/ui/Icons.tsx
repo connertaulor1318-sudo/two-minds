@@ -27,7 +27,11 @@ export type IconName =
   | 'trophy'
   | 'flip'
   | 'chat'
-  | 'profile';
+  | 'profile'
+  | 'sun'
+  | 'moon'
+  | 'warning'
+  | 'spark';
 
 /** A small, consistent stroke icon set. No icon font, no extra package. */
 const PATHS: Record<IconName, string> = {
@@ -59,6 +63,10 @@ const PATHS: Record<IconName, string> = {
   flip: 'M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3',
   chat: 'M4 5h16v11H9l-5 4z',
   profile: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM5 20c0-3 3-5 7-5s7 2 7 5',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
+  warning: 'M12 3l9 16H3zM12 9v5M12 17h.01',
+  spark: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
 };
 
 interface Props {

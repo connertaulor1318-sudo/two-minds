@@ -1,6 +1,6 @@
 /* Electron main process for the Two Minds Windows app.
- * It serves the exported Expo web build on a private app:// scheme and keeps
- * the same storage keys in a JSON file inside the app's user data folder.
+ * It serves the exported Expo web build on a private twominds:// scheme and
+ * keeps the same storage keys in a JSON file inside the app's user data folder.
  */
 const { app, BrowserWindow, protocol, ipcMain, dialog, clipboard, shell } = require('electron');
 const path = require('node:path');
@@ -10,6 +10,8 @@ const APP_SCHEME = 'twominds';
 const APP_HOST = 'app';
 const ROOT = path.join(__dirname, '..');
 const WEB_ROOT = path.join(ROOT, 'dist-web');
+const APP_ICON = path.join(ROOT, 'assets', process.platform === 'win32' ? 'icon.ico' : 'icon.png');
+const APP_USER_MODEL_ID = 'com.twominds.desktop';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -28,12 +30,27 @@ let storePath = '';
 let storeCache = null;
 let photosDir = '';
 
+function backupBrokenStore() {
+  try {
+    if (!fs.existsSync(storePath)) return;
+    const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const copy = path.join(path.dirname(storePath), `twominds-store.broken-${stamp}.json`);
+    fs.copyFileSync(storePath, copy);
+  } catch (error) {
+    console.error('Could not back up the broken Two Minds save:', error);
+  }
+}
+
 function loadStore() {
   if (storeCache) return storeCache;
   try {
     const parsed = JSON.parse(fs.readFileSync(storePath, 'utf8'));
     storeCache = parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-  } catch {
+  } catch (error) {
+    if (error && error.code !== 'ENOENT') {
+      // Keep a copy before the next save replaces a damaged file.
+      backupBrokenStore();
+    }
     storeCache = {};
   }
   return storeCache;
@@ -42,9 +59,19 @@ function loadStore() {
 function saveStore() {
   try {
     fs.mkdirSync(path.dirname(storePath), { recursive: true });
+    const data = JSON.stringify(loadStore());
     const temp = `${storePath}.tmp`;
-    fs.writeFileSync(temp, JSON.stringify(loadStore()), 'utf8');
-    fs.renameSync(temp, storePath);
+    try {
+      fs.writeFileSync(temp, data, 'utf8');
+      fs.renameSync(temp, storePath);
+    } catch (renameError) {
+      // Some antivirus tools lock the temp file for a moment on Windows.
+      try {
+        fs.writeFileSync(storePath, data, 'utf8');
+      } catch {
+        throw renameError;
+      }
+    }
   } catch (error) {
     console.error('Could not save Two Minds data:', error);
   }
@@ -80,11 +107,15 @@ function registerIpc() {
   });
 
   ipcMain.handle('twominds:pick-photo', async () => {
-    const result = await dialog.showOpenDialog({
+    const options = {
       title: 'Choose a photo',
       properties: ['openFile'],
       filters: [{ name: 'Images', extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'] }],
-    });
+    };
+    const owner = BrowserWindow.getFocusedWindow();
+    const result = owner
+      ? await dialog.showOpenDialog(owner, options)
+      : await dialog.showOpenDialog(options);
     const source = result.filePaths && result.filePaths[0];
     if (result.canceled || !source) return null;
     try {
@@ -176,15 +207,15 @@ function registerProtocol() {
 
 function createWindow() {
   const window = new BrowserWindow({
-    width: 1360,
-    height: 880,
-    minWidth: 980,
-    minHeight: 640,
+    width: 1440,
+    height: 900,
+    minWidth: 900,
+    minHeight: 620,
     show: false,
     title: 'Two Minds',
-    backgroundColor: '#121A1C',
+    backgroundColor: '#101A1C',
     autoHideMenuBar: true,
-    icon: path.join(ROOT, 'assets', 'icon-foreground.png'),
+    icon: APP_ICON,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
@@ -223,6 +254,7 @@ if (!single) {
   });
 
   app.whenReady().then(() => {
+    if (process.platform === 'win32') app.setAppUserModelId(APP_USER_MODEL_ID);
     const dataDir = app.getPath('userData');
     storePath = path.join(dataDir, 'twominds-store.json');
     photosDir = path.join(dataDir, 'photos');
@@ -233,6 +265,10 @@ if (!single) {
     app.on('activate', () => {
       if (BrowserWindow.getAllWindows().length === 0) createWindow();
     });
+  });
+
+  app.on('before-quit', () => {
+    if (storeCache) saveStore();
   });
 
   app.on('window-all-closed', () => {

@@ -30,6 +30,7 @@ import { Chip, Segmented } from '../../ui/Controls';
 import { Dialog } from '../../ui/Overlay';
 import { TextField } from '../../ui/TextField';
 import { desktopFormStyle, useDesktopLayout } from '../../design/layout';
+import { showToast } from '../../state/toast';
 
 const SPEEDS = [
   { value: '1800', label: 'Slow' },
@@ -163,13 +164,15 @@ export default function SettingsScreen() {
     await removeAllKeys(PROVIDER_ORDER);
     setConfirmKeys(false);
     setNote('All keys are removed from this device.');
+    showToast('All keys are removed from this device.', 'success', 2600);
   };
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
-          <Text style={styles.title}>Settings</Text>
+          <Text style={[styles.title, wide && styles.desktopTitle]}>Settings</Text>
+          <Text style={styles.subtitle}>Appearance, providers, keys and saved data.</Text>
         </View>
 
         <Button label="Player profile" onPress={() => router.push('/mind?id=human-player')} />
@@ -190,6 +193,19 @@ export default function SettingsScreen() {
             }}
           />
           <Hint>Dark is the default. The theme changes at once, on every screen.</Hint>
+          <Text style={styles.fieldLabel}>Animations</Text>
+          <Segmented
+            options={[
+              { value: 'on', label: 'On' },
+              { value: 'off', label: 'Reduce' },
+            ]}
+            value={settings.reduceMotion ? 'off' : 'on'}
+            onChange={(value) => {
+              updateSettings({ reduceMotion: value === 'off' });
+              setLocalSettings(getSettings());
+            }}
+          />
+          <Hint>Reduce turns off slide, lift and toast animations. The app also follows the Windows reduced-motion setting.</Hint>
           <Text style={styles.fieldLabel}>Eval bar next to the board</Text>
           <Segmented
             options={ON_OFF}
@@ -478,8 +494,11 @@ const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     safe: { flex: 1, backgroundColor: colors.bg },
     content: { padding: S.lg, gap: S.md, paddingBottom: S.huge },
-    header: { marginTop: S.sm },
+    desktopContent: { paddingHorizontal: 28, paddingTop: S.xl, paddingBottom: S.giant, gap: S.lg },
+    header: { marginTop: S.sm, gap: 4 },
     title: { ...TYPE.display, color: colors.text },
+    desktopTitle: { ...TYPE.title, fontSize: 34, lineHeight: 40, fontWeight: '900', letterSpacing: -0.9 },
+    subtitle: { ...TYPE.body, color: colors.textMuted },
     fieldLabel: { ...TYPE.label, color: colors.textMuted },
     chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     sameRow: {

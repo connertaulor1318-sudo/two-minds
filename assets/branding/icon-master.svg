@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1416"/>
+      <stop offset="55%" stop-color="#132022"/>
+      <stop offset="100%" stop-color="#1D2C2B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="58%" r="52%">
+      <stop offset="0%" stop-color="#E7B85C" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#E7B85C" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#E7B85C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kingLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFBF2"/>
+      <stop offset="100%" stop-color="#D9CDB8"/>
+    </linearGradient>
+    <linearGradient id="kingAmber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFD98A"/>
+      <stop offset="100%" stop-color="#C88E32"/>
+    </linearGradient>
+    <linearGradient id="split" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E7B85C" stop-opacity="0"/>
+      <stop offset="45%" stop-color="#E7B85C" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#E7B85C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <!-- chess board horizon -->
+  <g opacity="0.85"><g><rect x="328.0" y="868" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.16"/><rect x="450.7" y="868" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.16"/><rect x="573.3" y="868" width="61.33" height="38" fill="#E7B85C" fill-opacity="0.16"/></g></g>
+  <rect x="512" y="210" width="3" height="650" fill="url(#split)"/>
+  <g transform="">
+  <g transform="translate(352 248) rotate(5 120 185) scale(1.58)">
+    <g fill="url(#kingLight)" stroke="#0A1011" stroke-width="5" stroke-linejoin="round">
+      <!-- cross -->
+      <rect x="108" y="0" width="24" height="74" rx="7"/>
+      <rect x="84" y="24" width="72" height="24" rx="7"/>
+      <!-- crown -->
+      <path d="M54 142 C54 104 78 84 106 81 L106 68 L134 68 L134 81 C162 84 186 104 186 142 Z"/>
+      <!-- collar -->
+      <rect x="46" y="140" width="148" height="26" rx="13"/>
+      <!-- body -->
+      <path d="M82 166 C82 222 101 246 105 302 L135 302 C139 246 158 222 158 166 Z"/>
+      <!-- base -->
+      <rect x="68" y="298" width="104" height="32" rx="14"/>
+      <rect x="50" y="326" width="140" height="40" rx="17"/>
+    </g>
+    <!-- soft inner highlight on the left edge -->
+    <path d="M66 140 C67 108 86 92 106 89 L106 80 L110 80 L110 89 C89 92 74 108 72 140 Z" fill="#FFFFFF" fill-opacity="0.35"/>
+    <rect x="58" y="331" width="124" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.35" />
+  </g>
+
+  <g transform="translate(672 248) rotate(-5 120 185) scale(1.58)">
+    <g fill="url(#kingAmber)" stroke="#0A1011" stroke-width="5" stroke-linejoin="round">
+      <!-- cross -->
+      <rect x="108" y="0" width="24" height="74" rx="7"/>
+      <rect x="84" y="24" width="72" height="24" rx="7"/>
+      <!-- crown -->
+      <path d="M54 142 C54 104 78 84 106 81 L106 68 L134 68 L134 81 C162 84 186 104 186 142 Z"/>
+      <!-- collar -->
+      <rect x="46" y="140" width="148" height="26" rx="13"/>
+      <!-- body -->
+      <path d="M82 166 C82 222 101 246 105 302 L135 302 C139 246 158 222 158 166 Z"/>
+      <!-- base -->
+      <rect x="68" y="298" width="104" height="32" rx="14"/>
+      <rect x="50" y="326" width="140" height="40" rx="17"/>
+    </g>
+    <!-- soft inner highlight on the left edge -->
+    <path d="M66 140 C67 108 86 92 106 89 L106 80 L110 80 L110 89 C89 92 74 108 72 140 Z" fill="#FFFFFF" fill-opacity="0.3"/>
+    <rect x="58" y="331" width="124" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.3" />
+  </g>
+<g><path d="M512 486 l16 30 30 16 -30 16 -16 30 -16 -30 -30 -16 30 -16z" fill="#FFD98A"/><circle cx="512" cy="532" r="46" fill="#E7B85C" fill-opacity="0.18"/></g></g>
+  <rect x="14" y="14" width="996" height="996" rx="210" fill="none" stroke="#E7B85C" stroke-opacity="0.22" stroke-width="10"/>
+</svg>

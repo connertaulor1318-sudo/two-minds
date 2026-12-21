@@ -30,7 +30,7 @@ export function TextField({ label, hint, multiline, onFocus, onBlur, ...rest }: 
         style={[
           styles.input,
           multiline && styles.multiline,
-          focused && { borderColor: colors.accent },
+          focused && styles.focused,
           rest.editable === false && { opacity: 0.5 },
         ]}
       />
@@ -42,12 +42,18 @@ export function TextField({ label, hint, multiline, onFocus, onBlur, ...rest }: 
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     wrap: { gap: 6 },
-    label: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.8 },
+    label: {
+      ...TYPE.caption,
+      color: colors.textMuted,
+      fontWeight: '700',
+      textTransform: 'uppercase',
+      letterSpacing: 0.8,
+    },
     input: {
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.line,
-      borderRadius: R.sm,
+      borderRadius: R.md,
       borderLeftWidth: 3,
       borderLeftColor: colors.accent,
       paddingHorizontal: S.md,
@@ -55,6 +61,14 @@ const makeStyles = (colors: Palette) =>
       minHeight: 46,
       color: colors.text,
       ...TYPE.body,
+    },
+    focused: {
+      borderColor: colors.accent,
+      backgroundColor: colors.surfaceRaised,
+      shadowColor: colors.accent,
+      shadowOpacity: 0.28,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 0 },
     },
     multiline: { minHeight: 92, textAlignVertical: 'top' },
     hint: { ...TYPE.caption, color: colors.textFaint, lineHeight: 16 },

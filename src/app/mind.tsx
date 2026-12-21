@@ -21,7 +21,7 @@ import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
-import { desktopFormStyle, useDesktopLayout } from '../design/layout';
+import { desktopContentWidth, desktopFormStyle, useDesktopLayout } from '../design/layout';
 
 function profileFor(id: string) {
   return id === HUMAN_ID ? makeHumanBot('w') : getMind(id);
@@ -83,7 +83,7 @@ export default function MindProfileScreen() {
   const rivalries = rivals.slice(0, 5);
   const accent = profile.accent || colors.accent;
   const recent = historyForMind(mind.id).slice(0, 8);
-  const bannerWidth = Math.max(240, (wide ? Math.min(width, 860) : width) - S.lg * 2 - 2);
+  const bannerWidth = Math.max(240, Math.min(desktopContentWidth(width, wide), 900) - S.lg * 2 - 2);
 
   const regenerate = async () => {
     if (busy) return;
