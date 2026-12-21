@@ -47,6 +47,7 @@ jobs:
           set -euo pipefail
           git config user.name "Two Minds Bot"
           git config user.email "twominds-bot@users.noreply.github.com"
+          git checkout HEAD -- .github/workflows/release-apk.yml .github/workflows/release-desktop.yml
           git add -A
           git status --short | head -100
           git commit -m "Two Minds 3.6.0: desktop overhaul, branding and icon exports"
