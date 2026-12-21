@@ -26,7 +26,10 @@ jobs:
         run: |
           set -euo pipefail
           ls -l .branding-import
-          cat .branding-import/chunk-* | base64 -d > /tmp/bundle.tar.gz
+          for f in .branding-import/chunk-*; do
+            if [ "$f" = ".branding-import/chunk-01" ]; then continue; fi
+            cat "$f"
+          done | base64 -d > /tmp/bundle.tar.gz
           echo "2351a92a5893ad59233479f917f4ab9932ac85b2ed65ba625cdf192d51f9c11d  /tmp/bundle.tar.gz" | sha256sum -c -
           tar tzf /tmp/bundle.tar.gz > /tmp/bundle-list.txt
           wc -l /tmp/bundle-list.txt
