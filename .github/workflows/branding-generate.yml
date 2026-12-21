@@ -1,0 +1,50 @@
+# One-off import helper for Two Minds v3.6.0. Deleted after the import commit.
+name: Import v3.6.0 source and branding
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Unpack the source bundle
+        run: |
+          set -euo pipefail
+          ls -l .branding-import
+          cat .branding-import/chunk-* | base64 -d > /tmp/bundle.tar.gz
+          echo "2351a92a5893ad59233479f917f4ab9932ac85b2ed65ba625cdf192d51f9c11d  /tmp/bundle.tar.gz" | sha256sum -c -
+          tar tzf /tmp/bundle.tar.gz > /tmp/bundle-list.txt
+          wc -l /tmp/bundle-list.txt
+          tar xzf /tmp/bundle.tar.gz -C .
+          rm -rf .branding-import
+
+      - name: Install the free icon renderer
+        run: npm install --no-save --package-lock=false @resvg/resvg-js
+
+      - name: Build all icon exports
+        run: node scripts/build-branding.mjs
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Two Minds Bot"
+          git config user.email "twominds-bot@users.noreply.github.com"
+          git add -A
+          git status --short | head -100
+          git commit -m "Two Minds 3.6.0: desktop overhaul, branding and icon exports"
+          git push origin HEAD:main
