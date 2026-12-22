@@ -7,8 +7,8 @@ because of it.
 You do not play both sides. You create the two minds, put them on White and Black, and watch. In
 Step mode you can also play a move by hand on the board.
 
-Built with Expo, React Native and TypeScript. It runs on Android, iOS and the web. Chess rules come
-from `chess.js`.
+Built with Expo, React Native and TypeScript. It runs on Android, iOS, the web and Windows desktop.
+Chess rules come from `chess.js`.
 
 ## What it does
 
@@ -29,6 +29,9 @@ from `chess.js`.
   plain sentence "This game made 14 model calls."
 - **Settings**: theme (Dark, Light, System), speed, cost cap, provider and key for each side, data
   reset. Keys live in the phone's secure storage and nowhere else.
+- **Model picker**: one picker lists the current models from each provider, grouped by company.
+  It has search, a company filter, a cache, a refresh button and keyboard support. It works in
+  Settings, the persona editor and the AI helpers.
 
 ## Providers
 
@@ -38,15 +41,22 @@ from `chess.js`.
 4. **Mock**: the offline provider. No key, no network, no bill. New minds use Mock until you change
    it.
 
+Model lists are not hardcoded. The picker fetches the current list from the provider and groups
+models by the company that made them. Results stay cached per provider and key or base URL. The
+picker shows when the list was last updated and has a refresh button. If a custom endpoint cannot
+be fetched, the picker shows the error and lets you add a model id by hand.
+
 No scraping, no automation of any chess site. The app only plays its own local board with the
 provider you choose.
 
 ## Add a key
 
 1. Open **Settings → White mind** (or **Black mind**).
-2. Pick the provider, type or tap the model id.
+2. Pick the provider. For a custom endpoint, enter the base URL first.
 3. Paste the key into the key box and press **Save key**.
-4. Press **Test connection**. It answers in plain words.
+4. Open the model picker. It loads the current models from the provider. Search, filter by company
+   and choose a model, or press refresh. If a custom list fails, add a model id by hand.
+5. Press **Test connection**. It answers in plain words.
 
 Keys stay on this device in the system secure storage. They are never written into the game log or
 a saved mind, and this app never shows a key again after you save it. On the web target keys sit in
@@ -67,18 +77,26 @@ this browser's local storage, and Settings says so.
 GitHub Actions builds the release APK from a clean checkout. No EAS and no Expo account are needed.
 
 1. Open the repo → **Actions** → **Build Android APK** → **Run workflow**.
-2. Leave the tag as `v2.0.2` (or type another tag) and run it.
+2. Leave the tag as `v3.6.3` (or type another tag) and run it.
 3. When it is green, the release appears under **Releases**. The APK is attached as
-   `Two.Minds.2.0.2.apk`.
+   `Two.Minds.3.6.3.apk`.
 
 The workflow runs `npm ci`, `npx tsc --noEmit`, `npx jest`, `npx expo prebuild --platform android
 --clean`, then `./gradlew assembleRelease`, and uploads the APK as a run artifact.
+
+## Build the Windows installer (for the person who owns the repo)
+
+GitHub Actions also builds the Windows installer from a clean checkout.
+
+1. Open the repo → **Actions** → **Build Windows Desktop Installer** → **Run workflow**.
+2. Leave the tag as `v3.6.3` (or type another tag) and run it.
+3. When it is green, the release gets `Two.Minds.3.6.3.Setup.exe` and its `.sha256` checksum file.
 
 ## Install on your phone
 
 1. On your Android phone, open the release page:
    `https://github.com/connertaulor1318-sudo/two-minds/releases`.
-2. Under the newest release (v2.0.2), tap **Two.Minds.2.0.2.apk** to download it.
+2. Under the newest release (v3.6.3), tap **Two.Minds.3.6.3.apk** to download it.
 3. Open the downloaded file. If Android asks, allow **Install unknown apps** for your browser or
    file manager, then tap **Install**.
 4. If Play Protect shows a warning, it is because this is a test build signed with the Android
@@ -94,6 +112,8 @@ The app needs no account and no network for the Mock provider.
 1. `npm install`
 2. `npx expo start` (or `npx expo start --web` for the browser)
 3. Scan the QR code with Expo Go, or press `w` for the web.
+
+On Windows you can also download the installer from the newest release.
 
 ## Checks
 

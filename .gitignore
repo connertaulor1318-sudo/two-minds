@@ -44,3 +44,15 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# leftover upload and preview folders
+.logs/
+.remote/
+_push/
+_upload/
+preview/
+preview2/
+preview3/
+preview4/
+preview5/
+preview6/

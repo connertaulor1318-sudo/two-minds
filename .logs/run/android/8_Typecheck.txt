@@ -1,7 +1,0 @@
-﻿2026-12-17T16:18:49.9256634Z ##[group]Run npx tsc --noEmit
-2026-12-17T16:18:49.9257201Z [36;1mnpx tsc --noEmit[0m
-2026-12-17T16:18:49.9319602Z shell: /usr/bin/bash -e {0}
-2026-12-17T16:18:49.9319877Z env:
-2026-12-17T16:18:49.9320194Z   JAVA_HOME: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
-2026-12-17T16:18:49.9320712Z   JAVA_HOME_17_X64: /opt/hostedtoolcache/Java_Temurin-Hotspot_jdk/17.0.21-2/x64
-2026-12-17T16:18:49.9321117Z ##[endgroup]
