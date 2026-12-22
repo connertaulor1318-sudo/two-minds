@@ -1,0 +1,59 @@
+name: Temp scrollbar patch a
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply custom scrollbar changes a
+        run: |
+          python3 - <<'PY'
+          import base64, gzip, hashlib, json, os, sys
+
+          PAYLOAD = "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"
+
+          data = json.loads(gzip.decompress(base64.b64decode(PAYLOAD)).decode("utf-8"))
+
+          def fail(msg):
+              print("PATCH FAILED:", msg)
+              sys.exit(1)
+
+          for path in data["embed"]:
+              text = gzip.decompress(base64.b64decode(data["embed"][path])).decode("utf-8")
+              os.makedirs(os.path.dirname(path), exist_ok=True)
+              with open(path, "w", encoding="utf-8", newline="") as f:
+                  f.write(text)
+
+          for path, ops in data["rules"].items():
+              with open(path, "r", encoding="utf-8", newline="") as f:
+                  text = f.read()
+              for old, new, count in ops:
+                  found = text.count(old)
+                  if found != count:
+                      fail(f"{path}: expected {count} of {old[:50]!r}, found {found}")
+                  text = text.replace(old, new)
+              with open(path, "w", encoding="utf-8", newline="") as f:
+                  f.write(text)
+
+          for path, want in data["expect"].items():
+              with open(path, "rb") as f:
+                  got = hashlib.sha256(f.read()).hexdigest()
+              if got != want:
+                  fail(f"{path}: hash mismatch {got} != {want}")
+
+          print("PATCH OK:", len(data["expect"]), "files verified")
+          PY
+      - name: Commit and push
+        run: |
+          git config user.name "connertaulor1318-sudo"
+          git config user.email "connertaulor1318@gmail.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Add custom overlay scrollbar component"
+          git push origin HEAD:main
