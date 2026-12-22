@@ -1,4 +1,4 @@
-# Two Minds Windows desktop installer (v3.6.1)
+# Two Minds Windows desktop installer (v3.6.2)
 name: Build Windows Desktop Installer
 
 on:
@@ -7,7 +7,7 @@ on:
       tag:
         description: Release tag to create (must match the app version, or leave empty for a build only)
         required: false
-        default: v3.6.1
+        default: v3.6.2
         type: string
 
 permissions:
@@ -145,13 +145,13 @@ jobs:
           tag_name: ${{ inputs.tag }}
           name: Two Minds ${{ inputs.tag }}
           body: |
-            Two Minds 3.6.1 restores the previous app icon for desktop, Android, web, and in-app branding, and keeps every v3.6.0 desktop visual improvement.
+            Two Minds 3.6.2 makes the character conversation text easier to read on desktop.
 
-            Desktop: a persistent sidebar with animated active indicator, new panel and button styles, hover and press feedback, screen transitions, toasts, a two-column game log, keyboard shortcuts (Ctrl+1 to 5, Ctrl+,), better focus trapping in dialogs, a reduce-motion setting, and fixed board sizing at every window size from 900 px wide. The installer, save path and single-instance changes from 3.6.0 remain.
+            Desktop chat: the message text in the game conversation panel, the persona chat, the game log, the conversation sheet and the result screen is now 17 px with a 25 px line height. Sender names stay at 12 px and small labels stay smaller, so the hierarchy is clear. Message rows and chat bubbles have more padding and spacing, and long lines wrap well in the side panel and in the two-column log. Mobile layouts keep their current compact text sizes.
 
-            Icon: the v3.5.0 icon art returns for the Windows window, taskbar and installer, Android adaptive and legacy icons, web splash and favicon, and the in-app boot and sidebar marks. The v3.6.0 icon source and exports stay archived in assets/branding/alt-new and are not used by the build.
+            This release builds on 3.6.1, which restored the v3.5.0 app icon everywhere, and keeps all v3.6.0 desktop improvements. The v3.6.0 icon art stays archived in assets/branding/alt-new and is not used by the build.
 
-            This release preserves your existing minds, games, and saved data. Android version code is 21.
+            This release preserves your existing minds, games, and saved data. Android version code is 22.
           draft: false
           prerelease: false
           generate_release_notes: false
