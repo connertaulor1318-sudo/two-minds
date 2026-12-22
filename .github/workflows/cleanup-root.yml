@@ -1,0 +1,55 @@
+name: Clean up repository root
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Remove debris and update docs
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rm -r --quiet .logs .remote _push _upload preview preview2 preview3 preview4 preview5 preview6
+          cat > /tmp/cleanup.b64 <<'B64'
+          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
+          6VLlHLHEZ/sCAAAAAARZWg==
+          B64
+          base64 -d /tmp/cleanup.b64 | xz -d > /tmp/cleanup.patch
+          echo "e2e3c24bf8695d2501442b392144ef119c1696bf7473e4dc10f862e9181734e0  /tmp/cleanup.patch" | sha256sum -c -
+          git apply --index /tmp/cleanup.patch
+          git config user.name "Two Minds Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git commit -m "Remove leftover upload and preview folders"
+          git push origin HEAD:main
