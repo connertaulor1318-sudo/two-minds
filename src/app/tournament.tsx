@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import type { Bot, Side } from '../types/bot';
@@ -42,6 +42,7 @@ import { Dialog } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { desktopContentWidth, desktopPageStyle, useDesktopLayout } from '../design/layout';
 import { TextField } from '../ui/TextField';
+import { ScrollArea } from '../ui/Scrollbar';
 
 const FORMAT_LABEL: Record<TournamentFormat, string> = {
   roundRobin: 'Round robin',
@@ -186,7 +187,7 @@ function SetupView() {
         <Button label="Start" size="sm" variant="primary" onPress={start} disabled={!canStart} />
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]} keyboardShouldPersistTaps="handled">
+      <ScrollArea contentContainerStyle={[styles.content, wide && desktopPageStyle]} keyboardShouldPersistTaps="handled">
         <Card>
           <SectionTitle>Name</SectionTitle>
           <TextField
@@ -276,7 +277,7 @@ function SetupView() {
           onPress={start}
           disabled={!canStart}
         />
-      </ScrollView>
+      </ScrollArea>
     </SafeAreaView>
   );
 }
@@ -751,7 +752,7 @@ function RunView({ id }: { id: string }) {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
+      <ScrollArea contentContainerStyle={[styles.content, wide && desktopPageStyle]}>
         {over ? (
           <Card style={[styles.championCard, { borderColor: colors.accent }]}>
             <View style={styles.championHead}>
@@ -1019,7 +1020,7 @@ function RunView({ id }: { id: string }) {
             this phone.
           </Hint>
         </Card>
-      </ScrollView>
+      </ScrollArea>
 
       <Dialog
         visible={limit !== null}

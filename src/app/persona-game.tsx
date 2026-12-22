@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
-  ScrollView,
   type ScrollViewInstance,
   StyleSheet,
   Text,
@@ -39,6 +38,7 @@ import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
 import { desktopGameMetrics, desktopMessageName, desktopMessageText, useDesktopLayout } from '../design/layout';
+import { ScrollArea } from '../ui/Scrollbar';
 
 const PRESETS: Exclude<DifficultyId, 'custom'>[] = ['beginner', 'casual', 'club', 'expert'];
 
@@ -663,12 +663,11 @@ function PersonaTable({
 
   const chatCard = (
     <View style={[styles.chatCard, wide && styles.chatCardWide]}>
-        <ScrollView
+        <ScrollArea
           ref={scrollRef}
           style={styles.chatScroll}
           contentContainerStyle={[styles.chatBody, wide && styles.chatBodyWide]}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
         >
           {snap.conversation.length === 0 ? (
             <Hint>Say hello, or make a move. {personaName} will talk to you here.</Hint>
@@ -700,7 +699,7 @@ function PersonaTable({
               );
             })
           )}
-        </ScrollView>
+        </ScrollArea>
         <View style={styles.chatInputRow}>
           <TextInput
             value={input}

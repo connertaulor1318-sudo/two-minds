@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
@@ -30,6 +30,7 @@ import { Chip, Segmented } from '../../ui/Controls';
 import { Dialog } from '../../ui/Overlay';
 import { TextField } from '../../ui/TextField';
 import { desktopFormStyle, useDesktopLayout } from '../../design/layout';
+import { ScrollArea } from '../../ui/Scrollbar';
 import { showToast } from '../../state/toast';
 
 const SPEEDS = [
@@ -169,7 +170,7 @@ export default function SettingsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
+      <ScrollArea contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         <View style={styles.header}>
           <Text style={[styles.title, wide && styles.desktopTitle]}>Settings</Text>
           <Text style={styles.subtitle}>Appearance, providers, keys and saved data.</Text>
@@ -455,7 +456,7 @@ export default function SettingsScreen() {
         </Card>
           </>
         )}
-      </ScrollView>
+      </ScrollArea>
 
       <Dialog
         visible={confirmClear}

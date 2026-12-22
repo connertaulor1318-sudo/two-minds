@@ -13,6 +13,7 @@ import { useAppReducedMotion } from '../state/motion';
 import { useDesktopLayout } from '../design/layout';
 import { DesktopSidebar } from '../ui/DesktopSidebar';
 import { ToastHost } from '../ui/Toast';
+import { installWebScrollbarStyles } from '../ui/webScrollbarStyles';
 import { useStyles } from '../state/theme';
 import { S, TYPE, type Palette } from '../design/tokens';
 
@@ -103,6 +104,8 @@ function Boot() {
 }
 
 export default function RootLayout() {
+  // Web and Electron: hide every native scrollbar. Each ScrollArea draws its own.
+  installWebScrollbarStyles();
   return (
     <SafeAreaProvider>
       <ThemeProvider>

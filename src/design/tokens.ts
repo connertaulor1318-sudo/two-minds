@@ -58,6 +58,11 @@ export interface Palette {
   burnAshLight: string;
   burnSmoke: string;
   burnShadow: string;
+  /** Custom overlay scrollbar. Translucent so it sits softly on any surface. */
+  scrollbarTrack: string;
+  scrollbarThumb: string;
+  scrollbarThumbHover: string;
+  scrollbarThumbActive: string;
 }
 
 const dark: Palette = {
@@ -109,6 +114,10 @@ const dark: Palette = {
   burnAshLight: '#8C857D',
   burnSmoke: '#8E8780',
   burnShadow: '#000000',
+  scrollbarTrack: 'rgba(244, 240, 231, 0.06)',
+  scrollbarThumb: 'rgba(244, 240, 231, 0.22)',
+  scrollbarThumbHover: 'rgba(244, 240, 231, 0.38)',
+  scrollbarThumbActive: 'rgba(231, 184, 92, 0.78)',
 };
 
 const light: Palette = {
@@ -160,6 +169,10 @@ const light: Palette = {
   burnAshLight: '#7A736C',
   burnSmoke: '#5A544F',
   burnShadow: '#000000',
+  scrollbarTrack: 'rgba(23, 36, 38, 0.06)',
+  scrollbarThumb: 'rgba(23, 36, 38, 0.24)',
+  scrollbarThumbHover: 'rgba(23, 36, 38, 0.40)',
+  scrollbarThumbActive: 'rgba(182, 76, 54, 0.70)',
 };
 
 export const PALETTES: Record<ThemeMode, Palette> = { dark, light };

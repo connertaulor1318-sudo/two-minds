@@ -1,6 +1,6 @@
 import { useRoute } from 'expo-router';
 import { useRef, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 import type { AvatarChoice, Side } from '../types/bot';
 import type { TalkLine } from '../types/game';
@@ -10,6 +10,8 @@ import { desktopMessageName, desktopMessageText, useDesktopLayout } from '../des
 import { Monogram } from './Avatar';
 import { Icon } from './Icons';
 import { atLatestLine } from './chatScroll';
+import { ScrollArea } from './Scrollbar';
+import { SCROLLBAR } from './scrollbar';
 
 interface Props {
   lines: readonly TalkLine[];
@@ -27,7 +29,7 @@ export function ChatStrip({ lines, bots, onPress, count = 2, fill = false }: Pro
   const wide = useDesktopLayout();
   const reduce = useReducedMotion();
   const table = useRoute().name === 'game';
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scroll = useRef<ComponentRef<typeof ScrollArea>>(null);
   const follow = useRef(true);
   const shown = table ? lines : lines.slice(-count);
   const content = shown.length === 0 ? (
@@ -65,11 +67,11 @@ export function ChatStrip({ lines, bots, onPress, count = 2, fill = false }: Pro
   if (table) {
     return (
       <View style={[styles.wrap, styles.table, fill && styles.tableFill]}>
-        <ScrollView
+        <ScrollArea
           ref={scroll}
+          gutter={SCROLLBAR.gutter}
           accessibilityLabel="Conversation"
           contentContainerStyle={styles.content}
-          scrollEventThrottle={16}
           onScroll={({ nativeEvent }) => { follow.current = atLatestLine(nativeEvent); }}
           onContentSizeChange={() => {
             if (!lines.length) follow.current = true;
@@ -77,7 +79,7 @@ export function ChatStrip({ lines, bots, onPress, count = 2, fill = false }: Pro
           }}
         >
           {content}
-        </ScrollView>
+        </ScrollArea>
       </View>
     );
   }

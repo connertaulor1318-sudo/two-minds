@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { DifficultyId, Side } from '../types/bot';
@@ -15,6 +15,7 @@ import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, SideTag, Stepper } from '../ui/Controls';
 import { TextField } from '../ui/TextField';
 import { desktopFormStyle, useDesktopLayout } from '../design/layout';
+import { ScrollArea } from '../ui/Scrollbar';
 
 const PRESETS: DifficultyId[] = ['beginner', 'casual', 'club', 'expert'];
 
@@ -56,7 +57,7 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
   };
 
   return (
-    <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
+    <ScrollArea contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
       <View style={styles.preview}>
         <Monogram avatar={{ kind: 'monogram', color }} name={name || '?'} size={76} />
         <Text style={styles.previewName} numberOfLines={1}>
@@ -133,7 +134,7 @@ function StepForm({ side, onDone }: { side: Side; onDone: () => void }) {
         variant="quiet"
         onPress={() => router.push(`/chest?slot=${side}`)}
       />
-    </ScrollView>
+    </ScrollArea>
   );
 }
 

@@ -1,5 +1,5 @@
 import { Children, isValidElement, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, ZoomIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming, type SharedValue } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
@@ -12,6 +12,7 @@ import { HUMAN_ID } from '../types/bot';
 import { Monogram } from './Avatar';
 import { Banner } from './Banner';
 import { Button } from './Button';
+import { ScrollArea } from './Scrollbar';
 
 function Spark({ i, clock, ash, color }: { i: number; clock: SharedValue<number>; ash: boolean; color: string }) {
   const motion = useAnimatedStyle(() => {
@@ -85,7 +86,7 @@ export function Result({ children, reason, back }: { children: ReactNode; reason
   const elo = game?.elo;
   return <Modal visible onRequestClose={once(back)}>
     <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
+      <ScrollArea contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
         {ready && end && <View style={{ alignItems: 'center', gap: S.md }}>
           <View pointerEvents="none" style={{ width, height: 244, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: loss ? '#0B2238' : c.surface }}>
             <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', opacity: loss ? .32 : .64 }]}>
@@ -128,7 +129,7 @@ export function Result({ children, reason, back }: { children: ReactNode; reason
             })}
           </View>
         </View>}
-      </ScrollView>
+      </ScrollArea>
       <View style={{ padding: S.lg, gap: S.sm }}>
         <View style={{ flexDirection: 'row', gap: S.sm }}>
           {rematch && <Button style={{ flex: 1 }} label="Rematch" variant="primary" onPress={once(rematch)} />}

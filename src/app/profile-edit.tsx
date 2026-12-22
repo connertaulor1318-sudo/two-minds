@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { BANNERS, PROFILE_LIMITS, type BannerStyle, type CharacterProfile } from '../types/profile';
@@ -18,6 +18,7 @@ import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
+import { ScrollArea } from '../ui/Scrollbar';
 import { desktopFormStyle, useDesktopLayout } from '../design/layout';
 
 export default function ProfileEditScreen() {
@@ -95,7 +96,7 @@ export default function ProfileEditScreen() {
         <Button label="Save" size="sm" variant="primary" disabled={!name.trim() || busy} onPress={save} />
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
+      <ScrollArea contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         <View style={styles.preview}>
           {draft.bannerPhoto ? <Image source={{ uri: draft.bannerPhoto }} style={{ width: 280, height: 96 }} /> :
             <Banner style={draft.banner} width={280} height={96} />}
@@ -224,7 +225,7 @@ export default function ProfileEditScreen() {
         </Hint>
         </>}
         <Button label="Save profile" variant="primary" disabled={!name.trim() || busy} onPress={save} />
-      </ScrollView>
+      </ScrollArea>
     </SafeAreaView>
   );
 }

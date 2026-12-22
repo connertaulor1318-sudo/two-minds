@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -22,6 +22,7 @@ import { Chip } from '../../ui/Controls';
 import { Icon } from '../../ui/Icons';
 import { BurnDialog } from '../../components/BurnDialog';
 import { desktopPageStyle, useDesktopLayout } from '../../design/layout';
+import { ScrollArea } from '../../ui/Scrollbar';
 import { showToast } from '../../state/toast';
 
 export default function MindsScreen() {
@@ -86,7 +87,7 @@ export default function MindsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
+      <ScrollArea contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
         <View style={styles.headerRow}>
           <View style={styles.header}>
             <Text style={[styles.title, wide && styles.desktopTitle]}>Minds</Text>
@@ -212,7 +213,7 @@ export default function MindsScreen() {
           A mind is saved on this device only. Keys stay in the system secure storage. Archived
           minds wait in Settings → Archive.
         </Hint>
-      </ScrollView>
+      </ScrollArea>
 
       <BurnDialog mind={pendingBurn} onCancel={() => setPendingBurn(null)} onConfirm={confirmBurn} />
     </SafeAreaView>

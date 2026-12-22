@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { pickProfilePhoto } from '../ui/profilePhoto';
@@ -18,6 +18,7 @@ import { createMind, getMind, getMinds, newMindId, upsertMind } from '../state/m
 import { useColors, useStyles } from '../state/theme';
 import { MONOGRAM_FILL, S, TYPE, type Palette } from '../design/tokens';
 import { ProviderFields } from '../components/ProviderFields';
+import { ScrollArea } from '../ui/Scrollbar';
 import { SheetAI } from '../components/SheetAI';
 import { Monogram } from '../ui/Avatar';
 import { Banner } from '../ui/Banner';
@@ -75,7 +76,7 @@ export default function EditorScreen() {
   const [tab, setTab] = useState<Tab>('identity');
   const [profileBusy, setProfileBusy] = useState(false);
   const [profileNote, setProfileNote] = useState<string | null>(null);
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollArea>>(null);
   const changeTab = (next: Tab) => {
     setTab(next);
     scrollRef.current?.scrollTo({ y: 0, animated: false });
@@ -182,7 +183,7 @@ export default function EditorScreen() {
         <Segmented options={TABS} value={tab} onChange={changeTab} />
       </View>
 
-      <ScrollView ref={scrollRef} contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
+      <ScrollArea ref={scrollRef} contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         {tab === 'identity' ? (
           <>
             <View style={styles.preview}>
@@ -644,7 +645,7 @@ export default function EditorScreen() {
             </Hint>
           </Card>
         ) : null}
-      </ScrollView>
+      </ScrollArea>
     </SafeAreaView>
   );
 }

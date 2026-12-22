@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import type { Bot, DifficultyId, Side } from '../types/bot';
@@ -13,6 +13,7 @@ import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip, Segmented } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
 import { desktopFormStyle, useDesktopLayout } from '../design/layout';
+import { ScrollArea } from '../ui/Scrollbar';
 
 const PRESETS: Exclude<DifficultyId, 'custom'>[] = ['beginner', 'casual', 'club', 'expert'];
 
@@ -67,7 +68,7 @@ export default function VersusScreen() {
         <View style={styles.iconSpacer} />
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]}>
+      <ScrollArea contentContainerStyle={[styles.content, wide && desktopFormStyle]}>
         <Hint>Pick one of your personas, your colour and its difficulty. You play on the board and can chat with it at any time.</Hint>
 
         <Card>
@@ -136,7 +137,7 @@ export default function VersusScreen() {
           disabled={!selected}
           onPress={start}
         />
-      </ScrollView>
+      </ScrollArea>
     </SafeAreaView>
   );
 }

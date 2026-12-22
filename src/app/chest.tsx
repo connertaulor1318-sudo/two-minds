@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -18,6 +18,8 @@ import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Monogram } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
+import { ScrollArea } from '../ui/Scrollbar';
+import { SCROLLBAR } from '../ui/scrollbar';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
 import { ChestArt } from '../ui/ChestArt';
@@ -112,7 +114,7 @@ export default function ChestScreen() {
         <Text style={styles.topTitle}>The Chest</Text>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
+      <ScrollArea contentContainerStyle={[styles.content, wide && desktopFormStyle]} keyboardShouldPersistTaps="handled">
         {!opened ? (
           <Pressable onPress={openChest} accessibilityRole="button" style={styles.intro}>
             <ChestArt opened={false} />
@@ -139,11 +141,11 @@ export default function ChestScreen() {
             <Card>
               <SectionTitle>1 · Copy the sheet prompt</SectionTitle>
               <View style={styles.promptBox}>
-                <ScrollView style={styles.promptScroll} nestedScrollEnabled>
+                <ScrollArea style={styles.promptScroll} gutter={SCROLLBAR.gutter} nestedScrollEnabled>
                   <Text style={styles.promptText} selectable>
                     {SHEET_PROMPT}
                   </Text>
-                </ScrollView>
+                </ScrollArea>
               </View>
               <Button
                 label={copied ? 'Copied' : 'Copy prompt'}
@@ -254,7 +256,7 @@ export default function ChestScreen() {
             </Animated.View>
           </>
         )}
-      </ScrollView>
+      </ScrollArea>
     </SafeAreaView>
   );
 }

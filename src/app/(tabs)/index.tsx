@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getPlayer } from '../../state/player';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -21,6 +21,7 @@ import { getSettings, updateSettings } from '../../state/settings';
 import { useColors, useStyles } from '../../state/theme';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { desktopPageStyle, useDesktopLayout } from '../../design/layout';
+import { ScrollArea } from '../../ui/Scrollbar';
 import { Monogram } from '../../ui/Avatar';
 import { Button } from '../../ui/Button';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
@@ -337,7 +338,7 @@ export default function TableScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
+      <ScrollArea contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
         {header}
 
         {wide ? (
@@ -365,7 +366,7 @@ export default function TableScreen() {
             {lastCard}
           </>
         )}
-      </ScrollView>
+      </ScrollArea>
 
       <Sheet
         visible={picker !== null}

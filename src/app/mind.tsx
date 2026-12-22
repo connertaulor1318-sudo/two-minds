@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { HUMAN_ID } from '../types/bot';
@@ -22,6 +22,7 @@ import { Card, Hint, SectionTitle } from '../ui/Card';
 import { Chip } from '../ui/Controls';
 import { Icon } from '../ui/Icons';
 import { desktopContentWidth, desktopFormStyle, useDesktopLayout } from '../design/layout';
+import { ScrollArea } from '../ui/Scrollbar';
 
 function profileFor(id: string) {
   return id === HUMAN_ID ? makeHumanBot('w') : getMind(id);
@@ -127,7 +128,7 @@ export default function MindProfileScreen() {
         </Pressable>
       </View>
 
-      <ScrollView contentContainerStyle={[styles.content, wide && desktopFormStyle]}>
+      <ScrollArea contentContainerStyle={[styles.content, wide && desktopFormStyle]}>
         <View style={[styles.hero, { borderColor: accent }]}>
           {profile.bannerPhoto ? <Image source={{ uri: profile.bannerPhoto }} style={{ width: '100%', height: 128 }} /> :
             <Banner style={profile.banner} width={bannerWidth} height={128} />}
@@ -318,7 +319,7 @@ export default function MindProfileScreen() {
           <Chip label="Archive" onPress={() => { archiveMind(id); router.back(); }} />
           <Chip label="Burn" onPress={() => setConfirmBurn(true)} />
         </View>}
-      </ScrollView>
+      </ScrollArea>
       <BurnDialog mind={confirmBurn ? mind : null} onCancel={() => setConfirmBurn(false)} onConfirm={() => { burnMind(id); router.back(); }} />
     </SafeAreaView>
   );

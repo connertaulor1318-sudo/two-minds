@@ -2,7 +2,6 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   Platform,
   Pressable,
-  ScrollView,
   Share,
   StyleSheet,
   Text,
@@ -40,6 +39,7 @@ import {
   useDesktopLayout,
 } from '../../design/layout';
 import { showToast } from '../../state/toast';
+import { ScrollArea } from '../../ui/Scrollbar';
 
 const SOURCE_LABEL: Record<MoveRecord['source'], string> = {
   model: 'model',
@@ -225,7 +225,7 @@ export default function LogScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
+      <ScrollArea contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
 
       <View style={styles.header}>
         <Text style={styles.title}>Game log</Text>
@@ -559,7 +559,7 @@ export default function LogScreen() {
 
           </>
         )}
-      </ScrollView>
+      </ScrollArea>
     </SafeAreaView>
   );
 }

@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode, type RefObject } from 'react';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions, type View as ViewType } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions, type View as ViewType } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useColors, useStyles } from '../state/theme';
 import { useAppReducedMotion } from '../state/motion';
@@ -7,6 +7,8 @@ import { R, S, TYPE, type Palette } from '../design/tokens';
 import { Result } from './Result';
 import { IconButton } from './Button';
 import { focusableSelector, nextFocusIndex, shouldCloseOnEscape } from './dialogA11y';
+import { ScrollArea } from './Scrollbar';
+import { SCROLLBAR } from './scrollbar';
 
 interface SheetProps {
   visible: boolean;
@@ -106,13 +108,13 @@ export function Sheet({ visible, title, onClose, children }: SheetProps) {
             </Text>
             <IconButton icon="close" label="Close" onPress={onClose} variant="ghost" size={34} />
           </View>
-          <ScrollView
+          <ScrollArea
+            gutter={SCROLLBAR.gutter}
             contentContainerStyle={styles.sheetBody}
             keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
           >
             {children}
-          </ScrollView>
+          </ScrollArea>
         </Animated.View>
       </View>
     </Modal>

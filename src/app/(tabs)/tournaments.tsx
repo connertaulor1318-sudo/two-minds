@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import type { Tournament } from '../../types/tournament';
@@ -12,6 +12,7 @@ import { Chip } from '../../ui/Controls';
 import { Dialog } from '../../ui/Overlay';
 import { Icon } from '../../ui/Icons';
 import { desktopPageStyle, useDesktopLayout } from '../../design/layout';
+import { ScrollArea } from '../../ui/Scrollbar';
 
 const FORMAT_LABEL: Record<Tournament['format'], string> = {
   roundRobin: 'Round robin',
@@ -47,7 +48,7 @@ export default function TournamentsScreen() {
 
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
-      <ScrollView contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
+      <ScrollArea contentContainerStyle={[styles.content, wide && styles.desktopContent, wide && desktopPageStyle]}>
         <View style={styles.headerRow}>
           <View style={styles.header}>
             <Text style={[styles.title, wide && styles.desktopTitle]}>Tournaments</Text>
@@ -120,7 +121,7 @@ export default function TournamentsScreen() {
           Each game runs one at a time and is saved after every move. A tournament pauses when it
           reaches its call budget, so the model cost stays under control.
         </Hint>
-      </ScrollView>
+      </ScrollArea>
 
       <Dialog
         visible={pendingDelete !== null}
