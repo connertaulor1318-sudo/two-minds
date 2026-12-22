@@ -31,7 +31,9 @@ export type IconName =
   | 'sun'
   | 'moon'
   | 'warning'
-  | 'spark';
+  | 'spark'
+  | 'refresh'
+  | 'search';
 
 /** A small, consistent stroke icon set. No icon font, no extra package. */
 const PATHS: Record<IconName, string> = {
@@ -67,6 +69,8 @@ const PATHS: Record<IconName, string> = {
   moon: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z',
   warning: 'M12 3l9 16H3zM12 9v5M12 17h.01',
   spark: 'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',
+  refresh: 'M20 11a8 8 0 0 0-14.5-4M4 13a8 8 0 0 0 14.5 4M4 4v4h4M20 20v-4h-4',
+  search: 'M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3',
 };
 
 interface Props {

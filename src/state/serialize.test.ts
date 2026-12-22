@@ -148,8 +148,22 @@ describe('sanitizeSettings', () => {
     const broken = sanitizeSettings({ useDefaultModel: 'yes', defaultProvider: 'nope', defaultModel: 42 });
     expect(broken.useDefaultModel).toBe(false);
     expect(broken.defaultProvider).toBe('openrouter');
-    expect(broken.defaultModel).toBe('openai/gpt-4.1-mini');
+    expect(broken.defaultModel).toBe('');
     expect(broken.defaultBaseUrl).toBeUndefined();
+  });
+
+  it('keeps the saved model name and an old model that is no longer listed', () => {
+    const saved = sanitizeSettings({
+      defaultProvider: 'openai',
+      defaultModel: 'old-model-id',
+      defaultModelName: 'Old Model Name',
+    });
+    expect(saved.defaultModel).toBe('old-model-id');
+    expect(saved.defaultModelName).toBe('Old Model Name');
+
+    const bot = sanitizeBot({ persona: { name: 'Keeper' }, provider: 'openai', model: 'old-model-id', modelName: 'Old Model Name' }, 'w');
+    expect(bot?.model).toBe('old-model-id');
+    expect(bot?.modelName).toBe('Old Model Name');
   });
 });
 

@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import type { Bot, ProviderId, Side } from '../types/bot';
+import type { Bot, Side } from '../types/bot';
 import {
-  PROVIDER_ORDER,
   PROVIDERS,
   buildClient,
-  defaultModelFor,
   hasProviderKey,
   keysAreLocalOnly,
   loadProviderKey,
-  providerLabel,
   removeProviderKey,
   saveProviderKey,
 } from '../providers';
@@ -17,9 +14,10 @@ import { isDesktopApp } from '../state/desktop';
 import { useColors, useStyles } from '../state/theme';
 import { S, TYPE, type Palette } from '../design/tokens';
 import { Button } from '../ui/Button';
-import { Chip, Stepper } from '../ui/Controls';
+import { Stepper } from '../ui/Controls';
 import { TextField } from '../ui/TextField';
 import { Hint } from '../ui/Card';
+import { ModelPicker, type ModelChoice } from './ModelPicker';
 
 interface Props {
   bot: Bot;
@@ -38,6 +36,7 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
   const styles = useStyles(makeStyles);
   const [keyText, setKeyText] = useState('');
   const [keyState, setKeyState] = useState<'saved' | 'none'>('none');
+  const [keyNonce, setKeyNonce] = useState(0);
   const [test, setTest] = useState<{ running: boolean; message?: string; ok?: boolean }>({
     running: false,
   });
@@ -59,21 +58,23 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
     return () => {
       alive = false;
     };
-  }, [bot.provider, keySlot]);
+  }, [bot.provider, keySlot, keyNonce]);
 
   const info = PROVIDERS[bot.provider];
   const isMock = bot.provider === 'mock';
 
-  const chooseProvider = (provider: ProviderId) => {
-    if (provider === bot.provider) return;
-    testRun.current += 1;
-    setKeyText('');
+  const chooseModel = (next: ModelChoice) => {
+    if (next.provider !== bot.provider) {
+      testRun.current += 1;
+      setKeyText('');
+      setTest({ running: false });
+    }
     onPatch({
-      provider,
-      model: defaultModelFor(provider),
-      baseUrl: provider === 'custom' ? bot.baseUrl : undefined,
+      provider: next.provider,
+      model: next.model,
+      modelName: next.modelName,
+      baseUrl: next.provider === 'custom' ? next.baseUrl : undefined,
     });
-    setTest({ running: false });
   };
 
   const saveKey = async () => {
@@ -101,7 +102,7 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
       return;
     }
     if (bot.model.trim().length === 0) {
-      finish({ running: false, ok: false, message: 'Add a model id first.' });
+      finish({ running: false, ok: false, message: 'Choose a model first.' });
       return;
     }
     if (bot.provider === 'custom' && (bot.baseUrl ?? '').trim().length === 0) {
@@ -130,53 +131,18 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
 
   return (
     <View style={[styles.wrap, disabled && { opacity: 0.5 }]}>
-      <Text style={styles.groupLabel}>Provider</Text>
-      <View style={styles.chips}>
-        {PROVIDER_ORDER.map((provider) => (
-          <Chip
-            key={provider}
-            label={providerLabel(provider)}
-            active={bot.provider === provider}
-            onPress={disabled ? undefined : () => chooseProvider(provider)}
-            small
-          />
-        ))}
-      </View>
-
-      {bot.provider === 'custom' ? (
-        <TextField
-          label="Base URL"
-          value={bot.baseUrl ?? ''}
-          onChangeText={(text) => onPatch({ baseUrl: text.trim() })}
-          placeholder="https://my-gateway.example/v1"
-          autoCapitalize="none"
-          autoCorrect={false}
-          editable={!disabled}
-        />
-      ) : null}
-
-      <TextField
-        label="Model"
-        value={bot.model}
-        onChangeText={(text) => onPatch({ model: text })}
-        placeholder={isMock ? 'mock-1' : 'model id'}
-        autoCapitalize="none"
-        autoCorrect={false}
-        editable={!disabled}
+      <ModelPicker
+        label="Provider and model"
+        provider={bot.provider}
+        model={bot.model}
+        modelName={bot.modelName}
+        baseUrl={bot.baseUrl}
+        keySlot={keySlot}
+        disabled={disabled}
+        onChange={chooseModel}
+        onBaseUrlChange={(baseUrl) => onPatch({ baseUrl: baseUrl.trim() })}
+        onKeyChanged={() => setKeyNonce((value) => value + 1)}
       />
-      {info.models.length > 0 ? (
-        <View style={styles.chips}>
-          {info.models.map((model) => (
-            <Chip
-              key={model}
-              label={model}
-              active={bot.model === model}
-              onPress={disabled ? undefined : () => onPatch({ model })}
-              small
-            />
-          ))}
-        </View>
-      ) : null}
 
       <Stepper
         label="Temperature"
@@ -251,14 +217,6 @@ export function ProviderFields({ bot, onPatch, keySlot, disabled = false }: Prop
 const makeStyles = (colors: Palette) =>
   StyleSheet.create({
     wrap: { gap: S.md },
-    groupLabel: {
-      ...TYPE.caption,
-      color: colors.textMuted,
-      fontWeight: '700',
-      textTransform: 'uppercase',
-      letterSpacing: 0.8,
-    },
-    chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
     keyBlock: { gap: S.sm },
     keyRow: { flexDirection: 'row', alignItems: 'center', gap: S.sm },
     flex: { flex: 1 },

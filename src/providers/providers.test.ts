@@ -57,17 +57,22 @@ describe('provider catalogue', () => {
     expect(PROVIDERS.crowllm.fixedBaseUrl).toBe(true);
   });
 
-  it('has model ids for both main providers, with CrowLLM ids left plain', () => {
-    expect(PROVIDERS.openrouter.models).toContain('openai/gpt-4.1-mini');
-    expect(PROVIDERS.openrouter.models).toContain('anthropic/claude-sonnet-4-5');
-    expect(PROVIDERS.crowllm.models).toContain('claude-sonnet-4-5');
-    expect(PROVIDERS.crowllm.models).toContain('gpt-4o');
+  it('keeps no baked-in model lists', () => {
+    for (const provider of PROVIDER_ORDER) {
+      expect('models' in PROVIDERS[provider]).toBe(false);
+    }
   });
 
-  it('gives every provider a starting model except the custom one', () => {
+  it('gives no starting model to real providers; only offline Mock has its fixed id', () => {
     for (const provider of PROVIDER_ORDER) {
-      if (provider === 'custom') expect(defaultModelFor(provider)).toBe('');
-      else expect(defaultModelFor(provider).length).toBeGreaterThan(0);
+      if (provider === 'mock') expect(defaultModelFor(provider)).toBe('mock-1');
+      else expect(defaultModelFor(provider)).toBe('');
+    }
+  });
+
+  it('gives every provider a short mark letter tile', () => {
+    for (const provider of PROVIDER_ORDER) {
+      expect(PROVIDERS[provider].mark.length).toBeGreaterThan(0);
     }
   });
 });

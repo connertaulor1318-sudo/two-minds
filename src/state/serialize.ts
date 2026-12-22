@@ -172,6 +172,7 @@ export function sanitizeBot(raw: unknown, fallbackSide: Side = 'w'): Bot | null 
     difficulty: sanitizeDifficulty(data.difficulty),
     provider,
     model: text(data.model, 120, provider === 'mock' ? 'mock-1' : ''),
+    modelName: text(data.modelName, 160) || undefined,
     temperature: count(data.temperature, 0, 1.2, DEFAULT_TEMPERATURE),
     baseUrl: text(data.baseUrl, 300) || undefined,
     record: {
@@ -233,6 +234,7 @@ export function sanitizeSettings(raw: unknown): AppSettings {
       ? (data.defaultProvider as ProviderId)
       : DEFAULT_SETTINGS.defaultProvider,
     defaultModel: text(data.defaultModel, 120, DEFAULT_SETTINGS.defaultModel),
+    defaultModelName: text(data.defaultModelName, 160) || undefined,
     defaultBaseUrl: text(data.defaultBaseUrl, 300) || undefined,
     reduceMotion: flag(data.reduceMotion),
   };

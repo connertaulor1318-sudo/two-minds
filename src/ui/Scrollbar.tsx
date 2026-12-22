@@ -2,18 +2,17 @@ import {
   forwardRef,
   useCallback,
   useEffect,
-  useMemo,
   useRef,
   useState,
   type ReactNode,
   type RefObject,
 } from 'react';
 import {
-  PanResponder,
   Platform,
   ScrollView,
   StyleSheet,
   View,
+  type GestureResponderEvent,
   type LayoutChangeEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -58,6 +57,7 @@ interface DragState {
   startOffset: number;
   travel: number;
   maxScroll: number;
+  startPageY: number;
 }
 
 /**
@@ -99,7 +99,7 @@ export function useScrollbar(
   const dragState = useRef<DragState | null>(null);
 
   const animate = useCallback((value: SharedValue<number>, target: number, duration: number) => {
-    value.value = withTiming(target, { duration: reduceRef.current ? 0 : duration });
+    value.set(withTiming(target, { duration: reduceRef.current ? 0 : duration }));
   }, []);
 
   const clearIdle = useCallback(() => {
@@ -188,9 +188,9 @@ export function useScrollbar(
       const viewport = Math.max(0, metrics.viewport);
       const content = Math.max(0, metrics.content);
       const offset = Math.max(0, metrics.offset);
-      viewportH.value = viewport;
-      contentH.value = content;
-      scrollY.value = offset;
+      viewportH.set(viewport);
+      contentH.set(content);
+      scrollY.set(offset);
       const moved = Math.abs(offset - lastOffsetRef.current) > 0.5;
       lastOffsetRef.current = offset;
       if (!enabled) return;
@@ -204,14 +204,14 @@ export function useScrollbar(
 
   const handleLayout = useCallback(
     (event: LayoutChangeEvent) => {
-      viewportH.value = event.nativeEvent.layout.height;
+      viewportH.set(event.nativeEvent.layout.height);
     },
     [viewportH],
   );
 
   const handleContentSize = useCallback(
     (_width: number, height: number) => {
-      contentH.value = height;
+      contentH.set(height);
     },
     [contentH],
   );
@@ -228,70 +228,61 @@ export function useScrollbar(
     [reportMetrics],
   );
 
-  const panResponder = useMemo(
-    () =>
-      PanResponder.create({
-      onStartShouldSetPanResponder: () => true,
-      onMoveShouldSetPanResponder: () => true,
-      onPanResponderTerminationRequest: () => false,
-      onPanResponderGrant: () => {
-        const geo = scrollbarGeometry({
-          viewport: viewportH.value,
-          content: contentH.value,
-          offset: scrollY.value,
-        });
-        if (!geo.scrollable) return;
-        dragState.current = {
-          startOffset: scrollY.value,
-          travel: geo.travel,
-          maxScroll: geo.maxScroll,
-        };
-        draggingRef.current = true;
-        setDragging(true);
-        if (idleTimer.current) {
-          clearTimeout(idleTimer.current);
-          idleTimer.current = null;
-        }
-        showRef.current();
-        dragEmphasis.value = withTiming(1, {
+  const beginDrag = useCallback(
+    (event: GestureResponderEvent) => {
+      const geo = scrollbarGeometry({
+        viewport: viewportH.get(),
+        content: contentH.get(),
+        offset: scrollY.get(),
+      });
+      if (!geo.scrollable) return;
+      dragState.current = {
+        startOffset: scrollY.get(),
+        travel: geo.travel,
+        maxScroll: geo.maxScroll,
+        startPageY: event.nativeEvent.pageY,
+      };
+      draggingRef.current = true;
+      setDragging(true);
+      clearIdle();
+      showRef.current();
+      dragEmphasis.set(
+        withTiming(1, {
           duration: reduceRef.current ? 0 : SCROLLBAR.emphasisMs,
-        });
-      },
-      onPanResponderMove: (_event, gesture) => {
-        const start = dragState.current;
-        if (!start || !draggingRef.current) return;
-        const next = scrollOffsetForDrag({
-          startOffset: start.startOffset,
-          delta: gesture.dy,
-          travel: start.travel,
-          maxScroll: start.maxScroll,
-        });
-        scrollY.value = next;
-        scrollToRef.current(next);
-      },
-      onPanResponderRelease: () => {
-        if (!draggingRef.current) return;
-        draggingRef.current = false;
-        dragState.current = null;
-        setDragging(false);
-        dragEmphasis.value = withTiming(0, {
-          duration: reduceRef.current ? 0 : SCROLLBAR.emphasisMs,
-        });
-        if (!hoverRef.current) scheduleHideRef.current(SCROLLBAR.idleMs);
-      },
-      onPanResponderTerminate: () => {
-        if (!draggingRef.current) return;
-        draggingRef.current = false;
-        dragState.current = null;
-        setDragging(false);
-        dragEmphasis.value = withTiming(0, {
-          duration: reduceRef.current ? 0 : SCROLLBAR.emphasisMs,
-        });
-        if (!hoverRef.current) scheduleHideRef.current(SCROLLBAR.idleMs);
-      },
-      }),
-    [contentH, dragEmphasis, scrollY, viewportH],
+        }),
+      );
+    },
+    [clearIdle, contentH, dragEmphasis, scrollY, viewportH],
   );
+
+  const moveDrag = useCallback(
+    (event: GestureResponderEvent) => {
+      const start = dragState.current;
+      if (!start || !draggingRef.current) return;
+      const next = scrollOffsetForDrag({
+        startOffset: start.startOffset,
+        delta: event.nativeEvent.pageY - start.startPageY,
+        travel: start.travel,
+        maxScroll: start.maxScroll,
+      });
+      scrollY.set(next);
+      scrollToRef.current(next);
+    },
+    [scrollY],
+  );
+
+  const endDrag = useCallback(() => {
+    if (!draggingRef.current) return;
+    draggingRef.current = false;
+    dragState.current = null;
+    setDragging(false);
+    dragEmphasis.set(
+      withTiming(0, {
+        duration: reduceRef.current ? 0 : SCROLLBAR.emphasisMs,
+      }),
+    );
+    if (!hoverRef.current) scheduleHideRef.current(SCROLLBAR.idleMs);
+  }, [dragEmphasis]);
 
   const shellStyle = useAnimatedStyle(() => {
     const scrollable = contentH.value > viewportH.value + 1;
@@ -330,13 +321,16 @@ export function useScrollbar(
 
   const overlay = enabled ? (
     <Animated.View testID="scrollbar-track" pointerEvents="box-none" style={[styles.track, shellStyle]}>
-      <View
-        pointerEvents="none"
-        style={[styles.rail, { backgroundColor: colors.scrollbarTrack }]}
-      />
+      <View pointerEvents="none" style={[styles.rail, { backgroundColor: colors.scrollbarTrack }]} />
       <Animated.View
         testID="scrollbar-thumb"
-        {...panResponder.panHandlers}
+        onStartShouldSetResponder={() => true}
+        onMoveShouldSetResponder={() => true}
+        onResponderTerminationRequest={() => false}
+        onResponderGrant={beginDrag}
+        onResponderMove={moveDrag}
+        onResponderRelease={endDrag}
+        onResponderTerminate={endDrag}
         pointerEvents={interactive ? 'auto' : 'none'}
         style={[
           styles.thumb,
@@ -393,7 +387,17 @@ export interface ScrollAreaProps extends ScrollViewProps {
  * its right edge. All props, refs and scroll callbacks pass through.
  */
 export const ScrollArea = forwardRef<ScrollViewInstance, ScrollAreaProps>(function ScrollArea(
-  { gutter = 0, contentContainerStyle, style, onLayout, onContentSizeChange, onScroll, scrollEventThrottle, children, ...rest },
+  {
+    gutter = 0,
+    contentContainerStyle,
+    style,
+    onLayout,
+    onContentSizeChange,
+    onScroll,
+    scrollEventThrottle,
+    children,
+    ...rest
+  },
   forwardedRef,
 ) {
   const innerRef = useRef<ScrollViewInstance | null>(null);
@@ -408,12 +412,18 @@ export const ScrollArea = forwardRef<ScrollViewInstance, ScrollAreaProps>(functi
     [forwardedRef],
   );
 
-  const scrollbar = useScrollbar((offset) => {
+  const {
+    containerRef,
+    overlay,
+    handleLayout,
+    handleContentSize,
+    handleScroll,
+  } = useScrollbar((offset) => {
     innerRef.current?.scrollTo({ y: offset, animated: false });
   });
 
   return (
-    <View ref={scrollbar.containerRef as never} style={[styles.outer, style]}>
+    <View ref={containerRef as never} style={[styles.outer, style]}>
       <ScrollView
         {...rest}
         ref={setRef}
@@ -425,21 +435,21 @@ export const ScrollArea = forwardRef<ScrollViewInstance, ScrollAreaProps>(functi
         showsHorizontalScrollIndicator={false}
         scrollEventThrottle={scrollEventThrottle ?? 16}
         onLayout={(event) => {
-          scrollbar.handleLayout(event);
+          handleLayout(event);
           onLayout?.(event);
         }}
         onContentSizeChange={(width, height) => {
-          scrollbar.handleContentSize(width, height);
+          handleContentSize(width, height);
           onContentSizeChange?.(width, height);
         }}
         onScroll={(event) => {
-          scrollbar.handleScroll(event);
+          handleScroll(event);
           onScroll?.(event);
         }}
       >
         {children}
       </ScrollView>
-      {scrollbar.overlay}
+      {overlay}
     </View>
   );
 });

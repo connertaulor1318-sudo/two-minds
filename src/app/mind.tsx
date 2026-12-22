@@ -10,6 +10,7 @@ import { BurnDialog } from '../components/BurnDialog';
 import { DIFFICULTY_LABELS } from '../logic/difficulty';
 
 import { getMind, setSlot, updateMind } from '../state/minds';
+import { providerLabel } from '../providers';
 import { historyForMind, rivalriesFor } from '../state/history';
 import { generateProfile } from '../logic/profileAI';
 import { formatShortDate } from '../logic/format';
@@ -187,7 +188,10 @@ export default function MindProfileScreen() {
         <Card>
           <SectionTitle>Personality</SectionTitle>
           <InfoRow label="Difficulty" value={DIFFICULTY_LABELS[mind.difficulty.preset]} />
-          <InfoRow label="Default model" value={`${mind.provider} · ${mind.model}`} />
+          <InfoRow
+            label="Default model"
+            value={`${providerLabel(mind.provider)} · ${mind.modelName || mind.model || 'Not set'}`}
+          />
           <Button label="Edit character and model" onPress={() => router.push(`/editor?id=${id}`)} />
           <InfoRow label="Temperament" value={mind.persona.temperament} />
           <InfoRow label="Voice" value={mind.persona.voice} />

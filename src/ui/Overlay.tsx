@@ -33,7 +33,7 @@ interface WebHost {
 }
 
 /** Escape closes the dialog and Tab stays inside it. Focus returns when it closes. */
-function useModalKeys(visible: boolean, onClose: (() => void) | undefined, cardRef: RefObject<ViewType | null>) {
+export function useModalKeys(visible: boolean, onClose: (() => void) | undefined, cardRef: RefObject<ViewType | null>) {
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;

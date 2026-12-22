@@ -6,6 +6,31 @@ export {
   defaultModelFor,
 } from './catalog';
 export type { ProviderInfo, ProviderShape } from './catalog';
+export { MOCK_MODEL } from './catalog';
+export { detectCompany } from './companies';
+export {
+  fetchProviderModels,
+  modelFetchMessage,
+  modelsUrl,
+  MOCK_MODELS,
+  ModelFetchError,
+  parseAnthropicPage,
+  parseGeminiModels,
+  parseOpenAiModels,
+  parseOpenRouterModels,
+} from './models';
+export type { ModelInfo, RawModel } from './models';
+export {
+  ALL_COMPANIES,
+  companyFilters,
+  filterModels,
+  findModel,
+  formatFetchedAt,
+  groupModelsByCompany,
+  nextActiveIndex,
+  visibleGroups,
+} from './modelSearch';
+export type { CompanyGroup } from './modelSearch';
 export { buildClient } from './registry';
 export type { BuildClientInput } from './registry';
 export { prepareClient, prepareClientForSide } from './runtime';

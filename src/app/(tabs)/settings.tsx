@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import type { Bot, Side } from '../../types/bot';
-import { PROVIDER_ORDER, PROVIDERS, defaultModelFor } from '../../providers';
+import { PROVIDER_ORDER } from '../../providers';
 import { hasProviderKey, removeAllKeys, removeProviderKey, saveProviderKey } from '../../providers/keys';
 import {
   getMinds,
@@ -23,6 +23,7 @@ import { useColors, useStyles } from '../../state/theme';
 import type { ThemePreference } from '../../design/tokens';
 import { R, S, TYPE, type Palette } from '../../design/tokens';
 import { ProviderFields } from '../../components/ProviderFields';
+import { ModelPicker } from '../../components/ModelPicker';
 import { ArchivePanel } from '../../components/ArchivePanel';
 import { Button } from '../../ui/Button';
 import { Card, Hint, SectionTitle } from '../../ui/Card';
@@ -77,6 +78,7 @@ export default function SettingsScreen() {
   const [note, setNote] = useState<string | null>(null);
   const [defaultKeyText, setDefaultKeyText] = useState('');
   const [defaultKeySaved, setDefaultKeySaved] = useState(false);
+  const [defaultKeyNonce, setDefaultKeyNonce] = useState(0);
 
   const refresh = useCallback(() => {
     setTable(getTableBots());
@@ -98,6 +100,7 @@ export default function SettingsScreen() {
       updateMind(bots.black.id, {
         provider: patch.provider ?? target.provider,
         model: patch.model ?? target.model,
+        modelName: patch.provider !== undefined ? patch.modelName : target.modelName,
         temperature: patch.temperature ?? target.temperature,
         baseUrl: patch.baseUrl ?? target.baseUrl,
       });
@@ -119,7 +122,7 @@ export default function SettingsScreen() {
     return () => {
       alive = false;
     };
-  }, [settings.defaultProvider]);
+  }, [settings.defaultProvider, defaultKeyNonce]);
 
   const saveDefaultKey = async () => {
     const value = defaultKeyText.trim();
@@ -141,6 +144,7 @@ export default function SettingsScreen() {
       updateMind(bots.black.id, {
         provider: bots.white.provider,
         model: bots.white.model,
+        modelName: bots.white.modelName,
         temperature: bots.white.temperature,
         baseUrl: bots.white.baseUrl,
       });
@@ -336,55 +340,23 @@ export default function SettingsScreen() {
           </Hint>
           {settings.useDefaultModel ? (
             <>
-              <Text style={styles.fieldLabel}>Provider</Text>
-              <View style={styles.chips}>
-                {PROVIDER_ORDER.map((provider) => (
-                  <Chip
-                    key={provider}
-                    label={PROVIDERS[provider].label}
-                    active={settings.defaultProvider === provider}
-                    onPress={() =>
-                      patchDefault({
-                        defaultProvider: provider,
-                        defaultModel: defaultModelFor(provider),
-                        defaultBaseUrl: provider === 'custom' ? settings.defaultBaseUrl : undefined,
-                      })
-                    }
-                    small
-                  />
-                ))}
-              </View>
-              {settings.defaultProvider === 'custom' ? (
-                <TextField
-                  label="Base URL"
-                  value={settings.defaultBaseUrl ?? ''}
-                  onChangeText={(text) => patchDefault({ defaultBaseUrl: text.trim() })}
-                  placeholder="https://my-gateway.example/v1"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                />
-              ) : null}
-              <TextField
-                label="Model"
-                value={settings.defaultModel}
-                onChangeText={(text) => patchDefault({ defaultModel: text })}
-                placeholder={settings.defaultProvider === 'mock' ? 'mock-1' : 'model id'}
-                autoCapitalize="none"
-                autoCorrect={false}
+              <ModelPicker
+                label="Default provider and model"
+                provider={settings.defaultProvider}
+                model={settings.defaultModel}
+                modelName={settings.defaultModelName}
+                baseUrl={settings.defaultBaseUrl}
+                onChange={(next) =>
+                  patchDefault({
+                    defaultProvider: next.provider,
+                    defaultModel: next.model,
+                    defaultModelName: next.modelName,
+                    defaultBaseUrl: next.provider === 'custom' ? next.baseUrl : undefined,
+                  })
+                }
+                onBaseUrlChange={(baseUrl) => patchDefault({ defaultBaseUrl: baseUrl.trim() })}
+                onKeyChanged={() => setDefaultKeyNonce((value) => value + 1)}
               />
-              {PROVIDERS[settings.defaultProvider].models.length > 0 ? (
-                <View style={styles.chips}>
-                  {PROVIDERS[settings.defaultProvider].models.map((model) => (
-                    <Chip
-                      key={model}
-                      label={model}
-                      active={settings.defaultModel === model}
-                      onPress={() => patchDefault({ defaultModel: model })}
-                      small
-                    />
-                  ))}
-                </View>
-              ) : null}
               {settings.defaultProvider !== 'mock' ? (
                 <View style={styles.keyBlock}>
                   <TextField

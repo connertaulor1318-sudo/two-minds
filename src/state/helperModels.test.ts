@@ -33,6 +33,14 @@ test('unset and incomplete choices require selection; each action persists indep
   expect(await loadHelper('format')).toEqual(custom);
   expect((await loadHelper('improve'))?.model).toBe('writer');
   expect((await loadHelper('regenerate'))?.model).toBe('profile');
+
+  await saveHelper('format', { provider: 'openai', model: 'gpt-test', modelName: 'GPT Test' });
+  expect(await loadHelper('format')).toEqual({
+    provider: 'openai',
+    model: 'gpt-test',
+    modelName: 'GPT Test',
+    baseUrl: undefined,
+  });
 });
 
 test.each(['format', 'improve', 'regenerate'] as const)('%s ignores character settings', async action => {
@@ -49,11 +57,17 @@ test.each(['format', 'improve', 'regenerate'] as const)('%s ignores character se
   expect(buildClient).toHaveBeenCalledWith(expect.objectContaining(custom));
 });
 
-test('picking the same helper provider keeps the typed model and base URL; a new provider resets the model', () => {
-  expect(chooseHelperProvider(custom, 'custom', 'gpt-4o-mini')).toBe(custom);
-  expect(chooseHelperProvider(custom, 'openai', 'gpt-4o-mini')).toEqual({
+test('picking the same helper provider keeps the typed model and base URL; a new provider clears the model', () => {
+  expect(chooseHelperProvider(custom, 'custom')).toBe(custom);
+  expect(chooseHelperProvider(custom, 'openai')).toEqual({
     provider: 'openai',
-    model: 'gpt-4o-mini',
+    model: '',
+    baseUrl: undefined,
+  });
+  expect(chooseHelperProvider(null, 'custom', 'https://example.org')).toEqual({
+    provider: 'custom',
+    model: '',
+    baseUrl: 'https://example.org',
   });
 });
 

@@ -17,11 +17,10 @@ export function TextField({ label, hint, multiline, onFocus, onBlur, ...rest }: 
   // On web a multiline field is a textarea. Give it the custom scrollbar so no
   // white browser bar shows when the text is long.
   const showScrollbar = Boolean(multiline) && Platform.OS === 'web';
-  const inputScroll = useScrollbar((offset) => {
+  const { containerRef, overlay, reportMetrics: report } = useScrollbar((offset) => {
     const node = inputRef.current as unknown as { scrollTop?: number } | null;
     if (node) node.scrollTop = offset;
   }, showScrollbar);
-  const report = inputScroll.reportMetrics;
 
   useEffect(() => {
     if (!showScrollbar) return;
@@ -43,7 +42,7 @@ export function TextField({ label, hint, multiline, onFocus, onBlur, ...rest }: 
   return (
     <View style={styles.wrap}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
-      <View ref={inputScroll.containerRef as never} style={styles.inputShell}>
+      <View ref={containerRef as never} style={styles.inputShell}>
         <TextInput
           {...rest}
           ref={inputRef}
@@ -65,7 +64,7 @@ export function TextField({ label, hint, multiline, onFocus, onBlur, ...rest }: 
             rest.editable === false && { opacity: 0.5 },
           ]}
         />
-        {inputScroll.overlay}
+        {overlay}
       </View>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>

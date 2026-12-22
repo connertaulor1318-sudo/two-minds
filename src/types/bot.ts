@@ -68,6 +68,8 @@ export interface Bot {
   difficulty: Difficulty;
   provider: ProviderId;
   model: string;
+  /** Display name of the chosen model from the provider, kept for offline display. */
+  modelName?: string;
   temperature: number;
   /** Custom OpenAI-compatible base url. Only used when provider is "custom". */
   baseUrl?: string;

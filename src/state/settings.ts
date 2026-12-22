@@ -23,6 +23,8 @@ export interface AppSettings {
   useDefaultModel: boolean;
   defaultProvider: ProviderId;
   defaultModel: string;
+  /** Display name of the default model from the provider, kept for offline display. */
+  defaultModelName?: string;
   /** Custom gateway base URL for the default model. */
   defaultBaseUrl?: string;
   /** Turn off animations even when the OS does not ask for it. */
@@ -39,7 +41,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   profileUpdates: true,
   useDefaultModel: false,
   defaultProvider: 'openrouter',
-  defaultModel: 'openai/gpt-4.1-mini',
+  defaultModel: '',
   reduceMotion: false,
 };
 

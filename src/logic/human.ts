@@ -22,6 +22,7 @@ export function makeHumanBot(side: Side): Bot {
     difficulty: difficultyFor('casual'),
     provider: 'mock',
     model: 'mock-1',
+    modelName: 'Mock (offline)',
     temperature: 0,
     record: { games: 0, wins: 0, losses: 0, draws: 0 },
     elo: START_ELO,
