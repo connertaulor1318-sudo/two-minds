@@ -22,7 +22,7 @@ jobs:
           base64 -d /tmp/part2.b64 > /tmp/part2.xz
           xz -dc /tmp/part2.xz > /tmp/part2.patch
           echo "20c109e63dce104e7c8c7c898efbdb67f6b3a5dc8fdd2542bb122f7ae3a480ab  /tmp/part2.patch" | sha256sum -c -
-          git apply --index /tmp/part2.patch
+          git apply --index --exclude='.github/workflows/*' /tmp/part2.patch
           git config user.name "Two Minds Bot"
           git config user.email "bot@users.noreply.github.com"
           git commit -m "Two Minds 3.6.3: live model picker, company grouping, scrollbar lint fixes"
