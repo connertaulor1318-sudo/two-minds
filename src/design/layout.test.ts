@@ -1,4 +1,14 @@
-import { DESKTOP_BREAKPOINT, SIDEBAR_WIDTH, desktopBoardSize, desktopContentWidth, desktopGameMetrics, isWideLayout } from './layout';
+import {
+  DESKTOP_BREAKPOINT,
+  DESKTOP_MESSAGE_TYPE,
+  SIDEBAR_WIDTH,
+  desktopBoardSize,
+  desktopContentWidth,
+  desktopGameMetrics,
+  desktopMessageName,
+  desktopMessageText,
+  isWideLayout,
+} from './layout';
 
 describe('desktop layout helpers', () => {
   it('always uses the wide layout inside the desktop app', () => {
@@ -55,5 +65,21 @@ describe('desktop game metrics', () => {
     const m = desktopGameMetrics({ width: 700, height: 600, wide: true, showEval: true, evalSpace: 22, minBoard: 240 });
     expect(m.boardSize).toBeGreaterThanOrEqual(240);
     expect(m.sideWidth).toBeGreaterThanOrEqual(290);
+  });
+});
+
+describe('desktop conversation type', () => {
+  it('uses a comfortable reading size and line height', () => {
+    expect(desktopMessageText.fontSize).toBeGreaterThanOrEqual(17);
+    expect(desktopMessageText.fontSize).toBeLessThanOrEqual(19);
+    expect(desktopMessageText.lineHeight).toBeGreaterThanOrEqual(desktopMessageText.fontSize * 1.4);
+    expect(desktopMessageText.lineHeight).toBeLessThanOrEqual(desktopMessageText.fontSize * 1.6);
+  });
+
+  it('keeps sender names clearly smaller than the message text', () => {
+    expect(desktopMessageName.fontSize).toBeLessThan(desktopMessageText.fontSize);
+    expect(desktopMessageName.lineHeight).toBeLessThan(desktopMessageText.lineHeight);
+    expect(desktopMessageName.fontSize).toBeLessThanOrEqual(DESKTOP_MESSAGE_TYPE.nameFontSize);
+    expect(DESKTOP_MESSAGE_TYPE.nameFontSize).toBeLessThanOrEqual(DESKTOP_MESSAGE_TYPE.fontSize - 3);
   });
 });

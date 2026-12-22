@@ -28,7 +28,7 @@ import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
-import { desktopGameMetrics, useDesktopLayout } from '../design/layout';
+import { desktopGameMetrics, desktopMessageName, desktopMessageText, useDesktopLayout } from '../design/layout';
 
 const SPEEDS = [
   { label: 'Slow', ms: 1800 },
@@ -764,20 +764,20 @@ function GameTable({
             )}
             <View style={styles.postRow}>
               <Monogram avatar={whiteBot.avatar} name={whiteBot.persona.name} size={32} />
-              <View style={styles.postBody}>
-                <Text style={styles.postName} numberOfLines={1}>
+              <View style={[styles.postBody, wide && styles.postBodyWide]}>
+                <Text style={[styles.postName, wide && desktopMessageName]} numberOfLines={1}>
                   {whiteBot.persona.name}
                 </Text>
-                <Text style={styles.postText}>{postGame.w}</Text>
+                <Text style={[styles.postText, wide && desktopMessageText]}>{postGame.w}</Text>
               </View>
             </View>
             <View style={styles.postRow}>
               <Monogram avatar={blackBot.avatar} name={blackBot.persona.name} size={32} />
-              <View style={styles.postBody}>
-                <Text style={styles.postName} numberOfLines={1}>
+              <View style={[styles.postBody, wide && styles.postBodyWide]}>
+                <Text style={[styles.postName, wide && desktopMessageName]} numberOfLines={1}>
                   {blackBot.persona.name}
                 </Text>
-                <Text style={styles.postText}>{postGame.b}</Text>
+                <Text style={[styles.postText, wide && desktopMessageText]}>{postGame.b}</Text>
               </View>
             </View>
           </View>
@@ -912,14 +912,14 @@ function GameTable({
             </Hint>
           ) : (
             snap.conversation.map((line) => (
-              <View key={line.id} style={styles.talkRow}>
+              <View key={line.id} style={[styles.talkRow, wide && styles.talkRowWide]}>
                 <Monogram
                   avatar={engine.botFor(line.side).avatar}
                   name={engine.botFor(line.side).persona.name}
-                  size={28}
+                  size={wide ? 32 : 28}
                 />
-                <View style={styles.talkRowBody}>
-                  <Text style={styles.talkRowName} numberOfLines={1}>
+                <View style={[styles.talkRowBody, wide && styles.talkRowBodyWide]}>
+                  <Text style={[styles.talkRowName, wide && desktopMessageName]} numberOfLines={1}>
                     {engine.botFor(line.side).persona.name}
                     {line.phase === 'opening'
                       ? ' · opening'
@@ -929,7 +929,7 @@ function GameTable({
                           ? ` · ${line.san}`
                           : ''}
                   </Text>
-                  <Text style={styles.talkRowText}>“{line.text}”</Text>
+                  <Text style={[styles.talkRowText, wide && desktopMessageText]}>“{line.text}”</Text>
                 </View>
               </View>
             ))
@@ -1051,6 +1051,7 @@ const makeStyles = (colors: Palette) =>
     postRows: { gap: S.md },
     postRow: { flexDirection: 'row', alignItems: 'flex-start', gap: S.md },
     postBody: { flex: 1, gap: 2 },
+    postBodyWide: { gap: 4 },
     postName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
     postText: { ...TYPE.body, color: colors.text, fontSize: 14 },
     eloRows: { gap: 4 },
@@ -1072,7 +1073,9 @@ const makeStyles = (colors: Palette) =>
     moveName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '600' },
     moveReason: { ...TYPE.caption, color: colors.textFaint, fontStyle: 'italic' },
     talkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: S.sm, paddingVertical: S.xs },
+    talkRowWide: { paddingVertical: S.sm },
     talkRowBody: { flex: 1, gap: 2 },
+    talkRowBodyWide: { gap: 4 },
     talkRowName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
     talkRowText: { ...TYPE.body, color: colors.text, fontSize: 14 },
     missing: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: S.md, padding: S.xxl },

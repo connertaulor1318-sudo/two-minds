@@ -38,7 +38,7 @@ import { EvalBar, EVAL_BAR_SPACE } from '../ui/EvalBar';
 import { Dialog, Sheet } from '../ui/Overlay';
 import { Icon } from '../ui/Icons';
 import { ThinkingDots } from '../ui/Thinking';
-import { desktopGameMetrics, useDesktopLayout } from '../design/layout';
+import { desktopGameMetrics, desktopMessageName, desktopMessageText, useDesktopLayout } from '../design/layout';
 
 const PRESETS: Exclude<DifficultyId, 'custom'>[] = ['beginner', 'casual', 'club', 'expert'];
 
@@ -666,7 +666,7 @@ function PersonaTable({
         <ScrollView
           ref={scrollRef}
           style={styles.chatScroll}
-          contentContainerStyle={styles.chatBody}
+          contentContainerStyle={[styles.chatBody, wide && styles.chatBodyWide]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
@@ -678,23 +678,23 @@ function PersonaTable({
               if (fromHuman) {
                 return (
                   <View key={line.id} style={styles.chatRowMine}>
-                    <View style={styles.chatBubbleMine}>
-                      <Monogram avatar={humanBot.avatar} name={humanName} size={24} />
-                      <Text style={styles.chatMineName}>{humanName}</Text>
-                      <Text style={styles.chatText}>{line.text}</Text>
+                    <View style={[styles.chatBubbleMine, wide && styles.chatBubbleWide]}>
+                      <Monogram avatar={humanBot.avatar} name={humanName} size={wide ? 28 : 24} />
+                      <Text style={[styles.chatMineName, wide && desktopMessageName]}>{humanName}</Text>
+                      <Text style={[styles.chatText, wide && desktopMessageText]}>{line.text}</Text>
                     </View>
                   </View>
                 );
               }
               return (
-                <View key={line.id} style={styles.chatRow}>
-                  <Monogram avatar={personaBot.avatar} name={personaName} size={24} />
-                  <View style={styles.chatBubble}>
-                    <Text style={styles.chatName} numberOfLines={1}>
+                <View key={line.id} style={[styles.chatRow, wide && styles.chatRowWide]}>
+                  <Monogram avatar={personaBot.avatar} name={personaName} size={wide ? 28 : 24} />
+                  <View style={[styles.chatBubble, wide && styles.chatBubbleWide]}>
+                    <Text style={[styles.chatName, wide && desktopMessageName]} numberOfLines={1}>
                       {personaName}
                       {line.phase === 'reaction' ? ' · reaction' : ''}
                     </Text>
-                    <Text style={styles.chatText}>{line.text}</Text>
+                    <Text style={[styles.chatText, wide && desktopMessageText]}>{line.text}</Text>
                   </View>
                 </View>
               );
@@ -864,7 +864,9 @@ const makeStyles = (colors: Palette) =>
     },
     chatScroll: { flex: 1 },
     chatBody: { padding: S.sm, gap: S.sm },
+    chatBodyWide: { padding: S.md, gap: S.md },
     chatRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6, paddingRight: S.xl },
+    chatRowWide: { gap: S.sm },
     chatBubble: {
       flex: 1,
       gap: 2,
@@ -874,6 +876,13 @@ const makeStyles = (colors: Palette) =>
       backgroundColor: colors.surfaceRaised,
       borderWidth: 1,
       borderColor: colors.line,
+    },
+    chatBubbleWide: {
+      gap: 4,
+      maxWidth: '88%',
+      paddingHorizontal: S.md,
+      paddingVertical: 10,
+      borderRadius: R.lg,
     },
     chatName: { ...TYPE.caption, color: colors.textMuted, fontSize: 10, fontWeight: '700' },
     chatText: { ...TYPE.caption, color: colors.text, fontSize: 13, lineHeight: 17 },

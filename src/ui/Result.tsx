@@ -4,6 +4,7 @@ import Animated, { Easing, ZoomIn, useAnimatedStyle, useReducedMotion, useShared
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { R, S, TYPE } from '../design/tokens';
+import { desktopMessageText, useDesktopLayout } from '../design/layout';
 import { outcome } from '../logic/outcome';
 import { getFinish, subscribeFinish } from '../state/lastGame';
 import { useColors } from '../state/theme';
@@ -55,6 +56,7 @@ function actions(children: ReactNode): (() => void)[] {
 export function Result({ children, reason, back }: { children: ReactNode; reason: string; back: () => void }) {
   const finish = useSyncExternalStore(subscribeFinish, getFinish, getFinish);
   const c = useColors();
+  const wide = useDesktopLayout();
   const { width } = useWindowDimensions();
   const reduce = useReducedMotion();
   const clock = useSharedValue(0);
@@ -121,7 +123,7 @@ export function Result({ children, reason, back }: { children: ReactNode; reason
                   <Text numberOfLines={1} style={{ ...TYPE.label, color: c.text, flex: 1 }}>{human ? 'You · estimated' : bot.persona.name}</Text>
                   {elo && <Rating before={i ? elo.blackBefore : elo.whiteBefore} after={i ? elo.blackAfter : elo.whiteAfter} />}
                 </View>
-                {line ? <Text style={{ ...TYPE.body, color: c.textMuted }}>“{line}”</Text> : null}
+                {line ? <Text style={{ ...TYPE.body, ...(wide ? desktopMessageText : null), color: c.textMuted }}>“{line}”</Text> : null}
               </View>;
             })}
           </View>

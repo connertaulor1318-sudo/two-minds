@@ -6,6 +6,7 @@ import type { AvatarChoice, Side } from '../types/bot';
 import type { TalkLine } from '../types/game';
 import { useColors, useStyles } from '../state/theme';
 import { R, S, TYPE, type Palette } from '../design/tokens';
+import { desktopMessageName, desktopMessageText, useDesktopLayout } from '../design/layout';
 import { Monogram } from './Avatar';
 import { Icon } from './Icons';
 import { atLatestLine } from './chatScroll';
@@ -23,6 +24,7 @@ interface Props {
 export function ChatStrip({ lines, bots, onPress, count = 2, fill = false }: Props) {
   const styles = useStyles(makeStyles);
   const colors = useColors();
+  const wide = useDesktopLayout();
   const reduce = useReducedMotion();
   const table = useRoute().name === 'game';
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -34,23 +36,23 @@ export function ChatStrip({ lines, bots, onPress, count = 2, fill = false }: Pro
       <Text style={styles.emptyText}>The minds are watching each other.</Text>
     </View>
   ) : (
-    <View style={table ? styles.history : styles.lines}>
+    <View style={table ? [styles.history, wide && styles.historyWide] : [styles.lines, wide && styles.linesWide]}>
       {shown.map((line) => {
         const bot = bots[line.side];
         return (
           <Animated.View
             key={line.id}
             entering={reduce ? undefined : FadeIn.duration(220)}
-            style={styles.line}
+            style={[styles.line, wide && styles.lineWide]}
           >
             <View style={[styles.rail, { backgroundColor: line.side === 'b' ? colors.blackSide : colors.accent }]} />
-            <Monogram avatar={bot.avatar} name={bot.name} size={24} />
+            <Monogram avatar={bot.avatar} name={bot.name} size={wide ? 28 : 24} />
             <View style={styles.body}>
-              <Text style={styles.name} numberOfLines={1}>
+              <Text style={[styles.name, wide && styles.nameWide]} numberOfLines={1}>
                 {bot.name}
                 {line.phase === 'opening' ? ' · opening' : line.phase === 'closing' ? ' · after the game' : line.san ? ` · ${line.san}` : ''}
               </Text>
-              <Text style={styles.text} numberOfLines={table ? undefined : 2}>
+              <Text style={[styles.text, wide && styles.textWide]} numberOfLines={table ? undefined : 2}>
                 “{line.text}”
               </Text>
             </View>
@@ -113,12 +115,17 @@ const makeStyles = (colors: Palette) =>
     tableFillContent: { flexGrow: 1, justifyContent: 'flex-end', paddingVertical: S.xs },
     content: { flexGrow: 1, justifyContent: 'flex-end' },
     history: { gap: 4 },
+    historyWide: { gap: S.md },
     lines: { flex: 1, gap: 4 },
+    linesWide: { gap: S.sm },
     line: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+    lineWide: { alignItems: 'flex-start', gap: S.sm, paddingVertical: 3 },
     rail: { width: 3, alignSelf: 'stretch', borderRadius: 2 },
-    body: { flex: 1 },
+    body: { flex: 1, minWidth: 0 },
     name: { ...TYPE.caption, color: colors.textMuted, fontSize: 10, fontWeight: '700' },
+    nameWide: { ...TYPE.caption, ...desktopMessageName, color: colors.textMuted, fontWeight: '700' },
     text: { ...TYPE.caption, color: colors.text, fontSize: 12, lineHeight: 15 },
+    textWide: { ...TYPE.body, ...desktopMessageText, color: colors.text },
     emptyRow: { flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1 },
     emptyText: { ...TYPE.caption, color: colors.textFaint, fontStyle: 'italic' },
   });

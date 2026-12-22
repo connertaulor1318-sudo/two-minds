@@ -17,6 +17,29 @@ export const DESKTOP_PAGE_MAX = 1240;
 /** Maximum width of a single-column form on a wide screen. */
 export const DESKTOP_FORM_MAX = 900;
 
+/**
+ * Type for character speech on desktop. Mobile keeps the compact sizes.
+ * 17 px body text reads well in the narrow conversation column and in the
+ * two-column log. A 25 px line height (about 1.47) keeps lines easy to scan.
+ * Sender names stay 12 px, so they read as labels above the message.
+ */
+export const DESKTOP_MESSAGE_TYPE = {
+  fontSize: 17,
+  lineHeight: 25,
+  nameFontSize: 12,
+  nameLineHeight: 16,
+} as const;
+
+export const desktopMessageText = {
+  fontSize: DESKTOP_MESSAGE_TYPE.fontSize,
+  lineHeight: DESKTOP_MESSAGE_TYPE.lineHeight,
+} as const;
+
+export const desktopMessageName = {
+  fontSize: DESKTOP_MESSAGE_TYPE.nameFontSize,
+  lineHeight: DESKTOP_MESSAGE_TYPE.nameLineHeight,
+} as const;
+
 /** Padding at the sides of a desktop page. */
 export const DESKTOP_PAGE_PADDING = 28;
 

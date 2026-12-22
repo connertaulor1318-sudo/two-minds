@@ -31,7 +31,14 @@ import { Chip, MoodTag, SideTag } from '../../ui/Controls';
 import { EvalBar, EVAL_BAR_SPACE } from '../../ui/EvalBar';
 import { Icon } from '../../ui/Icons';
 import { copyText } from '../../ui/clipboard';
-import { DESKTOP_PAGE_MAX, desktopContentWidth, desktopPageStyle, useDesktopLayout } from '../../design/layout';
+import {
+  DESKTOP_PAGE_MAX,
+  desktopContentWidth,
+  desktopMessageName,
+  desktopMessageText,
+  desktopPageStyle,
+  useDesktopLayout,
+} from '../../design/layout';
 import { showToast } from '../../state/toast';
 
 const SOURCE_LABEL: Record<MoveRecord['source'], string> = {
@@ -198,7 +205,7 @@ export default function LogScreen() {
           <MoodTag mood={record.moodAfter} small />
         </View>
         {record.say.trim().length > 0 ? (
-          <Text style={styles.detailSay}>“{record.say.trim()}”</Text>
+          <Text style={[styles.detailSay, wide && desktopMessageText]}>“{record.say.trim()}”</Text>
         ) : null}
         {showReason ? <Text style={styles.detailReason}>Reason: {reason}</Text> : null}
         <Text style={styles.detailSource}>
@@ -345,14 +352,14 @@ export default function LogScreen() {
                         const mind = line.side === 'w' ? white : black;
                         const tag = phaseLabel(line.phase, line.san);
                         return (
-                          <View key={line.id} style={styles.talkRow}>
+                          <View key={line.id} style={[styles.talkRow, wide && styles.talkRowWide]}>
                             <Monogram avatar={mind.avatar} name={mind.persona.name} size={28} />
-                            <View style={styles.talkBody}>
-                              <Text style={styles.talkName} numberOfLines={1}>
+                            <View style={[styles.talkBody, wide && styles.talkBodyWide]}>
+                              <Text style={[styles.talkName, wide && desktopMessageName]} numberOfLines={1}>
                                 {mind.persona.name}
                                 {tag ? ` · ${tag}` : ''}
                               </Text>
-                              <Text style={styles.talkText}>“{line.text}”</Text>
+                              <Text style={[styles.talkText, wide && desktopMessageText]}>“{line.text}”</Text>
                             </View>
                           </View>
                         );
@@ -361,22 +368,22 @@ export default function LogScreen() {
                   ) : archive.postGame ? (
                     <Card>
                       <SectionTitle>After the game</SectionTitle>
-                      <View style={styles.postRow}>
+                      <View style={[styles.postRow, wide && styles.postRowWide]}>
                         <Monogram avatar={white.avatar} name={white.persona.name} size={32} />
-                        <View style={styles.postBody}>
-                          <Text style={styles.postName} numberOfLines={1}>
+                        <View style={[styles.postBody, wide && styles.postBodyWide]}>
+                          <Text style={[styles.postName, wide && desktopMessageName]} numberOfLines={1}>
                             {white.persona.name}
                           </Text>
-                          <Text style={styles.postText}>{archive.postGame.w}</Text>
+                          <Text style={[styles.postText, wide && desktopMessageText]}>{archive.postGame.w}</Text>
                         </View>
                       </View>
-                      <View style={styles.postRow}>
+                      <View style={[styles.postRow, wide && styles.postRowWide]}>
                         <Monogram avatar={black.avatar} name={black.persona.name} size={32} />
-                        <View style={styles.postBody}>
-                          <Text style={styles.postName} numberOfLines={1}>
+                        <View style={[styles.postBody, wide && styles.postBodyWide]}>
+                          <Text style={[styles.postName, wide && desktopMessageName]} numberOfLines={1}>
                             {black.persona.name}
                           </Text>
-                          <Text style={styles.postText}>{archive.postGame.b}</Text>
+                          <Text style={[styles.postText, wide && desktopMessageText]}>{archive.postGame.b}</Text>
                         </View>
                       </View>
                     </Card>
@@ -619,11 +626,15 @@ const makeStyles = (colors: Palette) =>
     detailReason: { ...TYPE.caption, color: colors.textMuted, lineHeight: 17 },
     detailSource: { ...TYPE.caption, color: colors.textFaint },
     talkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: S.sm, paddingVertical: S.xs },
+    talkRowWide: { paddingVertical: S.sm },
     talkBody: { flex: 1, gap: 2 },
+    talkBodyWide: { gap: 4 },
     talkName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
     talkText: { ...TYPE.body, color: colors.text, fontSize: 14 },
     postRow: { flexDirection: 'row', alignItems: 'flex-start', gap: S.md },
+    postRowWide: { paddingVertical: S.xs },
     postBody: { flex: 1, gap: 2 },
+    postBodyWide: { gap: 4 },
     postName: { ...TYPE.caption, color: colors.textMuted, fontWeight: '700' },
     postText: { ...TYPE.body, color: colors.text, fontSize: 14 },
   });
