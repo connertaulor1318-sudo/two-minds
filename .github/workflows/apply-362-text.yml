@@ -1,0 +1,117 @@
+name: Apply 3.6.2 source changes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Apply conversation text patch
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > /tmp/fix.b64 <<'B64'
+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
+B64
+          tr -d '\n' < /tmp/fix.b64 | base64 -d | gunzip > /tmp/fix.patch
+          git apply --check /tmp/fix.patch
+          git apply /tmp/fix.patch
+          git config user.name "connertaulor1318-sudo"
+          git config user.email "connertaulor1318@gmail.com"
+          git add app.json package.json src
+          git commit -m "Make desktop conversation text larger and easier to read"
+          git push origin HEAD:main
