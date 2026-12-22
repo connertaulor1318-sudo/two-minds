@@ -4,7 +4,7 @@ import {
   scrollOffsetForDrag,
   scrollbarGeometry,
   scrollbarThumbWidth,
-} from './scrollbar';
+} from './scrollbarCore';
 
 describe('custom scrollbar geometry', () => {
   it('hides when the content fits inside the viewport', () => {

@@ -8,7 +8,7 @@ import { Result } from './Result';
 import { IconButton } from './Button';
 import { focusableSelector, nextFocusIndex, shouldCloseOnEscape } from './dialogA11y';
 import { ScrollArea } from './Scrollbar';
-import { SCROLLBAR } from './scrollbar';
+import { SCROLLBAR } from './scrollbarCore';
 
 interface SheetProps {
   visible: boolean;

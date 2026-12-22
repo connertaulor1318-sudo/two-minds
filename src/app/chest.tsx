@@ -19,7 +19,7 @@ import { Monogram } from '../ui/Avatar';
 import { Button } from '../ui/Button';
 import { Card, Hint, SectionTitle } from '../ui/Card';
 import { ScrollArea } from '../ui/Scrollbar';
-import { SCROLLBAR } from '../ui/scrollbar';
+import { SCROLLBAR } from '../ui/scrollbarCore';
 import { Icon } from '../ui/Icons';
 import { TextField } from '../ui/TextField';
 import { ChestArt } from '../ui/ChestArt';

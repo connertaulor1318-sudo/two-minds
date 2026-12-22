@@ -30,7 +30,7 @@ import Animated, {
 import { R } from '../design/tokens';
 import { useColors } from '../state/theme';
 import { useAppReducedMotion } from '../state/motion';
-import { SCROLLBAR, scrollOffsetForDrag, scrollbarGeometry } from './scrollbar';
+import { SCROLLBAR, scrollOffsetForDrag, scrollbarGeometry } from './scrollbarCore';
 
 export interface ScrollMetrics {
   /** Current scroll offset, in pixels. */

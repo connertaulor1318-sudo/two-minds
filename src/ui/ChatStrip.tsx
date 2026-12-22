@@ -11,7 +11,7 @@ import { Monogram } from './Avatar';
 import { Icon } from './Icons';
 import { atLatestLine } from './chatScroll';
 import { ScrollArea } from './Scrollbar';
-import { SCROLLBAR } from './scrollbar';
+import { SCROLLBAR } from './scrollbarCore';
 
 interface Props {
   lines: readonly TalkLine[];
