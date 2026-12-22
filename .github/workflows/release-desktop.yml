@@ -1,4 +1,4 @@
-# Two Minds Windows desktop installer (v3.6.2)
+# Two Minds Windows desktop installer (v3.6.3)
 name: Build Windows Desktop Installer
 
 on:
@@ -7,7 +7,7 @@ on:
       tag:
         description: Release tag to create (must match the app version, or leave empty for a build only)
         required: false
-        default: v3.6.2
+        default: v3.6.3
         type: string
 
 permissions:
@@ -145,13 +145,29 @@ jobs:
           tag_name: ${{ inputs.tag }}
           name: Two Minds ${{ inputs.tag }}
           body: |
-            Two Minds 3.6.2 makes the character conversation text easier to read on desktop.
+            Two Minds 3.6.3 brings a live model picker and a custom scrollbar.
 
-            Desktop chat: the message text in the game conversation panel, the persona chat, the game log, the conversation sheet and the result screen is now 17 px with a 25 px line height. Sender names stay at 12 px and small labels stay smaller, so the hierarchy is clear. Message rows and chat bubbles have more padding and spacing, and long lines wrap well in the side panel and in the two-column log. Mobile layouts keep their current compact text sizes.
+            **Live model picker**
 
-            This release builds on 3.6.1, which restored the v3.5.0 app icon everywhere, and keeps all v3.6.0 desktop improvements. The v3.6.0 icon art stays archived in assets/branding/alt-new and is not used by the build.
+            The preset model lists are gone. One picker now lists the real, current models from each provider. It works in Settings (White mind, Black mind and Default model), in the persona editor Model tab, and for the AI helpers: Format with AI, Improve with AI, and Regenerate with AI on a profile.
 
-            This release preserves your existing minds, games, and saved data. Android version code is 22.
+            Providers that sync automatically:
+            - OpenRouter: fetches its full model list with your key. Uses each model name and the company prefix in the id.
+            - OpenAI and CrowLLM: fetch from /v1/models with a Bearer key.
+            - Anthropic: fetches /v1/models with the Anthropic headers and follows all pages.
+            - Google Gemini: fetches its model list, keeps chat models that support generateContent, and removes the models/ prefix.
+            - Custom endpoint: enter a base URL and key. The app fetches {baseUrl}/models, with a fallback to /v1/models, and reads plain arrays and data arrays. If it fails, the picker shows the error and lets you add a model id by hand.
+            - Offline Mock: stays fixed and needs no key.
+
+            **Grouping and controls**
+
+            Models are grouped by the company that made them. The picker reads the vendor prefix in OpenRouter ids and maps known model families from other providers. The group name is shown as a section header, and a company filter row lets you jump to one company or show All. You can search by model name, id or company. The list is cached per provider and per key or base URL, shows the last update time, and has a refresh button. When a saved model is not in the current list, it stays selected with a "Not in the provider list" note. The list uses the custom scrollbar. The picker opens as a centered popover on desktop and a full-height sheet on mobile, with keyboard support.
+
+            **Custom scrollbar**
+
+            All long lists, settings pages, editor fields, the game log and the desktop sidebar use the slim custom scrollbar. On desktop the native scrollbar is hidden. The scrollbar fades in while you scroll, widens on hover, and can be dragged. The phone app keeps its native scrollbars.
+
+            Your saved minds, personas, helper choices and settings are kept. Old saved model ids still work. Android version code is 23.
           draft: false
           prerelease: false
           generate_release_notes: false
